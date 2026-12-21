@@ -269,7 +269,7 @@ export function PoliciesPanel({ api }: { api: DashboardApi }) {
           )}
         </section>
 
-        <section className="flex flex-col gap-6 rounded-xl border border-border/30 bg-card p-6">
+        <section className="flex flex-col gap-6 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border/30 bg-card p-(--ap-card-padding,1.5rem)">
           {!detail ? (
             <p className="text-sm text-muted-foreground">Select a definition to edit it.</p>
           ) : (

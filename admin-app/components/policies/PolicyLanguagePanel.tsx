@@ -218,7 +218,7 @@ export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
     return (
       <section
         key={card.id}
-        className="flex flex-col rounded-xl border border-border/30 bg-card p-6"
+        className="flex flex-col rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border/30 bg-card p-(--ap-card-padding,1.5rem)"
       >
         <h3 className="mb-5 text-base font-semibold tracking-tight text-foreground">
           {card.title}

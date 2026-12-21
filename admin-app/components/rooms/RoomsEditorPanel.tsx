@@ -906,7 +906,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
             <Button variant="outline" disabled title="Room types are created in Mews and synchronized into the booking engine"><Plus className="h-4 w-4" /> Add room</Button>
           </CollectionToolbar>
           <p className="text-sm text-muted-foreground" role="status">{loading ? "Loading rooms…" : `${filteredRooms.length} of ${rooms.length} items`}</p>
-          {!loading && filteredRooms.length === 0 && <Card className="p-6 text-sm">No rooms match the selected filters.</Card>}
+          {!loading && filteredRooms.length === 0 && <Card><CardContent className="pt-(--ap-card-padding,1.5rem) text-sm">No rooms match the selected filters.</CardContent></Card>}
           <CollectionGrid cards={viewMode === "cards"}>
             {filteredRooms.map(room => (
               <button key={room.id} type="button" aria-label={`Open room ${room.name}`}
@@ -952,11 +952,11 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                 <TabsContent value="details" className="mt-0 space-y-4">
                   <form onSubmit={handleSaveDetails} className="space-y-4">
                     <Card >
-                      <CardHeader className="p-4 sm:p-6 pb-0">
+                      <CardHeader className="pb-0">
                         <h3 className="font-heading text-lg">Room details</h3>
                         <p className="text-xs text-muted-foreground">Names and descriptions</p>
                       </CardHeader>
-                      <CardContent className="space-y-4 p-4 sm:p-6">
+                      <CardContent className="space-y-4">
                     <TooltipProvider delayDuration={200}>
                     {/* Primary Names */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1045,8 +1045,8 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                       </CardContent>
                     </Card>
                     <Card >
-                      <CardHeader className="p-4 sm:p-6 pb-0"><h3 className="font-heading text-lg">Room specifications</h3></CardHeader>
-                      <CardContent className="space-y-4 p-4 sm:p-6">
+                      <CardHeader className="pb-0"><h3 className="font-heading text-lg">Room specifications</h3></CardHeader>
+                      <CardContent className="space-y-4">
                     <TooltipProvider delayDuration={200}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border">
                       <div>
@@ -1150,7 +1150,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                   </form>
 
                   {/* Physical Units & Space Hierarchy Section */}
-                  <Card className="p-4 sm:p-6 space-y-6">
+                  <Card className="space-y-6 p-(--ap-card-padding,1.5rem)">
                     <div>
                       <h3 className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
                         <Building className="h-4 w-4 text-primary" />
@@ -2013,8 +2013,8 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                 </div>
                 <RecordContext label="Room context" split={activeTab === "details"}>
                   <Card >
-                    <CardHeader className="p-4 sm:p-6 pb-0"><h3 className="font-heading text-lg">Mews source</h3></CardHeader>
-                    <CardContent className="space-y-3 p-4 sm:p-6 text-sm">
+                    <CardHeader className="pb-0"><h3 className="font-heading text-lg">Mews source</h3></CardHeader>
+                    <CardContent className="space-y-3 text-sm">
                       <TooltipProvider delayDuration={200}>
                         <div>
                           <FieldHelp label="Mews Room Category" description="Search categories imported from Mews and relink this room to the correct source category. Free-text IDs are not accepted." />
@@ -2065,8 +2065,8 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                     </CardContent>
                   </Card>
                   <Card >
-                    <CardHeader className="p-4 sm:p-6 pb-0"><h3 className="font-heading text-lg">Publishing</h3></CardHeader>
-                    <CardContent className="space-y-3 p-4 sm:p-6 text-sm">
+                    <CardHeader className="pb-0"><h3 className="font-heading text-lg">Publishing</h3></CardHeader>
+                    <CardContent className="space-y-3 text-sm">
                       <p>Manage the guest-facing version of this room.</p>
                       <span className="inline-block border border-border bg-muted px-2 py-1 text-xs capitalize">{roomDetail?.publication?.state || selectedRoom?.publication_state || "Unknown"}</span>
                 {/* Publication Controls */}
@@ -2105,8 +2105,8 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                     </CardContent>
                   </Card>
                   <Card >
-                    <CardHeader className="p-4 sm:p-6 pb-0"><h3 className="font-heading text-lg">Room photos</h3></CardHeader>
-                    <CardContent className="space-y-3 p-4 sm:p-6 text-sm">
+                    <CardHeader className="pb-0"><h3 className="font-heading text-lg">Room photos</h3></CardHeader>
+                    <CardContent className="space-y-3 text-sm">
                       <p>{photosList.length} gallery placements</p>
                       <Button variant="outline" onClick={() => setActiveTab("photos")}>Manage gallery</Button>
                     </CardContent>

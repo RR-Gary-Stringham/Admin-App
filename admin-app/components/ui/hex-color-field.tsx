@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AlertCircle } from "lucide-react";
 import { cn } from "../../lib/utils.ts";
+import { Input } from "./input.tsx";
 import {
   validateHexColor,
   normalizeUppercaseHex,
@@ -194,7 +195,7 @@ export const HexColorField = React.forwardRef<HTMLInputElement, HexColorFieldPro
             style={{ backgroundColor: swatchBackground }}
           />
 
-          <input
+          <Input
             ref={inputRef}
             id={id}
             type="text"
@@ -211,7 +212,7 @@ export const HexColorField = React.forwardRef<HTMLInputElement, HexColorFieldPro
               displayError ? `${id}-error` : helperText ? `${id}-helper` : undefined
             }
             className={cn(
-              "flex h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 py-1 font-mono text-xs uppercase text-foreground shadow-2xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+              "pl-9 font-mono text-xs uppercase",
               displayError && "border-destructive focus-visible:ring-destructive",
             )}
             {...restProps}

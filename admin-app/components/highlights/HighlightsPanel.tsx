@@ -792,7 +792,7 @@ export function HighlightsPanel() {
             <div className="flex min-w-0 flex-col gap-5">
               {/* Group 1: Identity & Icon Row (replicates blueprint .highlight-identity-row) */}
               <Card>
-                <CardContent className="pt-6">
+                <CardContent className="pt-(--ap-card-padding,1.5rem)">
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div className="flex min-w-0 flex-col gap-5">
                       <label className="grid gap-1.5 text-sm">

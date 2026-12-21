@@ -76,7 +76,7 @@ export function SiteSettingsPanel({ api }: { api: DashboardApi }) {
         </p>
       </div>
 
-      <div className="rounded-xl border border-border bg-card space-y-4 p-4 sm:p-6">
+      <div className="space-y-4 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)">
         <div className="grid gap-4 sm:grid-cols-2">
           {(["productionLayout", "demoLayout"] as const).map((key) => (
             <fieldset key={key} className="grid gap-2">
@@ -128,7 +128,7 @@ export function SiteSettingsPanel({ api }: { api: DashboardApi }) {
         ))}
       </div>
 
-      <div className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-6" role="status">
+      <div className="space-y-3 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)" role="status">
         <h3 className="font-heading text-lg text-foreground">Draft vs published</h3>
         {changed.length === 0 ? (
           <p className="text-sm text-muted-foreground">No unpublished changes.</p>
@@ -170,7 +170,7 @@ export function SiteSettingsPanel({ api }: { api: DashboardApi }) {
       )}
       {actionError && <ErrorPanel message={actionError} />}
 
-      <div className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-6">
+      <div className="space-y-3 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)">
         <h3 className="font-heading text-lg text-foreground">Revision history</h3>
         <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
           {data.revisions.map((revision) => (

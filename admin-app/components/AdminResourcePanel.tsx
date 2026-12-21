@@ -97,7 +97,7 @@ export function AdminResourcePanel({
           </div>
           <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {metrics.map(record => (
-              <Card key={String(record.metric)}><CardHeader className="p-4 sm:p-6"><p className="break-words text-sm text-muted-foreground">{String(record.metric).replace(/[_-]+/g, " ")}</p></CardHeader><CardContent className="p-4 pt-0 sm:p-6 sm:pt-0"><p className="text-2xl font-semibold tabular-nums">{new Intl.NumberFormat().format(record.value as number)}</p></CardContent></Card>
+              <Card key={String(record.metric)}><CardHeader><p className="break-words text-sm text-muted-foreground">{String(record.metric).replace(/[_-]+/g, " ")}</p></CardHeader><CardContent><p className="text-2xl font-semibold tabular-nums">{new Intl.NumberFormat().format(record.value as number)}</p></CardContent></Card>
             ))}
           </div>
         </section>

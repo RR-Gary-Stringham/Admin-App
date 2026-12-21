@@ -92,7 +92,7 @@ export function AppSettingsRegistryPanel({ api }: { api: DashboardApi }) {
   if (!data) return <EmptyPanel message="Application settings are unavailable." />;
   const groups = Array.from(new Set(data.items.map((item) => item.groupName))).sort();
   return (
-    <section className="rounded-xl border border-border bg-card space-y-4 p-4 sm:p-6" aria-label="Application settings registry">
+    <section className="space-y-4 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)" aria-label="Application settings registry">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl text-foreground">Application settings registry</h2>

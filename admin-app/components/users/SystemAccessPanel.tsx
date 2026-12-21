@@ -31,7 +31,7 @@ export function SystemAccessPanel({ currentEmail }: {currentEmail:string}) {
  {loading&&!edit?<p>Loading internal users…</p>:edit?<>
  <div className="flex items-center justify-between"><h2 className="text-xl font-semibold">{creating?"Provision internal user":selected?.display_name||selected?.email}</h2><Button variant="outline" disabled={busy} onClick={()=>{setSelected(null);setCreating(false);setNotice("");setError("")}}>Back to directory</Button></div>
  <Tabs defaultValue="identity"><TabsList><TabsTrigger value="identity">Identity & role</TabsTrigger><TabsTrigger value="access" disabled={creating||selected?.role_id!=="system_support"}>Tenant access</TabsTrigger></TabsList>
- <TabsContent value="identity"><Card><CardContent className="grid gap-6 pt-6"><form className="grid gap-6" onSubmit={e=>{e.preventDefault();void save()}}><div className="grid gap-6 md:grid-cols-2">
+ <TabsContent value="identity"><Card><CardContent className="grid gap-4 pt-(--ap-card-padding,1.5rem)"><form className="grid gap-4" onSubmit={e=>{e.preventDefault();void save()}}><div className="grid gap-4 md:grid-cols-2">
  <label className="grid gap-2 text-sm">Display name<Input value={form.displayName} disabled={self||busy} onChange={e=>update("displayName",e.target.value)}/></label>
  <label className="grid gap-2 text-sm">Email<Input type="email" required value={form.email} disabled={!creating||busy} onChange={e=>update("email",e.target.value)}/></label>
  <label className="grid gap-2 text-sm md:col-span-2">Cloudflare Access subject<Input required value={form.externalSubject} disabled={!creating||busy} onChange={e=>update("externalSubject",e.target.value)}/><span className="text-muted-foreground">Verified identity identifier; immutable after provisioning.</span></label>

@@ -354,7 +354,7 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
 
       {/* Raw Markdown source */}
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className="pt-(--ap-card-padding,1.5rem)">
           <details className="rounded-(--ap-card-radius) border border-dashed border-border p-4">
             <summary className="cursor-pointer text-sm font-medium text-foreground">
               View raw source ({doc.sourcePath})

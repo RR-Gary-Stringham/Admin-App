@@ -157,7 +157,7 @@ function Field({
           onChange={(event) => onChange(event.target.value || null)}
         />
       ) : (
-        <input
+        <Input
           className={INPUT_CLASS}
           type={definition.type ?? "text"}
           value={asText(value)}

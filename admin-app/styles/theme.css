@@ -72,10 +72,16 @@
 
   /* Radius & Spacing */
   --radius: 0rem;
+  --spacing: 0.25rem;
+  --ap-control-height: calc(var(--spacing) * 9);
+  --ap-control-py: calc(var(--spacing) * 1);
   --ap-card-radius: var(--radius);
+  --ap-card-padding: calc(var(--spacing) * 6);
+  --ap-card-border-width: 1px;
   --ap-button-radius: var(--radius);
   --ap-input-radius: var(--radius);
-  --spacing: 0.25rem;
+  --ap-input-padding: calc(var(--spacing) * 3);
+  --ap-input-border-width: 1px;
 
   /* Shadows */
   --shadow-x: 0px;

@@ -278,7 +278,7 @@ export function TenantsPanel() {
               key={tenant.id}
               type="button"
               onClick={() => openEditor(tenant)}
-              className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-6 text-left text-card-foreground transition-colors hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex flex-col gap-1.5 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem) text-left text-card-foreground transition-colors hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <strong className="text-base font-semibold">{tenant.name}</strong>
               <span className="font-mono text-xs text-muted-foreground">{tenant.slug}</span>

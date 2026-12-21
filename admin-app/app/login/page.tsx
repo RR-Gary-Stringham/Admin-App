@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@ui/button";
 
 export const metadata: Metadata = { title: "Sign in required" };
 

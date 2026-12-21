@@ -27,9 +27,8 @@
       "node"
     ],
     "paths": {
-      "@/*": [
-        "../src/*"
-      ]
+      "@/*": ["../src/*"],
+      "@ui/*": ["../admin-app/components/ui/*"]
     }
   },
   "include": [
