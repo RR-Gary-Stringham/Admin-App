@@ -1,7 +1,6 @@
 "use client";
 
-import { PageStack, PageHeader, CollectionLayout, CollectionToolbar, CollectionGrid, RecordLayout, RecordContext } from "../admin-shell/page-layout.tsx";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "../ui/tabs.tsx";
+import { PageStack, RecordLayout, RecordContext } from "../admin-shell/page-layout.tsx";
 import { SiteSettingsPanel } from "../settings/SiteSettingsPanel.tsx";
 import * as React from "react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
@@ -12,6 +11,18 @@ import { MediaAssetPicker, type MediaPickerAsset, type PlacementOverrides } from
 import { Textarea } from "../ui/textarea.tsx";
 import { NativeSelect } from "../ui/native-select.tsx";
 import { Input } from "../ui/input.tsx";
+import { PageLayoutNav } from "../ui/page-layout-nav.tsx";
+import { ItemLayoutNav } from "../ui/item-layout-nav.tsx";
+import { StatusBadge } from "../ui/status-badge.tsx";
+import { ActionsRowButtonGroup } from "../ui/actions-button-group.tsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog.tsx";
 
 
 type EntityKind = "locations" | "buildings";
@@ -326,6 +337,10 @@ export function PropertyEditorialPanel({ entity }: { entity: EntityKind }) {
   const [dirty, setDirty] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [message, setMessage] = React.useState<string | null>(null);
+  const [activeTab, setActiveTab] = React.useState("Overview");
+  const [recordActive, setRecordActive] = React.useState(true);
+  const [previewOpen, setPreviewOpen] = React.useState(false);
+  const [discardDialogOpen, setDiscardDialogOpen] = React.useState(false);
   const loadSequence = React.useRef(0);
 
   React.useEffect(() => {
@@ -447,6 +462,7 @@ export function PropertyEditorialPanel({ entity }: { entity: EntityKind }) {
       setSelectedLocationId(locationId);
       setSelectedBuildingId(candidate.id);
     }
+    setActiveTab("Overview");
     setEditingRecord(true);
   };
 
@@ -500,6 +516,11 @@ export function PropertyEditorialPanel({ entity }: { entity: EntityKind }) {
       setPlacements(nextPlacements);
       setItem(nextItem);
       setRevisionId(nextRevisionId);
+      setRecordActive(
+        nextPayload.active !== undefined && nextPayload.active !== null
+          ? Boolean(Number(nextPayload.active))
+          : nextItem?.status !== "archived",
+      );
       setDirty(false);
     } catch (cause) {
       if (requestId === loadSequence.current) {
@@ -540,14 +561,25 @@ export function PropertyEditorialPanel({ entity }: { entity: EntityKind }) {
     return result;
   };
 
-  const confirmSelectionChange = () => {
-    if ((dirty) && !window.confirm("Discard unsaved changes before switching records?")) return false;
+  const resetEditorState = () => {
     setPayload({});
     setPlacements([]);
     setItem(null);
     setRevisionId(null);
     setDirty(false);
-    return true;
+    setError(null);
+    setMessage(null);
+    setActiveTab("Overview");
+    setEditingRecord(false);
+  };
+
+  const requestBackToCollection = () => {
+    if (saving) return;
+    if (dirty) {
+      setDiscardDialogOpen(true);
+      return;
+    }
+    resetEditorState();
   };
 
   const persistDraft = async (): Promise<{ itemId: string; revisionId: string }> => {
@@ -624,13 +656,24 @@ export function PropertyEditorialPanel({ entity }: { entity: EntityKind }) {
   };
 
 
+  const entityLabel = entity === "locations" ? "Locations" : "Buildings";
+  const entitySingular = entity === "locations" ? "location" : "building";
+  const entityDescription = entity === "locations"
+    ? "Property profiles and canonical location media."
+    : "Property-scoped building details and canonical building media.";
+  const itemDescription = entity === "locations"
+    ? "Manage the identity and configuration of this property."
+    : "Configure building content, display order and canonical media.";
+
   const groups = entity === "locations" ? [
     { label: "Overview", keys: ["fullName", "shortName"] },
     { label: "Contact & Address", keys: ["addressLine1", "addressLine2", "city", "state", "postalCode", "primaryPhone", "frontDeskOperationsEmails", "reservationsEmail", "salesEmail", "generalEmail", "website", "googleMapsUrl"] },
     { label: "Booking Settings", keys: [] },
     { label: "Content", keys: ["shortDescription", "longDescription", "locationDetails", "instagram", "instagramHandle", "facebook", "tripadvisorUrl", "youtube"] },
     { label: "Policies", keys: ["privacyPolicy", "termsConditions", "accessibility"] },
-  ] : [{ label: "Overview", keys: BUILDING_FIELDS.map(field => field.key) }];
+  ] : [{ label: "Overview", keys: BUILDING_FIELDS.map((field) => field.key) }];
+  const activeGroup = groups.find((group) => group.label === activeTab) ?? groups[0];
+
   const scopedApi = React.useMemo(() => createAdminDashboardApi({ locationId: selectedLocationId }), [selectedLocationId]);
   const hero = placements.filter((placement) => placement.placementType === "hero");
   const gallery = placements.filter((placement) => placement.placementType === "gallery");
@@ -640,176 +683,383 @@ export function PropertyEditorialPanel({ entity }: { entity: EntityKind }) {
     ? locationName
     : buildings.find((building) => building.id === selectedBuildingId)?.name ?? selectedBuildingId;
 
+  const isPublished = item?.status === "published" || Boolean(item?.currentRevisionId);
+  const hasDraft = Boolean(item && item.status === "draft");
+  const statusLabel = (() => {
+    if (dirty && hasDraft) return "Draft pending · Unsaved changes";
+    if (dirty) return isPublished ? "Published · Unsaved changes" : "Unpublished · Unsaved changes";
+    if (hasDraft && isPublished) return "Published, Draft Pending";
+    if (hasDraft) return "Draft pending";
+    return isPublished ? "Published" : "Unpublished";
+  })();
+
+  const formatCandidateStatus = (status: string | undefined) => {
+    if (status === "published") return "Published";
+    if (status === "archived") return "Inactive";
+    return "Draft pending";
+  };
+
   return (
     <PageStack>
-      {!editingRecord && <PageHeader title={entity === "locations" ? "Locations" : "Buildings"} description={entity === "locations" ? "Property profiles and canonical location media." : "Property-scoped building details and canonical building media."} />}
       {!editingRecord ? (
-        <CollectionLayout label={entity === "locations" ? "Location collection" : "Building collection"}>
-          <CollectionToolbar>
-            <label className="grid min-w-0 flex-1 basis-full gap-2 md:basis-56">
-              <span className="block text-sm font-medium">Search</span>
-              <Input
-                type="search"
-                placeholder={entity === "locations" ? "Search locations..." : "Search buildings..."}
-                value={searchFilter}
-                onChange={(event) => setSearchFilter(event.target.value)}
-                className="w-full min-w-0"
-              />
-            </label>
-            <label className="grid gap-2">
-              <span className="block text-sm font-medium">Status</span>
-              <NativeSelect value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-                <option value="all">All statuses</option>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-                <option value="archived">Archived</option>
-              </NativeSelect>
-            </label>
-            <div role="group" aria-label="Collection layout" className="flex">
-              <Button type="button" variant={viewMode === "cards" ? "secondary" : "outline"} aria-pressed={viewMode === "cards"} onClick={() => setViewMode("cards")}>Cards</Button>
-              <Button type="button" variant={viewMode === "list" ? "secondary" : "outline"} aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")}>List</Button>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              disabled
-              title={entity === "locations" ? "Locations are created by the source catalog and edited here after synchronization." : "Buildings are created by the source catalog and edited here after synchronization."}
-            >
-              Add {entity === "locations" ? "location" : "building"}
-            </Button>
-          </CollectionToolbar>
+        <>
+          <PageLayoutNav
+            breadcrumb={[{ label: "The Collection" }, { label: entityLabel }]}
+            title={entityLabel}
+            description={entityDescription}
+            showTabs={false}
+            searchValue={searchFilter}
+            onSearchChange={setSearchFilter}
+            searchPlaceholder={entity === "locations" ? "Search locations..." : "Search buildings..."}
+            searchAriaLabel={entity === "locations" ? "Search locations" : "Search buildings"}
+            filters={[
+              {
+                id: "status",
+                ariaLabel: "Filter by status",
+                value: statusFilter,
+                onChange: setStatusFilter,
+                options: [
+                  { value: "all", label: "All statuses" },
+                  { value: "published", label: "Published" },
+                  { value: "draft", label: "Draft" },
+                  { value: "archived", label: "Archived" },
+                ],
+              },
+            ]}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            primaryAction={(
+              <Button
+                type="button"
+                variant="outline"
+                disabled
+                title={`${entityLabel} are created by the source catalog and edited here after synchronization.`}
+              >
+                Add {entitySingular}
+              </Button>
+            )}
+          />
 
           <p className="text-sm text-muted-foreground" role="status">
             {collectionItems.length} {collectionItems.length === 1 ? "item" : "items"}
           </p>
 
           {collectionItems.length === 0 ? (
-            <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">No {entity} match the selected filters.</CardContent></Card>
-          ) : (
-            <CollectionGrid cards={viewMode === "cards"}>
-              {collectionItems.map((candidate) => (
-                <button
-                  key={candidate.id}
-                  type="button"
-                  aria-label={`Open ${entity === "locations" ? "location" : "building"} ${candidate.name}`}
-                  onClick={() => openCollectionRecord(candidate)}
-                  className={viewMode === "cards"
-                    ? "flex min-w-0 flex-col items-stretch justify-start overflow-hidden rounded-xl border border-border bg-card p-5 text-left shadow-xs transition-colors hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring"
-                    : "flex w-full items-center justify-between gap-3 bg-card p-4 text-left hover:bg-accent/30"}
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold break-words">{candidate.name}</p>
-                    {candidate.slug ? <p className="mt-1 text-xs text-muted-foreground">{candidate.slug}</p> : null}
-                  </div>
-                </button>
-              ))}
-            </CollectionGrid>
-          )}
-        </CollectionLayout>
-      ) : (
-        <header className="space-y-2">
-          <p className="text-xs text-muted-foreground">
-            <button type="button" disabled={saving} onClick={() => setEditingRecord(false)} className="underline underline-offset-4 hover:text-foreground">
-              {entity === "locations" ? "Locations" : "Buildings"}
-            </button>
-            {" / "}{targetName}
-          </p>
-          <h2 className="font-heading text-3xl text-foreground break-words">{targetName}</h2>
-          <p className="text-sm text-muted-foreground">
-            {entity === "locations"
-              ? "Manage the identity and configuration of this property."
-              : "Configure building content, display order and canonical media."}
-          </p>
-        </header>
-      )}
-
-      {editingRecord && (
-        <>
-      {error && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
-      {message && <div role="status" className="rounded-md border border-border bg-muted/30 p-3 text-sm">{message}</div>}
-
-      {loading ? (
-        <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Loading property record…</CardContent></Card>
-      ) : !selectedTargetId ? (
-        <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">No authorized record is available for this property.</CardContent></Card>
-      ) : (
-        <>
-          <RecordLayout>
-          <PageStack>
-          <Tabs defaultValue="Overview" key={selectedTargetId}>
-            <TabsList className="h-auto flex-wrap justify-start">
-              {groups.map(group => <TabsTrigger key={group.label} value={group.label}>{group.label}</TabsTrigger>)}
-            </TabsList>
-            {groups.map(group => <TabsContent key={group.label} value={group.label}>
-              {group.label === "Booking Settings" ? <SiteSettingsPanel api={scopedApi} /> : <Card>
-                <CardHeader><CardTitle>{group.label}</CardTitle></CardHeader>
-                <CardContent className="grid gap-4 sm:grid-cols-2">
-                  {(entity === "locations" ? LOCATION_FIELDS : BUILDING_FIELDS).filter(field => group.keys.includes(field.key)).map(field => <Field key={field.key} definition={field} value={payload[field.key]} onChange={value => updateField(field.key, value)} />)}
-                </CardContent>
-              </Card>}
-            </TabsContent>)}
-          </Tabs>
-          </PageStack>
-          <RecordContext label="Property media">
-          <Card>
-            <CardHeader>
-              <CardTitle>Media placements</CardTitle>
-              <CardDescription>
-                Select existing Media Library assets or register their original Webflow URLs. No image bytes are uploaded or rehosted.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <PlacementGroup
-                api={api}
-                locationId={selectedLocationId}
-                placementType="hero"
-                title={entity === "locations" ? "Location hero image" : "Building exterior / hero"}
-                placements={hero}
-                maxCount={1}
-                onChange={(next) => updatePlacements("hero", next)}
-              />
-              {entity === "buildings" && (
-                <PlacementGroup
-                  api={api}
-                  locationId={selectedLocationId}
-                  placementType="gallery"
-                  title="Building gallery"
-                  placements={gallery}
-                  maxCount={50}
-                  onChange={(next) => updatePlacements("gallery", next)}
-                />
-              )}
-              <PlacementGroup
-                api={api}
-                locationId={selectedLocationId}
-                placementType="icon"
-                title={entity === "locations" ? "Location feature icons" : "Building icon"}
-                placements={icons}
-                maxCount={entity === "locations" ? 3 : 1}
-                onChange={(next) => updatePlacements("icon", next)}
-              />
-            </CardContent>
-          </Card>
-
-          </RecordContext>
-          </RecordLayout>
-          <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur">
-            <p className="text-xs text-muted-foreground">
-              {dirty ? "Unsaved changes" : "All changes saved"} · {placements.length} media placement(s)
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" disabled={saving || !dirty} onClick={handleSave}>
-                {saving ? "Saving…" : "Save draft"}
-              </Button>
-              <Button type="button" disabled={saving} onClick={handlePublish}>
-                {saving ? "Publishing…" : "Publish"}
-              </Button>
+            <Card>
+              <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                No {entity} match the selected filters.
+              </CardContent>
+            </Card>
+          ) : viewMode === "cards" ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {collectionItems.map((candidate) => {
+                const candidateStatus = formatCandidateStatus(recordStatuses[candidate.id]);
+                const parentLocation = entity === "buildings"
+                  ? locations.find((loc) => loc.id === (candidate.location_id ?? candidate.locationId))?.name
+                  : null;
+                return (
+                  <Card key={candidate.id} className="flex flex-col justify-between transition-colors hover:bg-foreground/[0.03]">
+                    <CardHeader className="gap-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <CardTitle className="text-base">
+                          <button
+                            type="button"
+                            onClick={() => openCollectionRecord(candidate)}
+                            className="cursor-pointer border-0 bg-transparent p-0 text-left font-inherit text-foreground hover:underline focus-visible:outline-none focus-visible:underline"
+                          >
+                            {candidate.name}
+                          </button>
+                        </CardTitle>
+                        <StatusBadge label={candidateStatus} />
+                      </div>
+                      <CardDescription className="truncate">
+                        {[parentLocation, candidate.slug].filter(Boolean).join(" · ") || entityLabel}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex items-center justify-end pt-0">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        aria-label={`Edit ${entitySingular} ${candidate.name}`}
+                        onClick={() => openCollectionRecord(candidate)}
+                        className="bg-card hover:bg-foreground/[0.16] hover:text-foreground"
+                      >
+                        Edit
+                      </Button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-border">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground">
+                    <th className="px-4 py-3">Name</th>
+                    {entity === "buildings" ? <th className="px-4 py-3">Location</th> : null}
+                    <th className="px-4 py-3">Slug</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">
+                      <span className="sr-only">Action</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {collectionItems.map((candidate, idx, arr) => {
+                    const candidateStatus = formatCandidateStatus(recordStatuses[candidate.id]);
+                    const parentLocation = entity === "buildings"
+                      ? locations.find((loc) => loc.id === (candidate.location_id ?? candidate.locationId))?.name ?? "—"
+                      : null;
+                    return (
+                      <tr
+                        key={candidate.id}
+                        className={`transition-colors hover:bg-foreground/[0.06] ${
+                          idx < arr.length - 1 ? "border-b border-border/60" : ""
+                        }`}
+                      >
+                        <td className="px-4 py-5 font-medium text-foreground">
+                          <button
+                            type="button"
+                            onClick={() => openCollectionRecord(candidate)}
+                            className="cursor-pointer border-0 bg-transparent p-0 text-left font-inherit text-foreground hover:underline focus-visible:outline-none focus-visible:underline"
+                          >
+                            {candidate.name}
+                          </button>
+                        </td>
+                        {entity === "buildings" ? (
+                          <td className="px-4 py-5 text-muted-foreground">{parentLocation}</td>
+                        ) : null}
+                        <td className="px-4 py-5 text-muted-foreground">{candidate.slug || "—"}</td>
+                        <td className="px-4 py-5">
+                          <StatusBadge label={candidateStatus} />
+                        </td>
+                        <td className="px-4 py-5 text-right">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            aria-label={`Edit ${entitySingular} ${candidate.name}`}
+                            onClick={() => openCollectionRecord(candidate)}
+                            className="bg-card hover:bg-foreground/[0.16] hover:text-foreground"
+                          >
+                            Edit
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="flex min-w-0 flex-col gap-6">
+          <PageLayoutNav
+            breadcrumb={[
+              { label: "The Collection" },
+              { label: entityLabel, onClick: requestBackToCollection },
+              { label: targetName || entityLabel },
+            ]}
+            title={entityLabel}
+            description={entityDescription}
+            showTabs={false}
+            showSearch={false}
+            showFilters={false}
+            showViewToggle={false}
+            showPrimaryAction={false}
+          />
+
+          <div className="border-t border-border/40 pt-5">
+            <ItemLayoutNav
+              title={targetName || entityLabel}
+              description={itemDescription}
+              showActiveToggle
+              isActive={recordActive}
+              onActiveChange={(checked) => {
+                setRecordActive(checked);
+                setPayload((current) => ({ ...current, active: checked ? 1 : 0 }));
+                setMessage(checked ? "Record set to Active in preview." : "Record set to Inactive in preview.");
+              }}
+              activeLabel="Active"
+              tabs={groups.map((group) => ({ value: group.label, label: group.label }))}
+              activeTab={activeGroup.label}
+              onTabChange={setActiveTab}
+              showSearch={false}
+              showFilters={false}
+              showViewToggle={false}
+              showPrimaryAction={false}
+            />
           </div>
-        </>
+
+          {error && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
+          {message && <div role="status" className="rounded-md border border-border bg-muted/30 p-3 text-sm">{message}</div>}
+
+          {loading ? (
+            <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Loading property record…</CardContent></Card>
+          ) : !selectedTargetId ? (
+            <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">No authorized record is available for this property.</CardContent></Card>
+          ) : (
+            <>
+              <RecordLayout>
+                <div className="min-w-0">
+                  {activeGroup.label === "Booking Settings" ? (
+                    <SiteSettingsPanel api={scopedApi} />
+                  ) : (
+                    <Card>
+                      <CardHeader><CardTitle>{activeGroup.label}</CardTitle></CardHeader>
+                      <CardContent className="grid gap-4 sm:grid-cols-2">
+                        {(entity === "locations" ? LOCATION_FIELDS : BUILDING_FIELDS)
+                          .filter((field) => activeGroup.keys.includes(field.key))
+                          .map((field) => (
+                            <Field
+                              key={field.key}
+                              definition={field}
+                              value={payload[field.key]}
+                              onChange={(value) => updateField(field.key, value)}
+                            />
+                          ))}
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+                <RecordContext label="Property media">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Media placements</CardTitle>
+                      <CardDescription>
+                        Select existing Media Library assets or register their original Webflow URLs. No image bytes are uploaded or rehosted.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <PlacementGroup
+                        api={api}
+                        locationId={selectedLocationId}
+                        placementType="hero"
+                        title={entity === "locations" ? "Location hero image" : "Building exterior / hero"}
+                        placements={hero}
+                        maxCount={1}
+                        onChange={(next) => updatePlacements("hero", next)}
+                      />
+                      {entity === "buildings" && (
+                        <PlacementGroup
+                          api={api}
+                          locationId={selectedLocationId}
+                          placementType="gallery"
+                          title="Building gallery"
+                          placements={gallery}
+                          maxCount={50}
+                          onChange={(next) => updatePlacements("gallery", next)}
+                        />
+                      )}
+                      <PlacementGroup
+                        api={api}
+                        locationId={selectedLocationId}
+                        placementType="icon"
+                        title={entity === "locations" ? "Location feature icons" : "Building icon"}
+                        placements={icons}
+                        maxCount={entity === "locations" ? 3 : 1}
+                        onChange={(next) => updatePlacements("icon", next)}
+                      />
+                    </CardContent>
+                  </Card>
+                </RecordContext>
+              </RecordLayout>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <StatusBadge label={statusLabel} />
+                  <span className="text-xs text-muted-foreground">
+                    {placements.length} media placement{placements.length === 1 ? "" : "s"}
+                  </span>
+                </div>
+                <ActionsRowButtonGroup
+                  isNew={false}
+                  hasDraft={hasDraft}
+                  isDirty={dirty}
+                  isSaving={saving}
+                  isPublishing={saving}
+                  onPreview={() => setPreviewOpen(true)}
+                  onCancel={() => void loadRecord()}
+                  onCancelDraft={() => void loadRecord()}
+                  onSaveDraft={() => void handleSave()}
+                  onEditDraft={() => void handleSave()}
+                  onPublish={() => void handlePublish()}
+                  onDelete={() =>
+                    setError(
+                      `${entityLabel} are managed by the source catalog and cannot be deleted here.`,
+                    )
+                  }
+                />
+              </div>
+            </>
+          )}
+        </div>
       )}
-        </>
-      )}
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{targetName || entityLabel}</DialogTitle>
+            <DialogDescription>
+              Guest-facing snapshot preview ({entitySingular})
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm">
+            <div className="flex items-center gap-2">
+              <StatusBadge label={statusLabel} />
+            </div>
+            {asText(payload.subheadline) ? (
+              <p className="font-medium text-foreground">{asText(payload.subheadline)}</p>
+            ) : null}
+            <p className="text-muted-foreground">
+              {asText(payload.shortDescription) || "No short description added yet."}
+            </p>
+            {asText(payload.longDescription) ? (
+              <p className="whitespace-pre-line text-foreground/90">{asText(payload.longDescription)}</p>
+            ) : null}
+            <p className="text-xs text-muted-foreground">
+              {placements.length} linked media placement{placements.length === 1 ? "" : "s"}
+              {asText(payload.city) || asText(payload.state)
+                ? ` · ${[asText(payload.city), asText(payload.state)].filter(Boolean).join(", ")}`
+                : ""}
+            </p>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setPreviewOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={discardDialogOpen} onOpenChange={setDiscardDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Discard unsaved changes?</DialogTitle>
+            <DialogDescription>
+              You have unsaved edits on {targetName || entitySingular}. Leaving now will discard them.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setDiscardDialogOpen(false)}>
+              Keep editing
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                setDiscardDialogOpen(false);
+                resetEditorState();
+              }}
+            >
+              Discard changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </PageStack>
   );
 }

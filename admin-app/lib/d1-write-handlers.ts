@@ -672,8 +672,9 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
     const slug = optStr(body?.slug) ?? slugify(name);
     const categoryId = optStr(body?.categoryId ?? body?.category_id);
     const typeId = optStr(body?.typeId ?? body?.type_id) ?? "feature";
+    const activeVal = boolInt(body?.active, 1);
     const res = await db.execute(
-      "INSERT INTO amenities_features (id, tenant_id, category_id, type_id, icon_id, name, full_name, short_name, slug, short_description, long_description, active, sort_order, is_global, auto_include_in_rooms, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
+      "INSERT INTO amenities_features (id, tenant_id, category_id, type_id, icon_id, name, full_name, short_name, slug, short_description, long_description, benefit_headline, benefit_body, marketing_headline, marketing_subheadline, image_name, image_path, active, sort_order, is_global, auto_include_in_rooms, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
       [
         id,
         db.tenantId,
@@ -686,15 +687,26 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
         slug,
         optStr(body?.shortDescription ?? body?.short_description),
         optStr(body?.longDescription ?? body?.long_description),
-        boolInt(body?.active, 1),
+        optStr(body?.benefitHeadline ?? body?.benefit_headline),
+        optStr(body?.benefitBody ?? body?.benefit_body),
+        optStr(body?.marketingHeadline ?? body?.marketing_headline),
+        optStr(body?.marketingSubheadline ?? body?.marketing_subheadline),
+        optStr(body?.imageName ?? body?.image_name),
+        optStr(body?.imagePath ?? body?.image_path),
+        activeVal,
         optNum(body?.sortOrder ?? body?.sort_order) ?? 0,
         boolInt(body?.isGlobal ?? body?.is_global, 0),
         boolInt(body?.autoIncludeInRooms ?? body?.auto_include_in_rooms, 0),
       ],
     );
     if (!res.ok) return fail(db, res);
-    if (Array.isArray(body?.locationIds)) {
-      for (const rawLocId of body.locationIds) {
+    const locList = Array.isArray(body?.locationIds)
+      ? body.locationIds
+      : Array.isArray(body?.location_ids)
+        ? body.location_ids
+        : null;
+    if (locList) {
+      for (const rawLocId of locList) {
         const locId = optStr(rawLocId);
         if (!locId) continue;
         await db.execute(
@@ -704,7 +716,14 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
       }
     }
     await recordAudit(db, "amenity.created", "amenities_features", id, name);
-    return db.json({ id, name, slug, categoryId, typeId, active: 1 }, 201);
+    const createdRows = await db.select("SELECT * FROM amenities_features WHERE id = ? LIMIT 1", [id]);
+    const created = createdRows?.[0] ?? null;
+    return db.json(
+      created
+        ? { ...created, categoryId: optStr(created.category_id), typeId: optStr(created.type_id), iconId: optStr(created.icon_id) }
+        : { id, name, slug, categoryId, typeId, active: activeVal },
+      201,
+    );
   }
 
   const amenityMatch = pathname.match(/^\/api\/admin\/amenities-features\/([^/]+)$/);
@@ -716,7 +735,9 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
       const { sets, params } = mapColumnUpdates(body, {
         name: { column: "name" },
         fullName: { column: "full_name" },
+        full_name: { column: "full_name" },
         shortName: { column: "short_name" },
+        short_name: { column: "short_name" },
         slug: { column: "slug" },
         categoryId: { column: "category_id" },
         category_id: { column: "category_id" },
@@ -725,11 +746,28 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
         iconId: { column: "icon_id" },
         icon_id: { column: "icon_id" },
         shortDescription: { column: "short_description" },
+        short_description: { column: "short_description" },
         longDescription: { column: "long_description" },
+        long_description: { column: "long_description" },
+        benefitHeadline: { column: "benefit_headline" },
+        benefit_headline: { column: "benefit_headline" },
+        benefitBody: { column: "benefit_body" },
+        benefit_body: { column: "benefit_body" },
+        marketingHeadline: { column: "marketing_headline" },
+        marketing_headline: { column: "marketing_headline" },
+        marketingSubheadline: { column: "marketing_subheadline" },
+        marketing_subheadline: { column: "marketing_subheadline" },
+        imageName: { column: "image_name" },
+        image_name: { column: "image_name" },
+        imagePath: { column: "image_path" },
+        image_path: { column: "image_path" },
         active: { column: "active", type: "bool" },
         sortOrder: { column: "sort_order", type: "num" },
         sort_order: { column: "sort_order", type: "num" },
         isGlobal: { column: "is_global", type: "bool" },
+        is_global: { column: "is_global", type: "bool" },
+        autoIncludeInRooms: { column: "auto_include_in_rooms", type: "bool" },
+        auto_include_in_rooms: { column: "auto_include_in_rooms", type: "bool" },
       });
       if (sets.length) {
         sets.push("updated_at = datetime('now')");
@@ -739,9 +777,14 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
         );
         if (!res.ok) return fail(db, res);
       }
-      if (Array.isArray(body.locationIds)) {
+      const locList = Array.isArray(body.locationIds)
+        ? body.locationIds
+        : Array.isArray(body.location_ids)
+          ? body.location_ids
+          : null;
+      if (locList) {
         await db.execute("DELETE FROM amenity_feature_locations WHERE amenity_feature_id = ?", [id]);
-        for (const rawLocId of body.locationIds) {
+        for (const rawLocId of locList) {
           const locId = optStr(rawLocId);
           if (!locId) continue;
           await db.execute(
@@ -753,7 +796,7 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
       await recordAudit(db, "amenity.updated", "amenities_features", id, optStr(body.name) ?? id);
       const rows = await db.select("SELECT * FROM amenities_features WHERE id = ? LIMIT 1", [id]);
       const row = rows?.[0] ?? null;
-      return db.json(row ? { ...row, categoryId: optStr(row.category_id), typeId: optStr(row.type_id) } : { ok: true });
+      return db.json(row ? { ...row, categoryId: optStr(row.category_id), typeId: optStr(row.type_id), iconId: optStr(row.icon_id) } : { ok: true });
     }
     if (method === "DELETE") {
       await db.execute("DELETE FROM amenity_feature_locations WHERE amenity_feature_id = ?", [id]);

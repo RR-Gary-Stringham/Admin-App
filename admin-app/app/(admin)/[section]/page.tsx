@@ -19,6 +19,7 @@ import { UsersAccessPanel } from "../../../components/users/UsersAccessPanel.tsx
 import { AuditLogPanel } from "../../../components/audit-sync/AuditLogPanel.tsx";
 import { DataSyncPanel } from "../../../components/audit-sync/DataSyncPanel.tsx";
 import { InstagramFeedPanel } from "../../../components/social-feed/InstagramFeedPanel.tsx";
+import { HighlightsPanel } from "../../../components/highlights/HighlightsPanel.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -48,22 +49,7 @@ export default async function SectionPage({
       );
     }
 
-    const highlightsScope: CollectionScope = {
-      slug: "highlights",
-      label: "Highlights",
-      filterCategories: ["Property", "Outlet", "Location", "Other"],
-    };
-
-    return (
-      <PageStack>
-        <PageHeader
-          breadcrumb={[{ label: "The Collection" }, { label: "Highlights" }]}
-          title="Highlights"
-          description="Location-level feature highlights, grounds attractions, and signature estate amenities."
-        />
-        <DashboardPanelHost route="amenities" collectionScope={highlightsScope} />
-      </PageStack>
-    );
+    return <HighlightsPanel />;
   }
 
   // Delivered amenities route represents "The Benefits" scoped to [Rooms]

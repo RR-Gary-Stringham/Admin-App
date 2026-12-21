@@ -15,6 +15,7 @@ type Children = { children: ReactNode; className?: string };
 export interface BreadcrumbSegment {
   label: string;
   href?: string;
+  onClick?: () => void;
 }
 
 export function AdminBreadcrumb({ items }: { items: readonly BreadcrumbSegment[] }) {
@@ -25,6 +26,7 @@ export function AdminBreadcrumb({ items }: { items: readonly BreadcrumbSegment[]
       <BreadcrumbList className="gap-1.5 text-xs sm:gap-2">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
+          const isInteractive = !isLast && (Boolean(item.href) || Boolean(item.onClick));
           return (
             <Fragment key={`${item.label}-${idx}`}>
               {idx > 0 && (
@@ -33,7 +35,7 @@ export function AdminBreadcrumb({ items }: { items: readonly BreadcrumbSegment[]
                 </BreadcrumbSeparator>
               )}
               <BreadcrumbItem>
-                {isLast || !item.href ? (
+                {!isInteractive ? (
                   <BreadcrumbPage
                     className={
                       isLast
@@ -43,10 +45,20 @@ export function AdminBreadcrumb({ items }: { items: readonly BreadcrumbSegment[]
                   >
                     {item.label}
                   </BreadcrumbPage>
+                ) : item.onClick ? (
+                  <BreadcrumbLink asChild>
+                    <button
+                      type="button"
+                      onClick={item.onClick}
+                      className="cursor-pointer border-0 bg-transparent p-0 font-inherit text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
+                    >
+                      {item.label}
+                    </button>
+                  </BreadcrumbLink>
                 ) : (
                   <BreadcrumbLink asChild>
                     <Link
-                      href={item.href}
+                      href={item.href!}
                       className="text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
                     >
                       {item.label}
