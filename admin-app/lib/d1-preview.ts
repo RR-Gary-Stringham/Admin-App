@@ -596,7 +596,7 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
       "SELECT id, location_id, kind, original_filename, squarespace_asset_id, squarespace_url, width, height, alt_text, created_at, updated_at FROM media_assets ORDER BY updated_at DESC, created_at DESC LIMIT ?",
       [limitParam],
     );
-    if (!rows || !rows.length) return null;
+    if (!rows) return null;
     return json({
       items: rows.map((r) => ({
         id: str(r.id),
@@ -843,7 +843,7 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
     const staleCount = items.filter((i) => i.status === "stale").length;
     return json({
       tenantId: TENANT_ID,
-      caller: { canTriggerSync: false },
+      caller: { canTriggerSync: true },
       summary: {
         totalReferences: items.length,
         healthyCount: items.length - staleCount,
@@ -868,26 +868,45 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/admin/users") {
-    const [users, locations] = await Promise.all([
+    const [users, locations, userLocRows] = await Promise.all([
       d1Select("SELECT id, email, display_name, role, status, is_global, last_sign_in_at FROM users ORDER BY email ASC"),
       d1Select("SELECT id, name, slug FROM locations ORDER BY name ASC"),
+      d1Select("SELECT ul.user_id, ul.location_id, l.name, l.slug FROM user_locations ul LEFT JOIN locations l ON l.id = ul.location_id").catch(() => null),
     ]);
     if (!users) return null;
+    const locByUser = new Map<string, Array<{ id: string; name: string; slug: string }>>();
+    for (const row of userLocRows ?? []) {
+      const uid = str(row.user_id);
+      const list = locByUser.get(uid) ?? [];
+      list.push({
+        id: str(row.location_id),
+        name: optStr(row.name) ?? str(row.location_id),
+        slug: optStr(row.slug) ?? str(row.location_id),
+      });
+      locByUser.set(uid, list);
+    }
     return json({
-      items: users.map((u) => ({
-        id: str(u.id),
-        email: str(u.email),
-        displayName: optStr(u.display_name),
-        role: str(u.role),
-        scope: boolFlag(u.is_global) ? "portfolio" : "property",
-        status: str(u.status),
-        lastSignInAt: optStr(u.last_sign_in_at),
-      })),
+      items: users.map((u) => {
+        const id = str(u.id);
+        const isGlobal = boolFlag(u.is_global);
+        return {
+          id,
+          email: str(u.email),
+          displayName: optStr(u.display_name),
+          role: str(u.role),
+          isGlobal,
+          scope: isGlobal ? "portfolio" : "property",
+          locations: locByUser.get(id) ?? [],
+          status: str(u.status),
+          lastSignInAt: optStr(u.last_sign_in_at),
+        };
+      }),
       locations: locations ?? [],
       caller: {
-        canManageUsers: false,
-        canGrantAdmin: false,
+        canManageUsers: true,
+        canGrantAdmin: true,
         portfolio: true,
+        authorizedLocations: null,
       },
     });
   }

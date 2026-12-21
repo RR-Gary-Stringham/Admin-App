@@ -348,8 +348,55 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
       }
     }
 
+    if (payload && Array.isArray(payload.mediaPlacements) && (kind === "location_profile" || kind === "building_content")) {
+      const targetTable = kind === "location_profile" ? "locations" : "buildings";
+      await db.execute(
+        "DELETE FROM media_placements WHERE target_table = ? AND target_id = ?",
+        [targetTable, targetSlugOrId],
+      );
+      for (let i = 0; i < payload.mediaPlacements.length; i++) {
+        const mp = payload.mediaPlacements[i] as Record<string, unknown>;
+        const assetId = optStr(mp?.mediaAssetId ?? mp?.media_asset_id);
+        if (!assetId) continue;
+        await db.execute(
+          "INSERT INTO media_placements (id, tenant_id, media_asset_id, target_table, target_id, placement_type, alt_text_override, caption_override, display_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
+          [
+            newId("mp"),
+            db.tenantId,
+            assetId,
+            targetTable,
+            targetSlugOrId,
+            optStr(mp?.placementType) ?? "gallery",
+            optStr(mp?.altText),
+            optStr(mp?.caption),
+            optNum(mp?.displayOrder) ?? i + 1,
+          ],
+        );
+      }
+    }
+
     await recordAudit(db, "content.published", kind, targetSlugOrId, optStr(item.portal_name) ?? targetSlugOrId);
     return db.json({ ok: true, id: itemId, revisionId: revId, status: "published" });
+  }
+
+  const editorRollbackMatch = pathname.match(/^\/api\/content\/editor\/items\/([^/]+)\/rollback$/);
+  if (editorRollbackMatch && method === "POST") {
+    const itemId = decodeURIComponent(editorRollbackMatch[1]);
+    const body = await readJsonBody(request);
+    const targetRevId = optStr(body?.revisionId);
+    if (!targetRevId) return db.json({ error: "revisionId_required" }, 400);
+    const revs = await db.select(
+      "SELECT * FROM content_revisions WHERE id = ? AND content_item_id = ? LIMIT 1",
+      [targetRevId, itemId],
+    );
+    if (!revs || !revs.length) return db.json({ error: "revision_not_found" }, 404);
+    const up = await db.execute(
+      "UPDATE content_items SET current_revision_id = ?, updated_at = datetime('now') WHERE id = ?",
+      [targetRevId, itemId],
+    );
+    if (!up.ok) return fail(db, up);
+    await recordAudit(db, "content.rolled_back", "content_item", itemId, targetRevId);
+    return db.json({ ok: true, id: itemId, revisionId: targetRevId });
   }
 
   const editorItemMatch = pathname.match(/^\/api\/content\/editor\/items\/([^/]+)$/);
@@ -646,6 +693,16 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
       ],
     );
     if (!res.ok) return fail(db, res);
+    if (Array.isArray(body?.locationIds)) {
+      for (const rawLocId of body.locationIds) {
+        const locId = optStr(rawLocId);
+        if (!locId) continue;
+        await db.execute(
+          "INSERT INTO amenity_feature_locations (tenant_id, amenity_feature_id, location_id, enabled) VALUES (?, ?, ?, 1)",
+          [db.tenantId, id, locId],
+        );
+      }
+    }
     await recordAudit(db, "amenity.created", "amenities_features", id, name);
     return db.json({ id, name, slug, categoryId, typeId, active: 1 }, 201);
   }
@@ -681,6 +738,17 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
           [...params, id],
         );
         if (!res.ok) return fail(db, res);
+      }
+      if (Array.isArray(body.locationIds)) {
+        await db.execute("DELETE FROM amenity_feature_locations WHERE amenity_feature_id = ?", [id]);
+        for (const rawLocId of body.locationIds) {
+          const locId = optStr(rawLocId);
+          if (!locId) continue;
+          await db.execute(
+            "INSERT INTO amenity_feature_locations (tenant_id, amenity_feature_id, location_id, enabled) VALUES (?, ?, ?, 1)",
+            [db.tenantId, id, locId],
+          );
+        }
       }
       await recordAudit(db, "amenity.updated", "amenities_features", id, optStr(body.name) ?? id);
       const rows = await db.select("SELECT * FROM amenities_features WHERE id = ? LIMIT 1", [id]);
@@ -1100,6 +1168,667 @@ export async function handleD1WriteRequest(request: Request, db: D1Driver): Prom
     }
     const rows = await db.select("SELECT id, slug, name, created_at FROM tenants WHERE id = ? LIMIT 1", [id]);
     return db.json(rows?.[0] ?? { ok: true, id });
+  }
+
+  // ── 10. Room Mews Category Relink ─────────────────────────────────────────
+  const roomMewsMatch = pathname.match(/^\/api\/admin\/rooms\/([^/]+)\/mews-category$/);
+  if (roomMewsMatch && method === "POST") {
+    const roomId = decodeURIComponent(roomMewsMatch[1]);
+    const body = await readJsonBody(request);
+    const catId = optStr(body?.mewsRoomCategoryId ?? body?.mews_room_category_id);
+    if (!catId) return db.json({ error: "mewsRoomCategoryId_required" }, 400);
+    const res = await db.execute(
+      "UPDATE room_types SET mews_room_category_id = ? WHERE id = ?",
+      [catId, roomId],
+    );
+    if (!res.ok) return fail(db, res);
+    await recordAudit(db, "room.mews_category_relinked", "room_type", roomId, catId);
+    return db.json({ ok: true, id: roomId, mews_room_category_id: catId });
+  }
+
+  // ── 11. Policy Assignments (Locations, Rooms, Rates) ──────────────────────
+  const policyAssignMatch = pathname.match(/^\/api\/admin\/policy-targets\/(locations|rooms|rates)\/([^/]+)\/assignments$/);
+  if (policyAssignMatch) {
+    const segment = policyAssignMatch[1];
+    const targetId = decodeURIComponent(policyAssignMatch[2]);
+    const targetCol = segment === "locations" ? "location_id" : segment === "rooms" ? "room_type_id" : "rate_id";
+    const policyType = segment === "locations" ? "property" : segment === "rooms" ? "room_type" : "rate";
+
+    const loadAssignments = async () => {
+      const rows = await db.select(
+        `SELECT pa.*, p.name AS policy_name FROM policy_assignments pa LEFT JOIN policies p ON p.id = pa.policy_id WHERE pa.${targetCol} = ? ORDER BY pa.display_order ASC, pa.override_priority DESC`,
+        [targetId],
+      );
+      return (rows ?? []).map((r) => ({
+        id: str(r.id),
+        policyId: str(r.policy_id),
+        policyName: optStr(r.policy_name) ?? str(r.policy_id),
+        targetType: policyType,
+        targetId,
+        enabled: optNum(r.enabled) ?? 1,
+        memberOnly: optNum(r.member_only) ?? 0,
+        displayOrder: optNum(r.display_order) ?? 0,
+        overridePriority: optNum(r.override_priority) ?? 0,
+        bookingStartDate: optStr(r.booking_start_date),
+        bookingStartTime: optStr(r.booking_start_time),
+        bookingEndDate: optStr(r.booking_end_date),
+        bookingEndTime: optStr(r.booking_end_time),
+        stayStartDate: optStr(r.stay_start_date),
+        stayStartTime: optStr(r.stay_start_time),
+        stayEndDate: optStr(r.stay_end_date),
+        stayEndTime: optStr(r.stay_end_time),
+      }));
+    };
+
+    if (method === "GET") {
+      return db.json({ items: await loadAssignments(), inherited: [] });
+    }
+    if (method === "PUT") {
+      const body = await readJsonBody(request);
+      const items = Array.isArray(body?.items) ? body.items : [];
+      const del = await db.execute(`DELETE FROM policy_assignments WHERE ${targetCol} = ?`, [targetId]);
+      if (!del.ok) return fail(db, del);
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i] as Record<string, unknown>;
+        const policyId = optStr(it?.policyId);
+        if (!policyId) continue;
+        const ins = await db.execute(
+          `INSERT INTO policy_assignments (id, tenant_id, policy_id, policy_type_id, ${targetCol}, is_global, enabled, member_only, display_order, override_priority, booking_start_date, booking_start_time, booking_end_date, booking_end_time, stay_start_date, stay_start_time, stay_end_date, stay_end_time, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
+          [
+            newId("pa"),
+            db.tenantId,
+            policyId,
+            policyType,
+            targetId,
+            boolInt(it.enabled, 1),
+            boolInt(it.memberOnly, 0),
+            optNum(it.displayOrder) ?? i,
+            optNum(it.overridePriority) ?? 0,
+            optStr(it.bookingStartDate),
+            optStr(it.bookingStartTime),
+            optStr(it.bookingEndDate),
+            optStr(it.bookingEndTime),
+            optStr(it.stayStartDate),
+            optStr(it.stayStartTime),
+            optStr(it.stayEndDate),
+            optStr(it.stayEndTime),
+          ],
+        );
+        if (!ins.ok) return fail(db, ins);
+      }
+      await recordAudit(db, "policy_assignments.updated", policyType, targetId, targetId);
+      return db.json({ items: await loadAssignments(), inherited: [] });
+    }
+  }
+
+  // ── 12. Commercial Rates & Rate Cards ─────────────────────────────────────
+  if (pathname === "/api/admin/rate-cards/lookups" && method === "GET") {
+    const [themes, overlayPositions] = await Promise.all([
+      db.select("SELECT code AS id, code, name FROM ref_themes ORDER BY name ASC"),
+      db.select("SELECT code, name FROM sys_overlay_positions ORDER BY name ASC"),
+    ]);
+    return db.json({
+      themes: themes ?? [],
+      overlayPositions: overlayPositions ?? [
+        { code: "normal", name: "Normal" },
+        { code: "top", name: "Top" },
+        { code: "center", name: "Center" },
+        { code: "bottom", name: "Bottom" },
+      ],
+    });
+  }
+
+  if (pathname === "/api/admin/rate-cards" && method === "GET") {
+    const locParam = url.searchParams.get("location")?.trim() || null;
+    const sql = locParam
+      ? "SELECT rc.*, rca.rate_id, r.name AS rate_name, r.location_id FROM rate_card_assignments rca JOIN rate_cards rc ON rc.id = rca.card_id LEFT JOIN rates r ON r.id = rca.rate_id WHERE r.location_id = ? OR r.location_id IS NULL ORDER BY r.sort_order ASC, r.name ASC"
+      : "SELECT rc.*, rca.rate_id, r.name AS rate_name, r.location_id FROM rate_card_assignments rca JOIN rate_cards rc ON rc.id = rca.card_id LEFT JOIN rates r ON r.id = rca.rate_id ORDER BY r.sort_order ASC, r.name ASC";
+    const rows = await db.select(sql, locParam ? [locParam] : []);
+    if (!rows) return null;
+    return db.json({ items: rows });
+  }
+
+  const rateCardMatch = pathname.match(/^\/api\/admin\/rate-cards\/([^/]+)$/);
+  if (rateCardMatch && !["lookups", "artwork"].includes(rateCardMatch[1])) {
+    const rateId = decodeURIComponent(rateCardMatch[1]);
+    if (method === "PUT") {
+      const body = await readJsonBody(request);
+      if (!body) return db.json({ error: "invalid_body" }, 400);
+      const existing = await db.select(
+        "SELECT card_id FROM rate_card_assignments WHERE rate_id = ? LIMIT 1",
+        [rateId],
+      );
+      const cardId = existing?.[0] ? str(existing[0].card_id) : `card-${rateId}`;
+      const rateRows = await db.select("SELECT name FROM rates WHERE id = ? LIMIT 1", [rateId]);
+      const rateName = optStr(rateRows?.[0]?.name) ?? rateId;
+      if (existing && existing.length) {
+        const res = await db.execute(
+          "UPDATE rate_cards SET theme_id = ?, desktop_overlay_position_code = ?, mobile_overlay_position_code = ?, full_card_path = ?, compact_card_path = ?, horizontal_card_path = ?, default_card = ?, is_default_theme = ?, updated_at = datetime('now') WHERE id = ?",
+          [
+            optStr(body.theme_id),
+            optStr(body.desktop_overlay_position_code) ?? "normal",
+            optStr(body.mobile_overlay_position_code) ?? "normal",
+            optStr(body.full_card_path),
+            optStr(body.compact_card_path),
+            optStr(body.horizontal_card_path),
+            boolInt(body.default_card, 0),
+            boolInt(body.is_default_theme, 0),
+            cardId,
+          ],
+        );
+        if (!res.ok) return fail(db, res);
+      } else {
+        const insCard = await db.execute(
+          "INSERT INTO rate_cards (tenant_id, id, name, theme_id, desktop_overlay_position_code, mobile_overlay_position_code, full_card_path, compact_card_path, horizontal_card_path, default_card, is_default_theme, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
+          [
+            db.tenantId,
+            cardId,
+            rateName,
+            optStr(body.theme_id),
+            optStr(body.desktop_overlay_position_code) ?? "normal",
+            optStr(body.mobile_overlay_position_code) ?? "normal",
+            optStr(body.full_card_path),
+            optStr(body.compact_card_path),
+            optStr(body.horizontal_card_path),
+            boolInt(body.default_card, 0),
+            boolInt(body.is_default_theme, 0),
+          ],
+        );
+        if (!insCard.ok) return fail(db, insCard);
+        const insLink = await db.execute(
+          "INSERT INTO rate_card_assignments (tenant_id, rate_id, card_id, created_at, updated_at) VALUES (?, ?, ?, datetime('now'), datetime('now'))",
+          [db.tenantId, rateId, cardId],
+        );
+        if (!insLink.ok) return fail(db, insLink);
+      }
+      await recordAudit(db, "rate_card.saved", "rate_card", cardId, rateName);
+      return db.json({ ok: true, id: cardId, rate_id: rateId });
+    }
+    if (method === "DELETE") {
+      const existing = await db.select(
+        "SELECT card_id FROM rate_card_assignments WHERE rate_id = ? LIMIT 1",
+        [rateId],
+      );
+      await db.execute("DELETE FROM rate_card_assignments WHERE rate_id = ?", [rateId]);
+      if (existing?.[0]) {
+        await db.execute("DELETE FROM rate_cards WHERE id = ?", [str(existing[0].card_id)]);
+      }
+      await recordAudit(db, "rate_card.deleted", "rate_card", rateId, rateId);
+      return db.json({ ok: true, rate_id: rateId });
+    }
+  }
+
+  if (pathname === "/api/admin/rates") {
+    if (method === "GET") {
+      const locParam = url.searchParams.get("location")?.trim() || null;
+      const sql = locParam
+        ? "SELECT * FROM rates WHERE location_id = ? OR location_id IS NULL ORDER BY sort_order ASC, name ASC"
+        : "SELECT * FROM rates ORDER BY sort_order ASC, name ASC";
+      const rows = await db.select(sql, locParam ? [locParam] : []);
+      if (!rows) return null;
+      return db.json({ items: rows });
+    }
+    if (method === "POST") {
+      const body = await readJsonBody(request);
+      const name = optStr(body?.name);
+      if (!name) return db.json({ error: "name_required" }, 400);
+      const id = newId("rate");
+      const res = await db.execute(
+        "INSERT INTO rates (id, tenant_id, location_id, name, slug, rate_product_id, status, member_only, eyebrow, headline, description, long_description, cta_label, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
+        [
+          id,
+          db.tenantId,
+          optStr(body?.location_id ?? body?.locationId),
+          name,
+          slugify(name),
+          optStr(body?.rate_product_id ?? body?.rateProductId),
+          optStr(body?.status) ?? "published",
+          boolInt(body?.member_only ?? body?.memberOnly, 0),
+          optStr(body?.eyebrow),
+          optStr(body?.headline),
+          optStr(body?.description),
+          optStr(body?.long_description),
+          optStr(body?.cta_label),
+        ],
+      );
+      if (!res.ok) return fail(db, res);
+      await recordAudit(db, "rate.created", "rate", id, name);
+      const rows = await db.select("SELECT * FROM rates WHERE id = ? LIMIT 1", [id]);
+      return db.json(rows?.[0] ?? { id, name }, 201);
+    }
+  }
+
+  const rateMatch = pathname.match(/^\/api\/admin\/rates\/([^/]+)$/);
+  if (rateMatch) {
+    const id = decodeURIComponent(rateMatch[1]);
+    if (method === "PUT" || method === "PATCH") {
+      const body = await readJsonBody(request);
+      if (!body) return db.json({ error: "invalid_body" }, 400);
+      const { sets, params } = mapColumnUpdates(body, {
+        name: { column: "name" },
+        rate_product_id: { column: "rate_product_id" },
+        status: { column: "status" },
+        member_only: { column: "member_only", type: "bool" },
+        eyebrow: { column: "eyebrow" },
+        headline: { column: "headline" },
+        description: { column: "description" },
+        long_description: { column: "long_description" },
+        cta_label: { column: "cta_label" },
+        location_id: { column: "location_id" },
+      });
+      if (sets.length) {
+        sets.push("updated_at = datetime('now')");
+        const res = await db.execute(`UPDATE rates SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);
+        if (!res.ok) return fail(db, res);
+      }
+      await recordAudit(db, "rate.updated", "rate", id, optStr(body.name) ?? id);
+      const rows = await db.select("SELECT * FROM rates WHERE id = ? LIMIT 1", [id]);
+      return db.json(rows?.[0] ?? { ok: true, id });
+    }
+    if (method === "DELETE") {
+      await db.execute("DELETE FROM rate_card_assignments WHERE rate_id = ?", [id]);
+      await db.execute("DELETE FROM policy_assignments WHERE rate_id = ?", [id]);
+      const res = await db.execute("DELETE FROM rates WHERE id = ?", [id]);
+      if (!res.ok) return fail(db, res);
+      await recordAudit(db, "rate.deleted", "rate", id, id);
+      return db.json({ ok: true, id });
+    }
+  }
+
+  // ── 13. Activities & Location Assignments (Local Insights) ────────────────
+  if (pathname === "/api/admin/activities") {
+    if (method === "GET") {
+      const [rows, links] = await Promise.all([
+        db.select("SELECT * FROM activities ORDER BY sort_order ASC, name ASC"),
+        db.select("SELECT activity_id, location_id, enabled, overrides_json FROM activity_locations").catch(() => null),
+      ]);
+      if (!rows) return null;
+      const linkMap = new Map<string, D1Row[]>();
+      for (const l of links ?? []) {
+        const aid = str(l.activity_id);
+        const list = linkMap.get(aid) ?? [];
+        list.push(l);
+        linkMap.set(aid, list);
+      }
+      return db.json({
+        activities: rows.map((a) => ({
+          ...a,
+          locations: linkMap.get(str(a.id)) ?? [],
+        })),
+      });
+    }
+    if (method === "POST") {
+      const body = await readJsonBody(request);
+      const name = optStr(body?.name);
+      if (!name) return db.json({ error: "name_required" }, 400);
+      const id = newId("act");
+      const slug = optStr(body?.slug) ?? slugify(name);
+      const res = await db.execute(
+        "INSERT INTO activities (id, tenant_id, name, slug, short_description, active, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, 0, datetime('now'), datetime('now'))",
+        [id, db.tenantId, name, slug, optStr(body?.shortDescription)],
+      );
+      if (!res.ok) return fail(db, res);
+      await recordAudit(db, "activity.created", "activity", id, name);
+      const rows = await db.select("SELECT * FROM activities WHERE id = ? LIMIT 1", [id]);
+      return db.json({ ok: true, activity: rows?.[0] ?? { id, name, slug } }, 201);
+    }
+  }
+
+  const activityLocMatch = pathname.match(/^\/api\/admin\/activities\/([^/]+)\/locations\/([^/]+)$/);
+  if (activityLocMatch && method === "PUT") {
+    const activityId = decodeURIComponent(activityLocMatch[1]);
+    const locationId = decodeURIComponent(activityLocMatch[2]);
+    const body = await readJsonBody(request);
+    const enabled = boolInt(body?.enabled, 1);
+    const overridesJson = JSON.stringify(body?.overrides ?? {});
+    const existing = await db.select(
+      "SELECT activity_id FROM activity_locations WHERE activity_id = ? AND location_id = ? LIMIT 1",
+      [activityId, locationId],
+    );
+    const res = existing && existing.length
+      ? await db.execute(
+          "UPDATE activity_locations SET enabled = ?, overrides_json = ?, updated_at = datetime('now') WHERE activity_id = ? AND location_id = ?",
+          [enabled, overridesJson, activityId, locationId],
+        )
+      : await db.execute(
+          "INSERT INTO activity_locations (tenant_id, activity_id, location_id, enabled, overrides_json, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'))",
+          [db.tenantId, activityId, locationId, enabled, overridesJson],
+        );
+    if (!res.ok) return fail(db, res);
+    await recordAudit(db, "activity.location_updated", "activity", activityId, locationId);
+    return db.json({ ok: true, activityId, locationId, enabled });
+  }
+
+  // ── 14. Theme Reference Registries (ref_colors, ref_fonts, ref_font_pairs) ─
+  if (pathname === "/api/admin/themes/colors") {
+    if (method === "GET") {
+      const rows = await db.select("SELECT * FROM ref_colors ORDER BY sort_order ASC, name ASC");
+      return rows ? db.json({ items: rows, colors: rows }) : null;
+    }
+    if (method === "POST") {
+      const body = await readJsonBody(request);
+      const code = optStr(body?.code)?.toLowerCase();
+      const name = optStr(body?.name);
+      const hex = optStr(body?.hex_value);
+      if (!code || !name || !hex) return db.json({ error: "code, name, and hex_value are required" }, 400);
+      const res = await db.execute(
+        "INSERT INTO ref_colors (tenant_id, code, name, hex_value, active, sort_order, is_system_owned, updated_at) VALUES (?, ?, ?, ?, 1, 0, 0, datetime('now'))",
+        [db.tenantId, code, name, hex.toUpperCase()],
+      );
+      if (!res.ok) return fail(db, res);
+      await recordAudit(db, "theme_color.created", "ref_color", code, name);
+      return db.json({ ok: true, code, name, hex_value: hex.toUpperCase() }, 201);
+    }
+  }
+
+  if (pathname === "/api/admin/themes/fonts") {
+    if (method === "GET") {
+      const rows = await db.select("SELECT * FROM ref_fonts ORDER BY name ASC");
+      return rows ? db.json({ items: rows, fonts: rows }) : null;
+    }
+    if (method === "POST") {
+      const body = await readJsonBody(request);
+      const code = optStr(body?.code)?.toLowerCase();
+      const name = optStr(body?.name);
+      const cssFamily = optStr(body?.css_family);
+      if (!code || !name || !cssFamily) return db.json({ error: "code, name, and css_family are required" }, 400);
+      const res = await db.execute(
+        "INSERT INTO ref_fonts (tenant_id, code, name, css_family, file_path, fallback_font_code, active, is_system_owned, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, 0, datetime('now'))",
+        [db.tenantId, code, name, cssFamily, optStr(body?.file_path), optStr(body?.fallback_font_code) ?? "sans_serif"],
+      );
+      if (!res.ok) return fail(db, res);
+      await recordAudit(db, "theme_font.created", "ref_font", code, name);
+      return db.json({ ok: true, code, name, css_family: cssFamily }, 201);
+    }
+  }
+
+  if (pathname === "/api/admin/themes/font-pairs") {
+    if (method === "GET") {
+      const rows = await db.select("SELECT * FROM ref_font_pairs ORDER BY name ASC");
+      return rows ? db.json({ items: rows, fontPairs: rows }) : null;
+    }
+    if (method === "POST") {
+      const body = await readJsonBody(request);
+      const code = optStr(body?.code)?.toLowerCase();
+      const name = optStr(body?.name);
+      const primary = optStr(body?.primary_font_code);
+      const secondary = optStr(body?.secondary_font_code);
+      if (!code || !name || !primary || !secondary) return db.json({ error: "missing_required_fields" }, 400);
+      const res = await db.execute(
+        "INSERT INTO ref_font_pairs (tenant_id, code, name, primary_font_code, secondary_font_code, is_system_owned, updated_at) VALUES (?, ?, ?, ?, ?, 0, datetime('now'))",
+        [db.tenantId, code, name, primary, secondary],
+      );
+      if (!res.ok) return fail(db, res);
+      await recordAudit(db, "theme_font_pair.created", "ref_font_pair", code, name);
+      return db.json({ ok: true, code, name }, 201);
+    }
+  }
+
+  // ── 15. Users & Access (users, user_locations) ────────────────────────────
+  if (pathname === "/api/admin/users" && method === "POST") {
+    const body = await readJsonBody(request);
+    const email = optStr(body?.email)?.toLowerCase();
+    if (!email) return db.json({ error: "email_required" }, 400);
+    const id = newId("usr");
+    const role = optStr(body?.role) ?? "editor";
+    const locationIds = Array.isArray(body?.locationIds) ? (body.locationIds as string[]) : [];
+    const res = await db.execute(
+      "INSERT INTO users (id, tenant_id, auth_provider, external_subject, email, display_name, role, status, is_global, created_at, updated_at, created_by) VALUES (?, ?, 'cloudflare_access', ?, ?, ?, ?, 'invited', ?, datetime('now'), datetime('now'), ?)",
+      [id, db.tenantId, email, email, optStr(body?.displayName), role, locationIds.length ? 0 : 1, PREVIEW_ACTOR],
+    );
+    if (!res.ok) return fail(db, res);
+    for (const locId of locationIds) {
+      if (!locId) continue;
+      await db.execute(
+        "INSERT INTO user_locations (user_id, location_id, created_at) VALUES (?, ?, datetime('now'))",
+        [id, locId],
+      );
+    }
+    await recordAudit(db, "user.invited", "user", id, email, { reason: optStr(body?.reason) });
+    return db.json({ ok: true, id, email, role, status: "invited" }, 201);
+  }
+
+  const userLocationsMatch = pathname.match(/^\/api\/admin\/users\/([^/]+)\/locations$/);
+  if (userLocationsMatch && method === "PUT") {
+    const userId = decodeURIComponent(userLocationsMatch[1]);
+    const body = await readJsonBody(request);
+    const locationIds = Array.isArray(body?.locationIds) ? (body.locationIds as string[]) : [];
+    const del = await db.execute("DELETE FROM user_locations WHERE user_id = ?", [userId]);
+    if (!del.ok) return fail(db, del);
+    for (const locId of locationIds) {
+      if (!locId) continue;
+      const ins = await db.execute(
+        "INSERT INTO user_locations (user_id, location_id, created_at) VALUES (?, ?, datetime('now'))",
+        [userId, locId],
+      );
+      if (!ins.ok) return fail(db, ins);
+    }
+    await recordAudit(db, "user.locations_updated", "user", userId, userId, { reason: optStr(body?.reason) });
+    return db.json({ ok: true, userId, locationIds });
+  }
+
+  const userMatch = pathname.match(/^\/api\/admin\/users\/([^/]+)$/);
+  if (userMatch && method === "PATCH") {
+    const userId = decodeURIComponent(userMatch[1]);
+    const body = await readJsonBody(request);
+    if (!body) return db.json({ error: "invalid_body" }, 400);
+    const { sets, params } = mapColumnUpdates(body, {
+      displayName: { column: "display_name" },
+      role: { column: "role" },
+      status: { column: "status" },
+      isGlobal: { column: "is_global", type: "bool" },
+    });
+    if (sets.length) {
+      sets.push("updated_at = datetime('now')");
+      const res = await db.execute(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`, [...params, userId]);
+      if (!res.ok) return fail(db, res);
+    }
+    await recordAudit(db, "user.updated", "user", userId, userId, { reason: optStr(body.reason) });
+    const rows = await db.select("SELECT * FROM users WHERE id = ? LIMIT 1", [userId]);
+    return db.json(rows?.[0] ?? { ok: true, id: userId });
+  }
+
+  // ── 16. System Users & Tenant Access ──────────────────────────────────────
+  if (pathname === "/api/admin/system-users" && method === "POST") {
+    const body = await readJsonBody(request);
+    const email = optStr(body?.email)?.toLowerCase();
+    const externalSubject = optStr(body?.externalSubject) ?? email;
+    if (!email || !externalSubject) return db.json({ error: "email_required" }, 400);
+    const id = newId("sysu");
+    const res = await db.execute(
+      "INSERT INTO system_users (id, email, external_subject, display_name, role_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
+      [id, email, externalSubject, optStr(body?.displayName), optStr(body?.roleId) ?? "system_support", optStr(body?.status) ?? "active"],
+    );
+    if (!res.ok) return fail(db, res);
+    await recordAudit(db, "system_user_created", "system_user", id, email);
+    return db.json({ ok: true, id, email }, 201);
+  }
+
+  const sysUserAccessMatch = pathname.match(/^\/api\/admin\/system-users\/([^/]+)\/access$/);
+  if (sysUserAccessMatch && method === "PUT") {
+    const userId = decodeURIComponent(sysUserAccessMatch[1]);
+    const body = await readJsonBody(request);
+    const assignments = Array.isArray(body?.assignments) ? body.assignments : [];
+    const existingAccess = await db.select("SELECT id FROM system_user_tenant_access WHERE system_user_id = ?", [userId]);
+    for (const row of existingAccess ?? []) {
+      await db.execute("DELETE FROM system_user_tenant_permissions WHERE access_id = ?", [str(row.id)]);
+    }
+    await db.execute("DELETE FROM system_user_tenant_access WHERE system_user_id = ?", [userId]);
+    for (const raw of assignments) {
+      const a = raw as { tenantId?: string; accessMode?: string; permissionIds?: string[] };
+      const tenantId = optStr(a?.tenantId);
+      if (!tenantId) continue;
+      const accessId = newId("suta");
+      const mode = a.accessMode === "delegated" ? "delegated" : "read";
+      const ins = await db.execute(
+        "INSERT INTO system_user_tenant_access (id, system_user_id, tenant_id, access_mode, created_at) VALUES (?, ?, ?, ?, datetime('now'))",
+        [accessId, userId, tenantId, mode],
+      );
+      if (!ins.ok) return fail(db, ins);
+      for (const pid of Array.isArray(a.permissionIds) ? a.permissionIds : []) {
+        if (!pid) continue;
+        await db.execute(
+          "INSERT INTO system_user_tenant_permissions (access_id, permission_id) VALUES (?, ?)",
+          [accessId, pid],
+        );
+      }
+    }
+    await recordAudit(db, "system_user_access_updated", "system_user", userId, userId);
+    return db.json({ ok: true, userId });
+  }
+
+  const sysUserMatch = pathname.match(/^\/api\/admin\/system-users\/([^/]+)$/);
+  if (sysUserMatch && sysUserMatch[1] !== "audit" && method === "PATCH") {
+    const userId = decodeURIComponent(sysUserMatch[1]);
+    const body = await readJsonBody(request);
+    if (!body) return db.json({ error: "invalid_body" }, 400);
+    const { sets, params } = mapColumnUpdates(body, {
+      displayName: { column: "display_name" },
+      roleId: { column: "role_id" },
+      status: { column: "status" },
+    });
+    if (sets.length) {
+      sets.push("updated_at = datetime('now')");
+      const res = await db.execute(`UPDATE system_users SET ${sets.join(", ")} WHERE id = ?`, [...params, userId]);
+      if (!res.ok) return fail(db, res);
+    }
+    await recordAudit(db, "system_user_updated", "system_user", userId, userId);
+    return db.json({ ok: true, id: userId });
+  }
+
+  // ── 17. Instagram Posts (Social Feed) ─────────────────────────────────────
+  if (pathname === "/api/admin/instagram-posts") {
+    if (method === "GET") {
+      const locParam = url.searchParams.get("location")?.trim() || null;
+      const sql = locParam
+        ? "SELECT * FROM instagram_posts WHERE location_id = ? ORDER BY sort_order ASC, updated_at DESC"
+        : "SELECT * FROM instagram_posts ORDER BY sort_order ASC, updated_at DESC";
+      const rows = await db.select(sql, locParam ? [locParam] : []);
+      if (!rows) return null;
+      return db.json({ posts: rows, items: rows });
+    }
+    if (method === "POST") {
+      const body = await readJsonBody(request);
+      const name = optStr(body?.name);
+      if (!name) return db.json({ error: "name_required" }, 400);
+      const id = newId("ig");
+      const locationId = await resolveLocationId(db, body?.locationId);
+      const res = await db.execute(
+        "INSERT INTO instagram_posts (id, tenant_id, location_id, name, slug, media_type, caption, caption_rich_text, instagram_url, shortcode, instagram_username, image_asset_id, image_url, sort_order, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', datetime('now'), datetime('now'))",
+        [
+          id,
+          db.tenantId,
+          locationId,
+          name,
+          optStr(body?.slug) ?? slugify(name),
+          optStr(body?.mediaType) ?? "image",
+          optStr(body?.caption),
+          optStr(body?.captionRichText),
+          optStr(body?.instagramUrl),
+          optStr(body?.shortcode),
+          optStr(body?.instagramUsername),
+          optStr(body?.imageAssetId),
+          optStr(body?.imageUrl),
+          optNum(body?.sortOrder) ?? 0,
+        ],
+      );
+      if (!res.ok) return fail(db, res);
+      await recordAudit(db, "instagram_post.created", "instagram_post", id, name);
+      const rows = await db.select("SELECT * FROM instagram_posts WHERE id = ? LIMIT 1", [id]);
+      return db.json({ ok: true, post: rows?.[0] ?? { id, name } }, 201);
+    }
+  }
+
+  const igStatusMatch = pathname.match(/^\/api\/admin\/instagram-posts\/([^/]+)\/status$/);
+  if (igStatusMatch && method === "POST") {
+    const id = decodeURIComponent(igStatusMatch[1]);
+    const body = await readJsonBody(request);
+    const status = optStr(body?.status) ?? "draft";
+    const res = await db.execute(
+      "UPDATE instagram_posts SET status = ?, updated_at = datetime('now') WHERE id = ?",
+      [status, id],
+    );
+    if (!res.ok) return fail(db, res);
+    await recordAudit(db, "instagram_post.status_changed", "instagram_post", id, status);
+    const rows = await db.select("SELECT * FROM instagram_posts WHERE id = ? LIMIT 1", [id]);
+    return db.json({ ok: true, post: rows?.[0] ?? { id, status } });
+  }
+
+  const igMatch = pathname.match(/^\/api\/admin\/instagram-posts\/([^/]+)$/);
+  if (igMatch) {
+    const id = decodeURIComponent(igMatch[1]);
+    if (method === "PUT" || method === "PATCH") {
+      const body = await readJsonBody(request);
+      if (!body) return db.json({ error: "invalid_body" }, 400);
+      const { sets, params } = mapColumnUpdates(body, {
+        locationId: { column: "location_id" },
+        name: { column: "name" },
+        slug: { column: "slug" },
+        mediaType: { column: "media_type" },
+        caption: { column: "caption" },
+        captionRichText: { column: "caption_rich_text" },
+        instagramUrl: { column: "instagram_url" },
+        shortcode: { column: "shortcode" },
+        instagramUsername: { column: "instagram_username" },
+        imageAssetId: { column: "image_asset_id" },
+        imageUrl: { column: "image_url" },
+        sortOrder: { column: "sort_order", type: "num" },
+      });
+      if (sets.length) {
+        sets.push("updated_at = datetime('now')");
+        const res = await db.execute(`UPDATE instagram_posts SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);
+        if (!res.ok) return fail(db, res);
+      }
+      await recordAudit(db, "instagram_post.updated", "instagram_post", id, optStr(body.name) ?? id);
+      const rows = await db.select("SELECT * FROM instagram_posts WHERE id = ? LIMIT 1", [id]);
+      return db.json({ ok: true, post: rows?.[0] ?? { id } });
+    }
+    if (method === "DELETE") {
+      const res = await db.execute("DELETE FROM instagram_posts WHERE id = ?", [id]);
+      if (!res.ok) return fail(db, res);
+      await recordAudit(db, "instagram_post.deleted", "instagram_post", id, id);
+      return db.json({ ok: true, id });
+    }
+  }
+
+  // ── 18. Recovery Campaigns & Data Sync Trigger ────────────────────────────
+  if (pathname === "/api/admin/recovery/campaigns" && method === "POST") {
+    const body = await readJsonBody(request);
+    const templateKey = optStr(body?.templateKey ?? body?.template_key);
+    if (!templateKey) return db.json({ error: "templateKey_required" }, 400);
+    const id = newId("cmp");
+    const res = await db.execute(
+      "INSERT INTO recovery_campaigns (id, tenant_id, template_key, purpose, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
+      [id, db.tenantId, templateKey, optStr(body?.purpose) ?? "booking_recovery", optStr(body?.status) ?? "draft"],
+    );
+    if (!res.ok) return fail(db, res);
+    await recordAudit(db, "recovery_campaign.created", "recovery_campaign", id, templateKey);
+    const rows = await db.select("SELECT * FROM recovery_campaigns WHERE id = ? LIMIT 1", [id]);
+    return db.json(rows?.[0] ?? { id, template_key: templateKey }, 201);
+  }
+
+  if (pathname === "/api/admin/data-sync/mews-references" && method === "POST") {
+    const body = await readJsonBody(request);
+    const locId = optStr(body?.locationId);
+    const res = locId
+      ? await db.execute(
+          "UPDATE mews_reference_sync SET reconciled_at = datetime('now'), synced_at = datetime('now') WHERE location_id = ?",
+          [locId],
+        )
+      : await db.execute("UPDATE mews_reference_sync SET reconciled_at = datetime('now'), synced_at = datetime('now')");
+    if (!res.ok) return fail(db, res);
+    await recordAudit(db, "data_sync.reconciled", "mews_reference_sync", locId ?? "all", "Mews reference sync");
+    return db.json({
+      ok: true,
+      idempotentReplay: false,
+      counts: {
+        totalProcessed: res.changes ?? 0,
+        insertedCount: 0,
+        updatedCount: res.changes ?? 0,
+        unchangedCount: 0,
+        reconciledCount: res.changes ?? 0,
+      },
+    });
   }
 
   return null;

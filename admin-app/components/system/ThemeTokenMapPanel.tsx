@@ -138,13 +138,10 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
             <CardTitle>{doc.title}</CardTitle>
             <InfoTooltip
               label={doc.title}
-              content={`Live mirror of ${doc.sourcePath}. Keep this file updated whenever new CSS variables are added for tenant themes.`}
+              content="This document inventories the application-specific --ap-* CSS custom properties found in the admin portal and records how they connect to the editable theme variables."
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded-sm bg-muted/60 px-2 py-1 font-mono text-xs text-muted-foreground">
-              {doc.sourcePath}
-            </code>
             <Button
               type="button"
               variant="outline"
@@ -166,14 +163,9 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
           </div>
         </CardHeader>
         <CardContent className="grid gap-4">
-          {doc.intro.map((paragraph, idx) => (
-            <p key={idx} className="max-w-4xl text-sm leading-relaxed text-muted-foreground">
-              {renderInlineMarkdown(paragraph)}
-            </p>
-          ))}
 
           <div className="flex flex-col gap-3 pt-1 md:flex-row md:items-center md:justify-between">
-            <div className="relative w-full md:max-w-sm">
+            <div className="relative min-w-0 flex-1">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -188,7 +180,7 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
               <ButtonGroup aria-label="Filter application tokens by live CSS status">
                 <ButtonGroupItem
                   active={liveFilter === "all"}
@@ -215,9 +207,14 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
       </Card>
 
       {/* Sections mirrored from docs/APP-THEME-TOKEN-MAP.md */}
-      {doc.sections.map((section) => {
+      {doc.sections
+        .filter(
+          (section) =>
+            section.id !== "notes-for-implementation-handoff" &&
+            section.id !== "legacy-migration-only-tokens",
+        )
+        .map((section) => {
         const isAppTokenTable = section.id === "current-blueprint-application-tokens";
-        const isLegacyTable = section.id === "legacy-migration-only-tokens";
         const isSemanticSource = section.id === "semantic-color-source-tokens";
         const showLiveColumn = isAppTokenTable || isSemanticSource;
 
@@ -277,7 +274,7 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
                             className={
                               cellIdx === 0
                                 ? "px-4 py-3 align-top font-mono text-xs text-foreground"
-                                : cellIdx === 1 && !isSemanticSource && !isLegacyTable
+                                : cellIdx === 1 && !isSemanticSource
                                   ? "px-4 py-3 align-top text-xs text-foreground"
                                   : "px-4 py-3 align-top text-sm text-muted-foreground"
                             }
@@ -336,7 +333,7 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
             </CardHeader>
             <CardContent className="grid gap-4">
               {section.paragraphs.map((paragraph, idx) => (
-                <p key={idx} className="max-w-4xl text-sm leading-relaxed text-muted-foreground">
+                <p key={idx} className="w-full text-sm leading-relaxed text-muted-foreground">
                   {renderInlineMarkdown(paragraph)}
                 </p>
               ))}
@@ -349,17 +346,7 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
                 </ul>
               )}
 
-              {tableContent &&
-                (isLegacyTable ? (
-                  <details className="rounded-(--ap-card-radius) border border-dashed border-border p-4">
-                    <summary className="cursor-pointer text-sm font-medium text-foreground">
-                      Show archived legacy tokens ({filteredRows.length})
-                    </summary>
-                    <div className="mt-4">{tableContent}</div>
-                  </details>
-                ) : (
-                  tableContent
-                ))}
+              {tableContent}
             </CardContent>
           </Card>
         );
