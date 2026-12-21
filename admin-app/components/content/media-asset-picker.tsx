@@ -78,7 +78,7 @@ export interface MediaAssetPickerProps {
   description?: string;
   showPlacementOverrides?: boolean;
   initialOverrides?: PlacementOverrides;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactElement;
   disabled?: boolean;
 }
 
@@ -171,12 +171,12 @@ export function MediaAssetPicker({
         setCatalog((current) =>
           append
             ? [
-                ...current,
-                ...page.items.filter(
-                  (item) =>
-                    !current.some((existing) => existing.id === item.id),
-                ),
-              ]
+              ...current,
+              ...page.items.filter(
+                (item) =>
+                  !current.some((existing) => existing.id === item.id),
+              ),
+            ]
             : page.items,
         );
         setNextCursor(page.nextCursor);
@@ -352,23 +352,25 @@ export function MediaAssetPicker({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {trigger ? (
-          trigger
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={disabled}
-            className="gap-2"
-          >
-            <ImageIcon className="h-4 w-4" />
-            {selectedAsset
-              ? (selectedAsset.filename ?? selectedAsset.id)
-              : "Select Media..."}
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          trigger ? (
+            trigger
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={disabled}
+              className="gap-2"
+            >
+              <ImageIcon className="h-4 w-4" />
+              {selectedAsset
+                ? (selectedAsset.filename ?? selectedAsset.id)
+                : "Select Media..."}
+            </Button>
+          )
+        }
+      />
 
       <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col gap-4 overflow-hidden">
         <DialogHeader>
@@ -461,11 +463,10 @@ export function MediaAssetPicker({
                         key={asset.id}
                         type="button"
                         onClick={() => setSelectedAsset(asset)}
-                        className={`group relative flex flex-col items-start rounded-md border p-1.5 text-left transition-all hover:border-primary/60 focus:outline-hidden focus:ring-2 focus:ring-primary ${
-                          isSelected
+                        className={`group relative flex flex-col items-start rounded-md border p-1.5 text-left transition-all hover:border-primary/60 focus:outline-hidden focus:ring-2 focus:ring-primary ${isSelected
                             ? "border-primary bg-primary/5 ring-1 ring-primary"
                             : "border-border bg-card"
-                        }`}
+                          }`}
                       >
                         {/* Thumbnail */}
                         <div className="relative aspect-square w-full overflow-hidden rounded bg-muted">

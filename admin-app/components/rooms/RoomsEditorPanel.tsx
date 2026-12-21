@@ -57,15 +57,17 @@ function FieldHelp({
     <span className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-foreground">
       <span>{label}</span>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`About ${label}`}
-          >
-            <Info className="size-3" aria-hidden="true" />
-          </button>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={`About ${label}`}
+            >
+              <Info className="size-3" aria-hidden="true" />
+            </button>
+          }
+        />
         <TooltipContent className="max-w-xs">{description}</TooltipContent>
       </Tooltip>
     </span>
@@ -573,20 +575,20 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
         prev.map((r) =>
           r.id === selectedRoomId
             ? {
-                ...r,
-                name: detailsForm.name,
-                full_name: detailsForm.full_name,
-                short_name: detailsForm.short_name,
-                active: detailsForm.active,
-                location_id: detailsForm.location_id,
-                building_id: detailsForm.building_id,
-                room_class_id: detailsForm.room_class_id,
-                bed_type_id: detailsForm.bed_type_id,
-                group_id: detailsForm.group_id,
-                square_feet: detailsForm.square_feet,
-                number_of_beds: detailsForm.number_of_beds,
-                number_of_bedrooms: detailsForm.number_of_bedrooms,
-              }
+              ...r,
+              name: detailsForm.name,
+              full_name: detailsForm.full_name,
+              short_name: detailsForm.short_name,
+              active: detailsForm.active,
+              location_id: detailsForm.location_id,
+              building_id: detailsForm.building_id,
+              room_class_id: detailsForm.room_class_id,
+              bed_type_id: detailsForm.bed_type_id,
+              group_id: detailsForm.group_id,
+              square_feet: detailsForm.square_feet,
+              number_of_beds: detailsForm.number_of_beds,
+              number_of_bedrooms: detailsForm.number_of_bedrooms,
+            }
             : r,
         ),
       );
@@ -1119,11 +1121,10 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
       {feedback && (
         <div
           role="status"
-          className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg border text-sm ${
-            feedback.tone === "success"
+          className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg border text-sm ${feedback.tone === "success"
               ? "bg-accent/20 text-foreground border-border"
               : "bg-destructive/10 text-destructive border-destructive/20"
-          }`}
+            }`}
         >
           <div className="flex items-center gap-2">
             {feedback.tone === "success" ? (
@@ -1352,7 +1353,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                             </p>
                           </CardHeader>
                           <CardContent className="space-y-4">
-                            <TooltipProvider delayDuration={200}>
+                            <TooltipProvider delay={200}>
                               {/* Primary Names */}
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -1509,7 +1510,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                             </h3>
                           </CardHeader>
                           <CardContent className="space-y-4">
-                            <TooltipProvider delayDuration={200}>
+                            <TooltipProvider delay={200}>
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border">
                                 <div>
                                   <FieldHelp
@@ -1554,9 +1555,9 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                                         return (
                                           !detailsForm.location_id ||
                                           source?.property_id ===
-                                            detailsForm.location_id ||
+                                          detailsForm.location_id ||
                                           source?.location_id ===
-                                            detailsForm.location_id
+                                          detailsForm.location_id
                                         );
                                       },
                                     )}
@@ -2876,7 +2877,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                         <h3 className="font-heading text-lg">Mews source</h3>
                       </CardHeader>
                       <CardContent className="space-y-3 text-sm">
-                        <TooltipProvider delayDuration={200}>
+                        <TooltipProvider delay={200}>
                           <div>
                             <FieldHelp
                               label="Mews Room Category"
@@ -2943,7 +2944,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                                   !canEdit ||
                                   !selectedMewsCategoryId ||
                                   selectedMewsCategoryId ===
-                                    roomDetail?.room?.mews_room_category_id
+                                  roomDetail?.room?.mews_room_category_id
                                 }
                                 onClick={() => void handleRelinkMewsCategory()}
                               >
@@ -2954,9 +2955,9 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                                 {roomDetail?.sourceMetadata
                                   ?.source_last_synced_utc
                                   ? new Date(
-                                      roomDetail.sourceMetadata
-                                        .source_last_synced_utc,
-                                    ).toLocaleDateString()
+                                    roomDetail.sourceMetadata
+                                      .source_last_synced_utc,
+                                  ).toLocaleDateString()
                                   : "not yet"}
                               </span>
                             </div>

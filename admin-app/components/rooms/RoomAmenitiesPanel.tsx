@@ -335,7 +335,7 @@ function RoomAssignments({
     // Preserve the server's displayOrder until an explicit reorder; change()
     // then normalizes the sequence for the draft payload.
     setItems([...next]);
-    setRollbackId(room.data.revisions[0]?.id ?? "");
+    setRollbackId(room.data?.revisions?.[0]?.id ?? "");
     // COW-151: a reconciled draft differs from the stored revision, and the
     // worker publishes exactly the stored revision. Keep the form dirty so
     // Publish cannot commit the incomplete revision before the merged payload
@@ -492,15 +492,15 @@ function RoomAssignments({
       setFeedback(
         refreshed
           ? {
-              tone: "success",
-              message:
-                "Published. Room cards and details now use these values.",
-            }
+            tone: "success",
+            message:
+              "Published. Room cards and details now use these values.",
+          }
           : {
-              tone: "error",
-              message:
-                "Published, but the published snapshot refresh failed. Guest values may be stale; please retry.",
-            },
+            tone: "error",
+            message:
+              "Published, but the published snapshot refresh failed. Guest values may be stale; please retry.",
+          },
       );
       room.reload();
       onPublished();
@@ -535,14 +535,14 @@ function RoomAssignments({
       setFeedback(
         refreshed
           ? {
-              tone: "success",
-              message: "Rolled back to the selected revision.",
-            }
+            tone: "success",
+            message: "Rolled back to the selected revision.",
+          }
           : {
-              tone: "error",
-              message:
-                "Rolled back, but the published snapshot refresh failed. Please retry.",
-            },
+            tone: "error",
+            message:
+              "Rolled back, but the published snapshot refresh failed. Please retry.",
+          },
       );
       room.reload();
       onPublished();
@@ -731,14 +731,14 @@ function RoomAssignments({
             Publish
           </Button>
         </div>
-        {room.data.revisions.length > 0 && preserving && (
+        {(room.data?.revisions?.length ?? 0) > 0 && preserving && (
           <p className="text-xs text-muted-foreground">
             Rollback is unavailable while this room has preserved assignments
             from other collections: it restores a complete historical revision
             and could change those assignments.
           </p>
         )}
-        {room.data.revisions.length > 0 && !preserving && (
+        {(room.data?.revisions?.length ?? 0) > 0 && preserving && (
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-sm">
               Revision
@@ -1095,15 +1095,15 @@ function AmenityContentEditor({
       setFeedback(
         refreshed
           ? {
-              tone: "success",
-              message:
-                "Published. Descriptions and icons now use these values.",
-            }
+            tone: "success",
+            message:
+              "Published. Descriptions and icons now use these values.",
+          }
           : {
-              tone: "error",
-              message:
-                "Published, but the published snapshot refresh failed. Guest values may be stale; please retry.",
-            },
+            tone: "error",
+            message:
+              "Published, but the published snapshot refresh failed. Guest values may be stale; please retry.",
+          },
       );
       onSaved();
     } catch (cause) {
@@ -1137,14 +1137,14 @@ function AmenityContentEditor({
       setFeedback(
         refreshed
           ? {
-              tone: "success",
-              message: "Rolled back to the selected revision.",
-            }
+            tone: "success",
+            message: "Rolled back to the selected revision.",
+          }
           : {
-              tone: "error",
-              message:
-                "Rolled back, but the published snapshot refresh failed. Please retry.",
-            },
+            tone: "error",
+            message:
+              "Rolled back, but the published snapshot refresh failed. Please retry.",
+          },
       );
       onSaved();
     } catch (cause) {

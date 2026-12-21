@@ -211,7 +211,7 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
         </label>
       </div>
 
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider delay={200}>
         <Card className="p-8 sm:p-12">
           {groupNames.map((groupName, groupIndex) => (
             <section
@@ -247,15 +247,17 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
                             {entry.portalName}
                           </strong>
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                type="button"
-                                className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                aria-label={`About ${entry.portalName}`}
-                              >
-                                <Info className="size-3.5" aria-hidden="true" />
-                              </button>
-                            </TooltipTrigger>
+                            <TooltipTrigger
+                              render={
+                                <button
+                                  type="button"
+                                  className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  aria-label={`About ${entry.portalName}`}
+                                >
+                                  <Info className="size-3.5" aria-hidden="true" />
+                                </button>
+                              }
+                            />
                             <TooltipContent className="max-w-xs">
                               {entry.description}
                             </TooltipContent>

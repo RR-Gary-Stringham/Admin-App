@@ -25,61 +25,64 @@ export function AdminBreadcrumb({
 }) {
   if (!items.length) return null;
 
-  return (
-    <Breadcrumb className="font-(family-name:--ap-font-eyebrow) text-xs text-muted-foreground">
-      <BreadcrumbList className="gap-1.5 text-xs sm:gap-2">
-        {items.map((item, idx) => {
-          const isLast = idx === items.length - 1;
-          const isInteractive =
-            !isLast && (Boolean(item.href) || Boolean(item.onClick));
-          return (
-            <Fragment
-              key={item.href ? `${item.label}-${item.href}` : item.label}
-            >
-              {idx > 0 && (
-                <BreadcrumbSeparator className="text-muted-foreground/60">
-                  |
-                </BreadcrumbSeparator>
-              )}
-              <BreadcrumbItem>
-                {!isInteractive ? (
-                  <BreadcrumbPage
-                    className={
-                      isLast
-                        ? "font-semibold text-foreground"
-                        : "font-normal text-muted-foreground"
-                    }
-                  >
-                    {item.label}
-                  </BreadcrumbPage>
-                ) : item.onClick ? (
-                  <BreadcrumbLink asChild>
+return (
+  <Breadcrumb className="font-(family-name:--ap-font-eyebrow) text-xs text-muted-foreground">
+    <BreadcrumbList className="gap-1.5 text-xs sm:gap-2">
+      {items.map((item, idx) => {
+        const isLast = idx === items.length - 1;
+        const isInteractive =
+          !isLast && (Boolean(item.href) || Boolean(item.onClick));
+        return (
+          <Fragment
+            key={item.href ? `${item.label}-${item.href}` : item.label}
+          >
+            {idx > 0 && (
+              <BreadcrumbSeparator className="text-muted-foreground/60">
+                |
+              </BreadcrumbSeparator>
+            )}
+            <BreadcrumbItem>
+              {!isInteractive ? (
+                <BreadcrumbPage
+                  className={
+                    isLast
+                      ? "font-semibold text-foreground"
+                      : "font-normal text-muted-foreground"
+                  }
+                >
+                  {item.label}
+                </BreadcrumbPage>
+              ) : item.onClick ? (
+                <BreadcrumbLink
+                  render={
                     <button
                       type="button"
                       onClick={item.onClick}
                       className="cursor-pointer border-0 bg-transparent p-0 font-inherit text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
-                    >
-                      {item.label}
-                    </button>
-                  </BreadcrumbLink>
-                ) : (
-                  <BreadcrumbLink asChild>
+                    />
+                  }
+                >
+                  {item.label}
+                </BreadcrumbLink>
+              ) : (
+                <BreadcrumbLink
+                  render={
                     <Link
                       href={item.href!}
                       className="text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:underline"
-                    >
-                      {item.label}
-                    </Link>
-                  </BreadcrumbLink>
-                )}
-              </BreadcrumbItem>
-            </Fragment>
-          );
-        })}
-      </BreadcrumbList>
-    </Breadcrumb>
-  );
-}
+                    />
+                  }
+                >
+                  {item.label}
+                </BreadcrumbLink>
+              )}
+            </BreadcrumbItem>
+          </Fragment>
+        );
+      })}
+    </BreadcrumbList>
+  </Breadcrumb>
+)};
 
 export function PageStack({ children, className }: Children) {
   return (

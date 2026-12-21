@@ -56,21 +56,23 @@ export function SchemaHelpTooltip({
   const fieldName = label ?? schema?.uiLabel ?? column ?? "field";
 
   return (
-    <TooltipProvider delayDuration={150}>
+    <TooltipProvider delay={200}>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            aria-label={`Schema help for ${fieldName}`}
-            className={cn(
-              "inline-flex items-center justify-center rounded-full p-0.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-              className,
-            )}
-          >
-            <Info className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="sr-only">Schema information for {fieldName}</span>
-          </button>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              aria-label={`Schema help for ${fieldName}`}
+              className={cn(
+                "inline-flex items-center justify-center rounded-full p-0.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                className,
+              )}
+            >
+              <Info className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="sr-only">Schema information for {fieldName}</span>
+            </button>
+          }
+        />
         <TooltipContent
           side="top"
           align="start"
