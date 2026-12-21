@@ -105,7 +105,7 @@ export function AdminResourcePanel({
           });
           return (
             resolved.label +
-            (resolved.isUnavailable ? " (raw key: " + String(value) + ")" : "")
+            (resolved.isUnavailable ? ` (raw key: ${String(value)})` : "")
           );
         })
         .join(", ") || "—"
@@ -331,7 +331,7 @@ export function AdminResourcePanel({
                       inspectingRecord[
                         field.key.replace(
                           /[A-Z]/g,
-                          (l) => "_" + l.toLowerCase(),
+                          (l) => `_${l.toLowerCase()}`,
                         )
                       ];
                     const displayValue = describe(field.key, rawValue);
@@ -352,7 +352,7 @@ export function AdminResourcePanel({
                             tableName={tableName}
                             column={field.key.replace(
                               /[A-Z]/g,
-                              (l) => "_" + l.toLowerCase(),
+                              (l) => `_${l.toLowerCase()}`,
                             )}
                             label={field.label}
                           />

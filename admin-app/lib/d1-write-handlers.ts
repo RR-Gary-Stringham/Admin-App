@@ -256,11 +256,11 @@ async function resolveLocationId(
     "SELECT id FROM locations WHERE id = ? OR slug = ? LIMIT 1",
     [raw, normalized],
   );
-  if (rows && rows.length) return str(rows[0].id);
+  if (rows?.length) return str(rows[0].id);
   const fallback = await db.select(
     "SELECT id FROM locations ORDER BY name ASC LIMIT 1",
   );
-  return fallback && fallback.length ? str(fallback[0].id) : null;
+  return fallback?.length ? str(fallback[0].id) : null;
 }
 
 /**
@@ -345,7 +345,7 @@ export async function handleD1WriteRequest(
       "SELECT * FROM content_items WHERE id = ? LIMIT 1",
       [itemId],
     );
-    if (!items || !items.length) return db.json({ error: "not_found" }, 404);
+    if (!items?.length) return db.json({ error: "not_found" }, 404);
     const item = items[0];
     const revs = await db.select(
       "SELECT * FROM content_revisions WHERE content_item_id = ? ORDER BY revision DESC LIMIT 1",
@@ -449,7 +449,7 @@ export async function handleD1WriteRequest(
       "SELECT * FROM content_revisions WHERE id = ? AND content_item_id = ? LIMIT 1",
       [targetRevId, itemId],
     );
-    if (!revs || !revs.length)
+    if (!revs?.length)
       return db.json({ error: "revision_not_found" }, 404);
     const up = await db.execute(
       "UPDATE content_items SET current_revision_id = ?, updated_at = datetime('now') WHERE id = ?",
@@ -476,7 +476,7 @@ export async function handleD1WriteRequest(
         "SELECT * FROM content_items WHERE id = ? LIMIT 1",
         [itemId],
       );
-      if (!items || !items.length) return db.json({ error: "not_found" }, 404);
+      if (!items?.length) return db.json({ error: "not_found" }, 404);
       const item = items[0];
       const revs = await db.select(
         "SELECT * FROM content_revisions WHERE content_item_id = ? ORDER BY revision DESC LIMIT 1",
@@ -536,7 +536,7 @@ export async function handleD1WriteRequest(
         [copyKey],
       );
       const customText = entry.reset ? null : optStr(entry.value);
-      if (existing && existing.length) {
+      if (existing?.length) {
         const res = await db.execute(
           "UPDATE app_copy SET custom_text = ?, updated_at = datetime('now') WHERE id = ?",
           [customText, str(existing[0].id)],
@@ -1084,7 +1084,7 @@ export async function handleD1WriteRequest(
         "SELECT * FROM policies WHERE id = ? LIMIT 1",
         [id],
       );
-      if (!rows || !rows.length) return db.json({ error: "not_found" }, 404);
+      if (!rows?.length) return db.json({ error: "not_found" }, 404);
       const links = await db.select(
         "SELECT lp.policy_id, lp.location_id, l.name AS location_name FROM location_policies lp LEFT JOIN locations l ON l.id = lp.location_id WHERE lp.policy_id = ?",
         [id],
@@ -1411,7 +1411,7 @@ export async function handleD1WriteRequest(
       const rows = await db.select(
         "SELECT * FROM app_settings ORDER BY group_name ASC, setting_key ASC",
       );
-      if (!rows || !rows.length) return null;
+      if (!rows?.length) return null;
       return db.json({ items: rows });
     }
     if (method === "POST") {
@@ -1709,7 +1709,7 @@ export async function handleD1WriteRequest(
         [rateId],
       );
       const rateName = optStr(rateRows?.[0]?.name) ?? rateId;
-      if (existing && existing.length) {
+      if (existing?.length) {
         const res = await db.execute(
           "UPDATE rate_cards SET theme_id = ?, desktop_overlay_position_code = ?, mobile_overlay_position_code = ?, full_card_path = ?, compact_card_path = ?, horizontal_card_path = ?, default_card = ?, is_default_theme = ?, updated_at = datetime('now') WHERE id = ?",
           [
@@ -1927,7 +1927,7 @@ export async function handleD1WriteRequest(
       [activityId, locationId],
     );
     const res =
-      existing && existing.length
+      existing?.length
         ? await db.execute(
             "UPDATE activity_locations SET enabled = ?, overrides_json = ?, updated_at = datetime('now') WHERE activity_id = ? AND location_id = ?",
             [enabled, overridesJson, activityId, locationId],

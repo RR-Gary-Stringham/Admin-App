@@ -334,7 +334,7 @@ export function recordLabel(
     return !isIdOrKey && f.value && f.value.trim();
   });
 
-  if (descriptive && descriptive.value && descriptive.value.trim()) {
+  if (descriptive?.value?.trim()) {
     return descriptive.value;
   }
   return "Name unavailable";

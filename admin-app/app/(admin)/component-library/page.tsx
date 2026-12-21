@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ComponentLibraryPage() {
   const session = await getAdminSession();
-  if (!session || session.systemRole !== "system_admin") redirect("/");
+  if (session?.systemRole !== "system_admin") redirect("/");
 
   const tokenMap = await loadThemeTokenMap();
 

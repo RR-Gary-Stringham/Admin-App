@@ -1,7 +1,6 @@
 "use client";
 
 import { Building, Check, ChevronsUpDown, Globe, Lock } from "lucide-react";
-import * as React from "react";
 import type { PropertyScope } from "../../lib/blueprint-nav.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 import { cn } from "../../lib/utils.ts";

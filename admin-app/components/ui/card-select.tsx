@@ -4,7 +4,6 @@ import { AlertCircle, Check, HelpCircle } from "lucide-react";
 import * as React from "react";
 import {
   isReferenceSelectableForNewWrite,
-  NAME_UNAVAILABLE_LABEL,
   type ReferenceDomain,
   type ReferenceEntry,
   resolveDisplayLabel,

@@ -368,7 +368,7 @@ function RoomGallery({
           {items.map((item, index) => {
             const url = previewFor(item.mediaAssetId);
             const failed = failedImages.has(item.mediaAssetId);
-            const meta = gallery.data!.items.find(
+            const meta = gallery.data?.items.find(
               (row) => row.mediaAssetId === item.mediaAssetId,
             );
             return (

@@ -17,7 +17,7 @@ const { chromium } = require("playwright");
       }))
       .filter((x) =>
         /bed/i.test(
-          (x.text || "") + " " + (x.aria || "") + " " + (x.title || ""),
+          `${x.text || ""} ${x.aria || ""} ${x.title || ""}`,
         ),
       ),
   );

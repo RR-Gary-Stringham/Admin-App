@@ -11,7 +11,7 @@ import { getAdminSession } from "../../../lib/session.ts";
 export const dynamic = "force-dynamic";
 export default async function SystemAdminPage() {
   const session = await getAdminSession();
-  if (!session || session.systemRole !== "system_admin") redirect("/");
+  if (session?.systemRole !== "system_admin") redirect("/");
   return (
     <section className="flex flex-col gap-6">
       <header>

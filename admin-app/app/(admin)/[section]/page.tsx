@@ -40,7 +40,7 @@ export default async function SectionPage({
     const session = await getAdminSession();
     if (!session) notFound();
 
-    if (!can(session, ROUTE_CAPABILITY["highlights"] ?? "edit")) {
+    if (!can(session, ROUTE_CAPABILITY.highlights ?? "edit")) {
       return (
         <div role="alert" className="rounded-md border border-border p-4">
           <h2 className="text-lg font-semibold">Insufficient role</h2>
@@ -60,7 +60,7 @@ export default async function SectionPage({
     const session = await getAdminSession();
     if (!session) notFound();
 
-    if (!can(session, ROUTE_CAPABILITY["amenities"] ?? "edit")) {
+    if (!can(session, ROUTE_CAPABILITY.amenities ?? "edit")) {
       return (
         <div role="alert" className="rounded-md border border-border p-4">
           <h2 className="text-lg font-semibold">Insufficient role</h2>

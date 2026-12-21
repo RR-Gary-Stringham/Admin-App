@@ -35,7 +35,6 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import * as React from "react";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Building2,

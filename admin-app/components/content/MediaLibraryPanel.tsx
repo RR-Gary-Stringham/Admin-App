@@ -19,12 +19,6 @@ import {
   TabsTrigger,
 } from "@components/ui/tabs.tsx";
 import {
-  AlertCircle,
-  Archive,
-  ArrowUpRight,
-  CheckCircle2,
-  Clock,
-  FileCode,
   History,
   Image as ImageIcon,
   Layers,
@@ -32,9 +26,8 @@ import {
   Plus,
   RefreshCw,
   Search,
-  ShieldCheck,
 } from "lucide-react";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import {
   EmptyPanel,

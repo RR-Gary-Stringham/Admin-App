@@ -36,7 +36,7 @@ import {
  * through the existing Mews `configuration/get` distributor service without
  * changing transactional authority.
  */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import {
   type DataSyncStatusResponse,

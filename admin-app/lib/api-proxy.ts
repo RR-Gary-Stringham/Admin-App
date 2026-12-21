@@ -1,5 +1,5 @@
 import { LOCAL_PREVIEW_HEADER } from "../../worker/auth.ts";
-import { assertionFromHeaders, isSameOriginMutation } from "./auth.ts";
+import { isSameOriginMutation } from "./auth.ts";
 import {
   handleD1PreviewRequest,
   isD1ReadPreviewConfigured,

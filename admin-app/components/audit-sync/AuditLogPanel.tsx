@@ -37,7 +37,7 @@ import {
  * metadata keys/values are redacted server-side before reaching the browser,
  * and historical referents whose target entities were deleted remain visible.
  */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import type {
   AuditLogEntryDto,

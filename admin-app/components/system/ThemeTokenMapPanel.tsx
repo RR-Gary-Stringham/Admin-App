@@ -274,7 +274,7 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
                       </td>
                     </tr>
                   ) : (
-                    filteredRows.map((row, rowIdx) => {
+                    filteredRows.map((row, _rowIdx) => {
                       const firstVar = extractCssVarName(row[0] ?? "");
                       const liveVal = firstVar ? liveValues[firstVar] : "";
                       const isColorValue =

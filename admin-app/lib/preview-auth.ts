@@ -15,7 +15,7 @@ export { PREVIEW_EMAIL };
 export const LOCAL_PREVIEW_ENV = "ADMIN_LOCAL_PREVIEW";
 
 /** Vite sets DEV=true in the local dev worker and false in production builds. */
-const viteDev =
+const _viteDev =
   (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true;
 
 export function isLocalPreviewEnabled(

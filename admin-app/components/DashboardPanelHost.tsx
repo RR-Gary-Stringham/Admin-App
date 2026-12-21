@@ -11,7 +11,6 @@ import {
 } from "../../src/dashboard/navigation.ts";
 import { RoomAmenitiesPanel } from "../../src/dashboard/RoomAmenitiesPanel.tsx";
 import { RoomHotspotsPanel } from "../../src/dashboard/RoomHotspotsPanel.tsx";
-import { RoomPhotosPanel } from "../../src/dashboard/RoomPhotosPanel.tsx";
 import { WordsmithPanel } from "../../src/dashboard/WordsmithPanel.tsx";
 import {
   type CollectionScope,
@@ -156,13 +155,13 @@ export function DashboardPanelHost({
 
       {Panel ? (
         <Panel
-          key={tenantId + ":" + currentProperty.id}
+          key={`${tenantId}:${currentProperty.id}`}
           api={api}
           collectionScope={collectionScope}
         />
       ) : RESOURCE_SECTIONS[route] ? (
         <AdminResourcePanel
-          key={tenantId + ":" + currentProperty.id}
+          key={`${tenantId}:${currentProperty.id}`}
           api={api}
           section={route}
         />

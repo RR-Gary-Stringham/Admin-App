@@ -2,7 +2,7 @@
 
 import { HumanSelect } from "@components/ui/human-select.tsx";
 import { MapPin } from "lucide-react";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 import { PolicyAssignmentsEditor } from "./PolicyAssignmentsEditor.tsx";

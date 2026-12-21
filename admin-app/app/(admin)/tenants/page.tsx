@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TenantsPage() {
   const session = await getAdminSession();
-  if (!session || session.systemRole !== "system_admin") redirect("/");
+  if (session?.systemRole !== "system_admin") redirect("/");
 
   return (
     <PageStack>

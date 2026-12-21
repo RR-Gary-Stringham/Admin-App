@@ -30,11 +30,9 @@ import {
   Database,
   ExternalLink,
   Eye,
-  FileCode,
   Info,
   LayoutGrid,
   Palette,
-  ShieldAlert,
   Tag,
 } from "lucide-react";
 import Link from "next/link";
@@ -77,7 +75,7 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
   );
   const statusTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
-  const setTimedStatus = React.useCallback((message: string) => {
+  const _setTimedStatus = React.useCallback((message: string) => {
     if (statusTimerRef.current) {
       clearTimeout(statusTimerRef.current);
     }

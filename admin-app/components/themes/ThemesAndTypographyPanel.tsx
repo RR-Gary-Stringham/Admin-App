@@ -2,7 +2,6 @@
 
 import { Button } from "@components/ui/button";
 import { HexColorField } from "@components/ui/hex-color-field.tsx";
-import { HumanSelect } from "@components/ui/human-select.tsx";
 import { Input } from "@components/ui/input.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
 import {
@@ -15,13 +14,10 @@ import {
   AlertCircle,
   CheckCircle2,
   Eye,
-  Paintbrush,
   Palette,
   Plus,
   RefreshCw,
-  Sparkles,
   Type,
-  Upload,
 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -161,7 +157,7 @@ export function ThemesAndTypographyPanel({ api }: ThemesPanelProps) {
   const [newFontCode, setNewFontCode] = useState("");
   const [newFontCssFamily, setNewFontCssFamily] = useState("");
   const [newFontFallback, setNewFontFallback] = useState("sans_serif");
-  const [fontUploadFile, setFontUploadFile] = useState<File | null>(null);
+  const [_fontUploadFile, setFontUploadFile] = useState<File | null>(null);
   const [isUploadingFont, setIsUploadingFont] = useState(false);
   const [uploadedFilePath, setUploadedFilePath] = useState<string | null>(null);
 

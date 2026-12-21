@@ -215,7 +215,7 @@ function Field({
         </NativeSelect>
       ) : definition.multiline ? (
         <Textarea
-          className={INPUT_CLASS + " min-h-28 resize-y"}
+          className={`${INPUT_CLASS} min-h-28 resize-y`}
           value={asText(value)}
           onChange={(event) => onChange(event.target.value || null)}
         />
@@ -360,7 +360,7 @@ function PlacementGroup({
             api={api}
             locationId={locationId}
             kind="image"
-            title={"Select " + title}
+            title={`Select ${title}`}
             showPlacementOverrides
             onSelect={add}
             trigger={
@@ -752,7 +752,7 @@ export function PropertyEditorialPanel({ entity }: { entity: EntityKind }) {
         const editor = await api.get<{
           item: EditorItem;
           preview: Record<string, unknown> | null;
-        }>("/api/content/editor/items/" + encodeURIComponent(existing.id));
+        }>(`/api/content/editor/items/${encodeURIComponent(existing.id)}`);
         if (requestId !== loadSequence.current) return;
         nextItem = editor.item;
         nextRevisionId =

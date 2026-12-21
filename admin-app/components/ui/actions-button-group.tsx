@@ -1,7 +1,6 @@
 "use client";
 
 import { X } from "lucide-react";
-import * as React from "react";
 import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 

@@ -4,9 +4,6 @@ import { Button } from "@components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@components/ui/card.tsx";
 import {
   Dialog,
@@ -42,7 +39,7 @@ import {
  * panel only reflects server-computed manageability and surfaces the stable
  * machine error codes. Nothing here grants access.
  */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 
 interface DirectoryLocation {

@@ -22,7 +22,7 @@ function shouldSkip(cls) {
 
 function transformHtml(html) {
   // 1. Prefix classes in class="..." attributes
-  let out = html.replace(/\bclass="([^"]*)"/g, (match, classList) => {
+  let out = html.replace(/\bclass="([^"]*)"/g, (_match, classList) => {
     const updated = classList
       .trim()
       .split(/\s+/)

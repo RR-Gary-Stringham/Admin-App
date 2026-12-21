@@ -71,7 +71,7 @@ export async function getD1PropertyOptions(): Promise<
   const rows = await d1Select(
     "SELECT id, name, short_name, slug, city, state FROM locations ORDER BY name ASC",
   );
-  if (!rows || !rows.length) return null;
+  if (!rows?.length) return null;
   const mapped: PropertyScope[] = rows.map((row) => {
     const city = optStr(row.city);
     const state = optStr(row.state);
@@ -125,7 +125,7 @@ export async function getD1PreviewUserProfile(): Promise<PreviewUserProfile | nu
   const rows = await d1Select(
     "SELECT display_name, email FROM system_users WHERE role_id = 'system_admin' AND status = 'active' ORDER BY created_at ASC LIMIT 1",
   );
-  if (!rows || !rows.length) return null;
+  if (!rows?.length) return null;
   return {
     displayName: optStr(rows[0].display_name),
     email: optStr(rows[0].email),
@@ -309,7 +309,7 @@ export async function handleD1PreviewRequest(
     const locations = await d1Select(
       "SELECT id, name, slug FROM locations ORDER BY name ASC",
     );
-    if (!locations || !locations.length) return null;
+    if (!locations?.length) return null;
     return json({
       tenantId: TENANT_ID,
       portfolio: true,
@@ -509,7 +509,7 @@ export async function handleD1PreviewRequest(
       "SELECT * FROM room_types WHERE id = ? LIMIT 1",
       [id],
     );
-    if (!rooms || !rooms.length) return null;
+    if (!rooms?.length) return null;
     const room = rooms[0];
     const [
       amenities,
@@ -586,7 +586,7 @@ export async function handleD1PreviewRequest(
       `SELECT * FROM ${table} WHERE id = ? OR slug = ? LIMIT 1`,
       [id, id],
     );
-    if (!rows || !rows.length) return null;
+    if (!rows?.length) return null;
     const row = rows[0];
     const placements = await d1Select(
       "SELECT mp.media_asset_id, mp.placement_type, mp.display_order, ma.squarespace_url, ma.original_filename FROM media_placements mp LEFT JOIN media_assets ma ON ma.id = mp.media_asset_id WHERE mp.target_table = ? AND mp.target_id = ? ORDER BY mp.display_order ASC",
@@ -809,7 +809,7 @@ export async function handleD1PreviewRequest(
     const rows = await d1Select(
       "SELECT id, copy_key, group_name, portal_name, description, default_text, custom_text, updated_at FROM app_copy ORDER BY group_name ASC, copy_key ASC",
     );
-    if (!rows || !rows.length) return null;
+    if (!rows?.length) return null;
     return json({
       items: rows.map((r) => ({
         ...r,
@@ -822,7 +822,7 @@ export async function handleD1PreviewRequest(
     const rows = await d1Select(
       "SELECT copy_key, default_text, custom_text FROM app_copy",
     );
-    if (!rows || !rows.length) return null;
+    if (!rows?.length) return null;
     const byKey = new Map(
       rows.map((r) => [
         str(r.copy_key),
@@ -1219,7 +1219,7 @@ export async function handleD1PreviewRequest(
     const rows = await d1Select(
       "SELECT location_id, day, metric, value, tenant_id FROM analytics_daily ORDER BY day DESC LIMIT 200",
     );
-    if (!rows || !rows.length) return null;
+    if (!rows?.length) return null;
     return json({ items: rows });
   }
 

@@ -5141,7 +5141,7 @@ export function getTableSchema(tableName: string): TableSchemaInfo | undefined {
     displayName: blueprint?.displayName ?? title,
     description:
       blueprint?.description ??
-      "Live D1 storage for " + title.toLowerCase() + ".",
+      `Live D1 storage for ${title.toLowerCase()}.`,
     evidence: "immutable_migrations_0001_0008",
     isLiveTable: true,
     storageTier: "d1",
@@ -5154,7 +5154,7 @@ export function getTableSchema(tableName: string): TableSchemaInfo | undefined {
         uiLabel: documented?.uiLabel ?? c.column.replace(/_/g, " "),
         description:
           documented?.description ??
-          "Stored " + c.column.replace(/_/g, " ") + ".",
+          `Stored ${c.column.replace(/_/g, " ")}.`,
         relationshipTable: c.relationshipTable,
       };
     }),

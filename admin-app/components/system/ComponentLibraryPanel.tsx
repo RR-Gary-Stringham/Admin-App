@@ -34,7 +34,7 @@ import {
 import { Textarea } from "@components/ui/textarea.tsx";
 import { InfoTooltip } from "@components/ui/tooltip.tsx";
 import { Pencil } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ThemeTokenMapDocument } from "../../lib/theme-token-map.ts";
 import { ThemeTokenMapPanel } from "./ThemeTokenMapPanel.tsx";
 import { ThemeTokensPanel } from "./ThemeTokensPanel.tsx";
@@ -105,7 +105,7 @@ const ITEM_VIEW_TABS = [
   { value: "Tab 3", label: "Tab 3" },
 ] as const;
 
-const ITEM_VIEW_DETAILS: Record<string, ItemViewListItem[]> = {
+const _ITEM_VIEW_DETAILS: Record<string, ItemViewListItem[]> = {
   "Item 1": [
     {
       id: "ben-1",
