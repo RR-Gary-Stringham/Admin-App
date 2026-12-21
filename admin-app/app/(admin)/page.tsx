@@ -8,7 +8,11 @@ export const dynamic = "force-dynamic";
 function firstNameFromEmail(email?: string | null): string | null {
   if (!email) return null;
   const local = email.split("@")[0]?.trim() ?? "";
-  if (!local || local.includes("preview") || local.toLowerCase() === "authenticated") {
+  if (
+    !local ||
+    local.includes("preview") ||
+    local.toLowerCase() === "authenticated"
+  ) {
     return null;
   }
   const token = local.split(/[._-]+/)[0] ?? "";
@@ -29,7 +33,8 @@ export default async function AdminHome() {
           {firstName ? `Welcome back, ${firstName}.` : "Welcome back."}
         </h1>
         <p className="mt-5 max-w-[600px] text-[17px] leading-relaxed text-muted-foreground">
-          Manage your collection, curate the guest experience and optimize your commercial strategy.
+          Manage your collection, curate the guest experience and optimize your
+          commercial strategy.
         </p>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -107,7 +112,8 @@ export default async function AdminHome() {
               Signals
             </h2>
             <p className="text-[15px] leading-relaxed text-muted-foreground">
-              Understand commercial performance and guest behavior through actionable insights.
+              Understand commercial performance and guest behavior through
+              actionable insights.
             </p>
           </div>
           <div className="flex flex-col items-start gap-2">

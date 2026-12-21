@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { BLUEPRINT_GROUPS, type BlueprintPage } from "../../lib/blueprint-nav.ts";
+import {
+  BLUEPRINT_GROUPS,
+  type BlueprintPage,
+} from "../../lib/blueprint-nav.ts";
 import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
 
 /**
@@ -16,7 +19,10 @@ export function BlueprintGroupsGrid() {
   return (
     <section aria-labelledby="all-sections-heading" className="pt-4 text-left">
       <div className="mb-4 border-b border-border/20 pb-2">
-        <h2 id="all-sections-heading" className="text-sm font-semibold text-foreground">
+        <h2
+          id="all-sections-heading"
+          className="text-sm font-semibold text-foreground"
+        >
           All workspace sections
         </h2>
       </div>

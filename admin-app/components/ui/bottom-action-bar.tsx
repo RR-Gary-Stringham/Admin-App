@@ -1,9 +1,9 @@
 "use client";
 
-import * as React from "react";
-import { CheckCircle2, AlertCircle, Loader2, ShieldAlert } from "lucide-react";
-import { Button } from "./button.tsx";
+import { AlertCircle, CheckCircle2, Loader2, ShieldAlert } from "lucide-react";
+import type * as React from "react";
 import { cn } from "../../lib/utils.ts";
+import { Button } from "./button.tsx";
 
 export interface BottomActionBarProps {
   isDirty?: boolean;
@@ -35,8 +35,7 @@ export function BottomActionBar({
   children,
 }: BottomActionBarProps) {
   return (
-    <div
-      role="region"
+    <section
       aria-label="Workflow action bar"
       className={cn(
         "sticky bottom-0 z-40 w-full border-t border-border bg-background/95 backdrop-blur-md px-4 py-3 shadow-lg transition-transform",
@@ -95,7 +94,9 @@ export function BottomActionBar({
               disabled={saveDisabled || isSaving || isPublishing}
               title={saveDisabled ? disabledReason : undefined}
             >
-              {isSaving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+              {isSaving && (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              )}
               Save Draft
             </Button>
           )}
@@ -108,12 +109,14 @@ export function BottomActionBar({
               disabled={publishDisabled || isSaving || isPublishing}
               title={publishDisabled ? disabledReason : undefined}
             >
-              {isPublishing && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+              {isPublishing && (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              )}
               Publish
             </Button>
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

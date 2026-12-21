@@ -7,13 +7,34 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = "ember", size = "md", loading = false, disabled, className = "", children, ...props }, ref) => {
+  (
+    {
+      variant = "ember",
+      size = "md",
+      loading = false,
+      disabled,
+      className = "",
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     const variantClass =
-      variant === "ember" ? "ap-btn--ember" :
-      variant === "amber" ? "ap-btn--amber" :
-      variant === "outline" ? "ap-btn--outline" :
-      variant === "ghost" ? "ap-btn--ghost" : "ap-btn--destructive";
-    const sizeClass = size === "sm" ? "ap-btn--sm" : size === "lg" ? "ap-btn--lg" : "ap-btn--md";
+      variant === "ember"
+        ? "ap-btn--ember"
+        : variant === "amber"
+          ? "ap-btn--amber"
+          : variant === "outline"
+            ? "ap-btn--outline"
+            : variant === "ghost"
+              ? "ap-btn--ghost"
+              : "ap-btn--destructive";
+    const sizeClass =
+      size === "sm"
+        ? "ap-btn--sm"
+        : size === "lg"
+          ? "ap-btn--lg"
+          : "ap-btn--md";
     return (
       <button
         ref={ref}
@@ -26,7 +47,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {children}
       </button>
     );
-  }
+  },
 );
 Button.displayName = "Button";
 
@@ -37,9 +58,14 @@ type IconButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-  ({ shape = "square", size = "md", className = "", children, ...props }, ref) => {
-    const sizeClass = size === "sm" ? "size-8" : size === "lg" ? "size-12" : "size-10";
-    const radiusClass = shape === "circle" ? "rounded-ap-full" : "rounded-ap-md";
+  (
+    { shape = "square", size = "md", className = "", children, ...props },
+    ref,
+  ) => {
+    const sizeClass =
+      size === "sm" ? "size-8" : size === "lg" ? "size-12" : "size-10";
+    const radiusClass =
+      shape === "circle" ? "rounded-ap-full" : "rounded-ap-md";
     return (
       <button
         ref={ref}
@@ -49,6 +75,6 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         {children}
       </button>
     );
-  }
+  },
 );
 IconButton.displayName = "IconButton";

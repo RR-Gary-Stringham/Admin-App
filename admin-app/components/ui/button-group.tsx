@@ -3,8 +3,7 @@
 import * as React from "react";
 import { cn } from "../../lib/utils.ts";
 
-export interface ButtonGroupProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface ButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   "aria-label"?: string;
 }
 

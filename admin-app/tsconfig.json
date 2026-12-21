@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": false,
     "skipLibCheck": true,
     "strict": true,
@@ -23,11 +19,10 @@
         "name": "next"
       }
     ],
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "paths": {
-      "@/*": ["../src/*"],      
+      "@/*": ["../src/*"],
+      "@api/*": ["../admin-app/app/api/*"],
       "@components/*": ["../admin-app/components/*"]
     }
   },

@@ -1,8 +1,6 @@
 "use client";
 
-import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Button } from "@components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   ChevronDown,
@@ -12,15 +10,17 @@ import {
   PanelLeftOpen,
   X,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import * as React from "react";
 import {
   BLUEPRINT_GROUPS,
   type BlueprintGroupDefinition,
   type BlueprintPage,
 } from "../../lib/blueprint-nav.ts";
 import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
-import { getNavIcon } from "./icons.tsx";
-import { Button } from "@components/ui/button";
 import { cn } from "../../lib/utils.ts";
+import { getNavIcon } from "./icons.tsx";
 
 export interface AdminSidebarProps {
   isOpen?: boolean;
@@ -47,7 +47,14 @@ function sortGroupPages(groupId: string, pages: readonly BlueprintPage[]) {
     groupId === "commercial-engine"
       ? ["rates", "targeting", "policies", "upgrades", "add-ons", "recovery"]
       : groupId === "content-studio"
-        ? ["wordsmith", "design-layout", "messaging", "media", "icons", "social-feed"]
+        ? [
+            "wordsmith",
+            "design-layout",
+            "messaging",
+            "media",
+            "icons",
+            "social-feed",
+          ]
         : groupId === "controls"
           ? ["users-access", "settings", "data-sync", "audit-log"]
           : [];
@@ -82,7 +89,9 @@ export function AdminSidebar({
   const isFlagHiddenPage = (page: BlueprintPage) =>
     !rateCardsEnabled && page.featureFlag === "configurable-rate-cards";
 
-  const [expandedSubgroups, setExpandedSubgroups] = React.useState<Record<string, boolean>>({
+  const [expandedSubgroups, setExpandedSubgroups] = React.useState<
+    Record<string, boolean>
+  >({
     "design-layout-subgroup": false,
   });
 
@@ -123,7 +132,9 @@ export function AdminSidebar({
               : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
           )}
         >
-          {isCollapsed && <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />}
+          {isCollapsed && (
+            <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+          )}
           {!isCollapsed && <span className="truncate">{page.label}</span>}
         </Link>
       </li>
@@ -138,7 +149,11 @@ export function AdminSidebar({
     const visiblePages = sortGroupPages(group.id, group.pages).filter(
       (page) =>
         !isFlagHiddenPage(page) &&
-        !(group.id === "controls" && page.slug === "audit-log" && systemRole === "system_admin"),
+        !(
+          group.id === "controls" &&
+          page.slug === "audit-log" &&
+          systemRole === "system_admin"
+        ),
     );
     if (!visiblePages.length) return null;
 
@@ -220,7 +235,9 @@ export function AdminSidebar({
                 </div>
                 {isSubExpanded && children.length > 0 && (
                   <ul id={subId} className="mt-0.5 space-y-0.5">
-                    {children.map((child) => renderPageLink(child, false, true))}
+                    {children.map((child) =>
+                      renderPageLink(child, false, true),
+                    )}
                   </ul>
                 )}
               </li>
@@ -231,7 +248,10 @@ export function AdminSidebar({
     );
   };
 
-  const renderNavContent = (idPrefix: "desktop" | "mobile", isCollapsed: boolean) => (
+  const renderNavContent = (
+    idPrefix: "desktop" | "mobile",
+    isCollapsed: boolean,
+  ) => (
     <div className="flex h-full flex-col">
       {/* Brand Header */}
       <div
@@ -284,7 +304,9 @@ export function AdminSidebar({
             id="sidebarToggle"
             aria-expanded={!isCollapsed}
             aria-controls="desktop-admin-navigation"
-            aria-label={isCollapsed ? "Expand navigation" : "Collapse navigation"}
+            aria-label={
+              isCollapsed ? "Expand navigation" : "Collapse navigation"
+            }
             title={isCollapsed ? "Expand navigation" : "Collapse navigation"}
             onClick={() => setCollapsed((prev) => !prev)}
             className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-transparent px-2.5 text-xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
@@ -310,12 +332,17 @@ export function AdminSidebar({
           isCollapsed ? "px-2" : "px-3",
         )}
       >
-        {orderedGroups.map((group) => renderGroup(group, idPrefix, isCollapsed))}
+        {orderedGroups.map((group) =>
+          renderGroup(group, idPrefix, isCollapsed),
+        )}
 
         {systemRole === "system_admin" && (
           <div className={cn(isCollapsed ? "py-2" : "pt-7")}>
             {isCollapsed ? (
-              <div className="mx-1 mb-2 border-t border-sidebar-border/25" aria-hidden="true" />
+              <div
+                className="mx-1 mb-2 border-t border-sidebar-border/25"
+                aria-hidden="true"
+              />
             ) : (
               <div className="px-2.5 pb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground font-(family-name:--ap-font-subheading)">
                 System Administration
@@ -324,12 +351,22 @@ export function AdminSidebar({
             <ul className="space-y-0.5">
               {[
                 { href: "/tenants", label: "Tenants", icon: "Building2" },
-                { href: "/system-access", label: "System Users & Access", icon: "Users" },
+                {
+                  href: "/system-access",
+                  label: "System Users & Access",
+                  icon: "Users",
+                },
                 { href: "/audit-log", label: "Audit Logs", icon: "History" },
-                { href: "/component-library", label: "Component Library", icon: "LayoutGrid" },
+                {
+                  href: "/component-library",
+                  label: "Component Library",
+                  icon: "LayoutGrid",
+                },
               ].map((item) => {
                 const Icon = getNavIcon(item.icon);
-                const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+                const isActive =
+                  pathname === item.href ||
+                  pathname?.startsWith(`${item.href}/`);
                 return (
                   <li key={item.href}>
                     <Link
@@ -340,14 +377,23 @@ export function AdminSidebar({
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
                         "flex min-h-[36px] items-center rounded-md text-[13px] font-(family-name:--ap-font-label) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-                        isCollapsed ? "justify-center px-2 py-2" : "px-2.5 py-1.5",
+                        isCollapsed
+                          ? "justify-center px-2 py-2"
+                          : "px-2.5 py-1.5",
                         isActive
                           ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground"
                           : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                       )}
                     >
-                      {isCollapsed && <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />}
-                      {!isCollapsed && <span className="truncate">{item.label}</span>}
+                      {isCollapsed && (
+                        <Icon
+                          className="h-4 w-4 shrink-0 opacity-80"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {!isCollapsed && (
+                        <span className="truncate">{item.label}</span>
+                      )}
                     </Link>
                   </li>
                 );
@@ -374,7 +420,12 @@ export function AdminSidebar({
               isCollapsed ? "justify-center px-2 py-2" : "px-2.5 py-1.5",
             )}
           >
-            {isCollapsed && <LogOut className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />}
+            {isCollapsed && (
+              <LogOut
+                className="h-4 w-4 shrink-0 opacity-80"
+                aria-hidden="true"
+              />
+            )}
             {!isCollapsed && <span className="truncate">Sign out</span>}
           </button>
         </form>
@@ -392,7 +443,9 @@ export function AdminSidebar({
           className,
         )}
       >
-        <div className="sticky top-0 h-screen">{renderNavContent("desktop", collapsed)}</div>
+        <div className="sticky top-0 h-screen">
+          {renderNavContent("desktop", collapsed)}
+        </div>
       </aside>
 
       {/* Mobile Drawer Sheet */}

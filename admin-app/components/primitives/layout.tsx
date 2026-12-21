@@ -7,18 +7,39 @@ type SurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
 };
 
 export const Surface = React.forwardRef<HTMLDivElement, SurfaceProps>(
-  ({ variant = "light", radius = "lg", bordered = false, className = "", children, ...props }, ref) => {
+  (
+    {
+      variant = "light",
+      radius = "lg",
+      bordered = false,
+      className = "",
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     const variantClass =
-      variant === "light" ? "ap-surface-light" :
-      variant === "subtle" ? "ap-surface-subtle" :
-      variant === "dark" ? "ap-surface-dark" : "ap-surface-grid";
+      variant === "light"
+        ? "ap-surface-light"
+        : variant === "subtle"
+          ? "ap-surface-subtle"
+          : variant === "dark"
+            ? "ap-surface-dark"
+            : "ap-surface-grid";
     const radiusClass =
-      radius === "none" ? "ap-rounded-none" :
-      radius === "xs" ? "ap-rounded-xs" :
-      radius === "sm" ? "ap-rounded-sm" :
-      radius === "md" ? "ap-rounded-md" :
-      radius === "lg" ? "ap-rounded-lg" :
-      radius === "pill" ? "ap-pill" : "ap-rounded-full";
+      radius === "none"
+        ? "ap-rounded-none"
+        : radius === "xs"
+          ? "ap-rounded-xs"
+          : radius === "sm"
+            ? "ap-rounded-sm"
+            : radius === "md"
+              ? "ap-rounded-md"
+              : radius === "lg"
+                ? "ap-rounded-lg"
+                : radius === "pill"
+                  ? "ap-pill"
+                  : "ap-rounded-full";
     return (
       <div
         ref={ref}
@@ -28,12 +49,14 @@ export const Surface = React.forwardRef<HTMLDivElement, SurfaceProps>(
         {children}
       </div>
     );
-  }
+  },
 );
 Surface.displayName = "Surface";
 
 export const Card = React.forwardRef<HTMLDivElement, SurfaceProps>(
-  (props, ref) => <Surface ref={ref} variant="light" radius="lg" bordered {...props} />
+  (props, ref) => (
+    <Surface ref={ref} variant="light" radius="lg" bordered {...props} />
+  ),
 );
 Card.displayName = "Card";
 
@@ -43,7 +66,10 @@ type DividerProps = React.HTMLAttributes<HTMLHRElement> & {
 };
 
 export const Divider = React.forwardRef<HTMLHRElement, DividerProps>(
-  ({ orientation = "horizontal", tone = "subtle", className = "", ...props }, ref) => (
+  (
+    { orientation = "horizontal", tone = "subtle", className = "", ...props },
+    ref,
+  ) => (
     <hr
       ref={ref}
       aria-orientation={orientation}
@@ -52,7 +78,7 @@ export const Divider = React.forwardRef<HTMLHRElement, DividerProps>(
       } ${className}`.trim()}
       {...props}
     />
-  )
+  ),
 );
 Divider.displayName = "Divider";
 
@@ -70,7 +96,7 @@ export const Container = React.forwardRef<HTMLDivElement, ContainerProps>(
     >
       {children}
     </div>
-  )
+  ),
 );
 Container.displayName = "Container";
 
@@ -80,7 +106,10 @@ type StackProps = React.HTMLAttributes<HTMLDivElement> & {
 };
 
 export const Stack = React.forwardRef<HTMLDivElement, StackProps>(
-  ({ gap = "4", direction = "vertical", className = "", children, ...props }, ref) => (
+  (
+    { gap = "4", direction = "vertical", className = "", children, ...props },
+    ref,
+  ) => (
     <div
       ref={ref}
       className={`flex ${direction === "vertical" ? "flex-col" : "flex-row"} gap-ap-${gap} ${className}`.trim()}
@@ -88,6 +117,6 @@ export const Stack = React.forwardRef<HTMLDivElement, StackProps>(
     >
       {children}
     </div>
-  )
+  ),
 );
 Stack.displayName = "Stack";

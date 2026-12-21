@@ -123,13 +123,10 @@
   font-display: swap;
 }
 
-
-
 /* ============================================================================
    2. TAILWIND TYPOGRAPHY THEME
    Exposes semantic font family roles as Tailwind v4 utilities.
    ========================================================================= */
-
 
 @theme {
   /* Display & Body */

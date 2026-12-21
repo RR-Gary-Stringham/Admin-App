@@ -1,7 +1,11 @@
 import { headers } from "next/headers";
-import { assertionFromHeaders, can, getAdminSession } from "../../../lib/session.ts";
 import { proxyDashboardRequest } from "../../../lib/api-proxy.ts";
 import { isLocalPreviewEnabled } from "../../../lib/preview-auth.ts";
+import {
+  assertionFromHeaders,
+  can,
+  getAdminSession,
+} from "../../../lib/session.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +14,10 @@ async function proxy(request: Request): Promise<Response> {
   if (!session || !can(session, "read")) {
     return new Response(JSON.stringify({ error: "unauthorized" }), {
       status: 401,
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store, private" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, private",
+      },
     });
   }
   // Local UI preview uses a synthetic session and must not require a signed
@@ -23,7 +30,10 @@ async function proxy(request: Request): Promise<Response> {
   if (!assertion) {
     return new Response(JSON.stringify({ error: "unauthorized" }), {
       status: 401,
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store, private" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store, private",
+      },
     });
   }
   return proxyDashboardRequest(request, assertion);

@@ -1,6 +1,13 @@
 import { redirect } from "next/navigation";
 import { AdminShell } from "../../components/admin-shell/admin-shell.tsx";
-import { can, getAdminSession, getAdminPropertyOptions, getAdminTenants, getAdminUserProfile, publicSession } from "../../lib/session.ts";
+import {
+  can,
+  getAdminPropertyOptions,
+  getAdminSession,
+  getAdminTenants,
+  getAdminUserProfile,
+  publicSession,
+} from "../../lib/session.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +28,15 @@ export default async function AdminLayout({
     getAdminTenants(session),
     getAdminUserProfile(session),
   ]);
-  if (!properties.length) return <main><h1>Property access unavailable</h1><p>No verified property scope is available for this session.</p></main>;
-  const authorizedPropertyId = properties.length === 1 ? properties[0].id : null;
+  if (!properties.length)
+    return (
+      <main>
+        <h1>Property access unavailable</h1>
+        <p>No verified property scope is available for this session.</p>
+      </main>
+    );
+  const authorizedPropertyId =
+    properties.length === 1 ? properties[0].id : null;
   const isSwitchingDelivered = properties.length > 1;
 
   return (
@@ -43,4 +57,3 @@ export default async function AdminLayout({
     </AdminShell>
   );
 }
-

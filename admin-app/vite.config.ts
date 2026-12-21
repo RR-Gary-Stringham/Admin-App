@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
-import vinext from "vinext";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import vinext from "vinext";
+import { defineConfig } from "vite";
 
 export default defineConfig({
   // Share the booking engine's design system and controls. The `@/` alias in

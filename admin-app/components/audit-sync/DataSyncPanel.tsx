@@ -1,15 +1,22 @@
 "use client";
 
-/**
- * COW-166 — Data Sync Console (`admin-app/components/audit-sync/DataSyncPanel.tsx`).
- *
- * Displays Mews reference sync status (`mews_reference_sync`, `mews_mappings`),
- * stale/failure/unreconciled visibility, canonical drift diagnostics, and
- * authorized idempotent reference sync controls (`POST /api/admin/data-sync/mews-references`)
- * through the existing Mews `configuration/get` distributor service without
- * changing transactional authority.
- */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Button } from "@components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@components/ui/card.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { TableDefinitionHeader } from "@components/ui/schema-help.tsx";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@components/ui/tabs.tsx";
 import {
   AlertCircle,
   AlertTriangle,
@@ -20,38 +27,39 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
+/**
+ * COW-166 — Data Sync Console (`admin-app/components/audit-sync/DataSyncPanel.tsx`).
+ *
+ * Displays Mews reference sync status (`mews_reference_sync`, `mews_mappings`),
+ * stale/failure/unreconciled visibility, canonical drift diagnostics, and
+ * authorized idempotent reference sync controls (`POST /api/admin/data-sync/mews-references`)
+ * through the existing Mews `configuration/get` distributor service without
+ * changing transactional authority.
+ */
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import {
-  STABLE_MEWS_REFERENCE_TYPES,
   type DataSyncStatusResponse,
   type MewsReferenceSyncItemDto,
+  STABLE_MEWS_REFERENCE_TYPES,
   type SyncHealthState,
 } from "../../../src/types/audit-sync-contracts.ts";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Button } from "@components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@components/ui/card.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
-import { TableDefinitionHeader } from "@components/ui/schema-help.tsx";
-import { Input } from "@components/ui/input.tsx";
-import { NativeSelect } from "@components/ui/native-select.tsx";
 
-
-const INPUT_CLASS =
-  "w-full";
+const INPUT_CLASS = "w-full";
 
 function formatTimestamp(value: string | null | undefined): string {
   if (!value) return "Never";
-  const normalized = value.includes("T") ? value : `${value.replace(" ", "T")}Z`;
+  const normalized = value.includes("T")
+    ? value
+    : `${value.replace(" ", "T")}Z`;
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
 function healthBadgeTone(state: SyncHealthState): string {
@@ -92,7 +100,9 @@ export function DataSyncPanel({
 }) {
   const { currentProperty } = useAdminProperty();
   const scopedLocationId =
-    currentProperty.isPortfolio || !currentProperty.id || currentProperty.id === "all"
+    currentProperty.isPortfolio ||
+    !currentProperty.id ||
+    currentProperty.id === "all"
       ? undefined
       : currentProperty.id;
 
@@ -102,13 +112,17 @@ export function DataSyncPanel({
   );
   const api = externalApi ?? defaultApi;
 
-  const [statusData, setStatusData] = useState<DataSyncStatusResponse | null>(null);
+  const [statusData, setStatusData] = useState<DataSyncStatusResponse | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [syncBanner, setSyncBanner] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<"references" | "mappings" | "events">("references");
+  const [activeTab, setActiveTab] = useState<
+    "references" | "mappings" | "events"
+  >("references");
   const [referenceTypeFilter, setReferenceTypeFilter] = useState<string>("");
   const [healthFilter, setHealthFilter] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -120,11 +134,17 @@ export function DataSyncPanel({
       const params: Record<string, string | undefined> = {};
       if (scopedLocationId) params.location = scopedLocationId;
       if (referenceTypeFilter) params.referenceType = referenceTypeFilter;
-      const res = await api.get<DataSyncStatusResponse>("/api/admin/data-sync", params);
+      const res = await api.get<DataSyncStatusResponse>(
+        "/api/admin/data-sync",
+        params,
+      );
       setStatusData(res);
     } catch (err) {
       const code = (err as { code?: string | null })?.code;
-      setError(code || (err instanceof Error ? err.message : "Failed to load sync status."));
+      setError(
+        code ||
+          (err instanceof Error ? err.message : "Failed to load sync status."),
+      );
     } finally {
       setLoading(false);
     }
@@ -148,7 +168,9 @@ export function DataSyncPanel({
       const body: Record<string, unknown> = {
         locationId: scopedLocationId ?? null,
         reconcileMappings: true,
-        ...(referenceTypeFilter ? { referenceTypes: [referenceTypeFilter] } : {}),
+        ...(referenceTypeFilter
+          ? { referenceTypes: [referenceTypeFilter] }
+          : {}),
       };
       const result = await api.post<SyncTriggerResult>(
         "/api/admin/data-sync/mews-references",
@@ -161,7 +183,10 @@ export function DataSyncPanel({
       await loadStatus();
     } catch (err) {
       const code = (err as { code?: string | null })?.code;
-      setError(code || (err instanceof Error ? err.message : "Mews reference sync failed."));
+      setError(
+        code ||
+          (err instanceof Error ? err.message : "Mews reference sync failed."),
+      );
       await loadStatus();
     } finally {
       setSyncing(false);
@@ -177,7 +202,9 @@ export function DataSyncPanel({
         const matchId = item.referenceId.toLowerCase().includes(q);
         const matchName = (item.referenceName ?? "").toLowerCase().includes(q);
         const matchType = item.referenceType.toLowerCase().includes(q);
-        const matchEntity = (item.linkedEntity?.name ?? "").toLowerCase().includes(q);
+        const matchEntity = (item.linkedEntity?.name ?? "")
+          .toLowerCase()
+          .includes(q);
         if (!matchId && !matchName && !matchType && !matchEntity) return false;
       }
       return true;
@@ -192,15 +219,17 @@ export function DataSyncPanel({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold text-foreground">Data Sync</h1>
+            <h1 className="text-2xl font-semibold text-foreground">
+              Data Sync
+            </h1>
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
               <ShieldCheck className="h-3 w-3" />
               Mews Transactional Authority Preserved
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Stable Mews reference catalog status, stale/failure diagnostics, and idempotent
-            synchronization through existing distributor services.
+            Stable Mews reference catalog status, stale/failure diagnostics, and
+            idempotent synchronization through existing distributor services.
           </p>
         </div>
 
@@ -237,22 +266,27 @@ export function DataSyncPanel({
           <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold text-foreground">
-              Transactional Authority Boundary (<code className="font-mono">source_system = &apos;mews&apos;</code>)
+              Transactional Authority Boundary (
+              <code className="font-mono">
+                source_system = &apos;mews&apos;
+              </code>
+              )
             </p>
             <p>
-              Synchronization is strictly restricted to stable reference metadata (
-              <code className="font-mono">hotel</code>,{" "}
+              Synchronization is strictly restricted to stable reference
+              metadata (<code className="font-mono">hotel</code>,{" "}
               <code className="font-mono">room_category</code>,{" "}
               <code className="font-mono">product</code>,{" "}
               <code className="font-mono">rate_group</code>,{" "}
-              <code className="font-mono">age_category</code>). Live availability, rate pricing,
-              service restrictions, reservations, and payment links remain Mews-authoritative and
-              are never stored or overridden in D1.
+              <code className="font-mono">age_category</code>). Live
+              availability, rate pricing, service restrictions, reservations,
+              and payment links remain Mews-authoritative and are never stored
+              or overridden in D1.
             </p>
             {!canTriggerSync && (
               <p className="text-amber-600 dark:text-amber-400 font-medium pt-1">
-                Sync controls require the directory administrator tier. Status remains viewable in
-                read-only mode.
+                Sync controls require the directory administrator tier. Status
+                remains viewable in read-only mode.
               </p>
             )}
           </div>
@@ -297,14 +331,18 @@ export function DataSyncPanel({
           >
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="font-semibold">Stale or Failed Reference Sync Detected</p>
+              <p className="font-semibold">
+                Stale or Failed Reference Sync Detected
+              </p>
               <p>
-                {summary.staleCount} stale reference(s), {summary.staleMappingsCount} stale
-                mapping(s), {summary.unsyncedCanonicalCount} unsynced canonical binding(s)
+                {summary.staleCount} stale reference(s),{" "}
+                {summary.staleMappingsCount} stale mapping(s),{" "}
+                {summary.unsyncedCanonicalCount} unsynced canonical binding(s)
                 {summary.lastFailureAt
                   ? ` · Last sync failure (${summary.lastFailureCode ?? "error"}) at ${formatTimestamp(summary.lastFailureAt)}`
                   : ""}
-                . Run an authorized Mews Reference Sync to reconcile stable identifiers.
+                . Run an authorized Mews Reference Sync to reconcile stable
+                identifiers.
               </p>
             </div>
           </div>
@@ -314,21 +352,30 @@ export function DataSyncPanel({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Total Synced References</CardDescription>
+            <CardDescription className="text-xs">
+              Total Synced References
+            </CardDescription>
             <CardTitle className="text-2xl font-bold text-foreground">
               {summary?.totalReferences ?? 0}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
-            Healthy: <span className="font-semibold text-foreground">{summary?.healthyCount ?? 0}</span>{" "}
+            Healthy:{" "}
+            <span className="font-semibold text-foreground">
+              {summary?.healthyCount ?? 0}
+            </span>{" "}
             · Unreconciled:{" "}
-            <span className="font-semibold text-foreground">{summary?.unreconciledCount ?? 0}</span>
+            <span className="font-semibold text-foreground">
+              {summary?.unreconciledCount ?? 0}
+            </span>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Stale &amp; Drift Visibility</CardDescription>
+            <CardDescription className="text-xs">
+              Stale &amp; Drift Visibility
+            </CardDescription>
             <CardTitle className="text-2xl font-bold text-foreground">
               {(summary?.staleCount ?? 0) + (summary?.staleMappingsCount ?? 0)}
             </CardTitle>
@@ -342,7 +389,9 @@ export function DataSyncPanel({
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Last Reference Sync</CardDescription>
+            <CardDescription className="text-xs">
+              Last Reference Sync
+            </CardDescription>
             <CardTitle className="text-sm font-semibold text-foreground">
               {formatTimestamp(summary?.lastSyncedAt)}
             </CardTitle>
@@ -354,9 +403,13 @@ export function DataSyncPanel({
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Last Sync Failure</CardDescription>
+            <CardDescription className="text-xs">
+              Last Sync Failure
+            </CardDescription>
             <CardTitle className="text-sm font-semibold text-foreground">
-              {summary?.lastFailureAt ? formatTimestamp(summary.lastFailureAt) : "None recorded"}
+              {summary?.lastFailureAt
+                ? formatTimestamp(summary.lastFailureAt)
+                : "None recorded"}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
@@ -370,7 +423,9 @@ export function DataSyncPanel({
       {/* Tabs */}
       <Tabs
         value={activeTab}
-        onValueChange={(v) => setActiveTab(v as "references" | "mappings" | "events")}
+        onValueChange={(v) =>
+          setActiveTab(v as "references" | "mappings" | "events")
+        }
       >
         <TabsList className="grid h-auto w-full max-w-lg grid-cols-3">
           <TabsTrigger value="references" className="text-xs sm:text-sm">
@@ -378,7 +433,9 @@ export function DataSyncPanel({
           </TabsTrigger>
           <TabsTrigger value="mappings" className="text-xs sm:text-sm">
             Mappings &amp; Drift (
-            {(statusData?.mappings.length ?? 0) + (statusData?.unsyncedCanonical.length ?? 0)})
+            {(statusData?.mappings.length ?? 0) +
+              (statusData?.unsyncedCanonical.length ?? 0)}
+            )
           </TabsTrigger>
           <TabsTrigger value="events" className="text-xs sm:text-sm">
             Sync Audit ({statusData?.recentSyncEvents.length ?? 0})
@@ -393,14 +450,17 @@ export function DataSyncPanel({
                 Filter Synced Mews References
               </CardTitle>
               <CardDescription className="text-xs">
-                Inspect synchronization timestamps, reconciliation status, and staleness flags by
-                reference class.
+                Inspect synchronization timestamps, reconciliation status, and
+                staleness flags by reference class.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1">
-                  <label htmlFor="sync-search-input" className="text-xs font-medium text-foreground">
+                  <label
+                    htmlFor="sync-search-input"
+                    className="text-xs font-medium text-foreground"
+                  >
                     Search Reference
                   </label>
                   <Input
@@ -414,7 +474,10 @@ export function DataSyncPanel({
                 </div>
 
                 <div className="space-y-1">
-                  <label htmlFor="sync-type-filter" className="text-xs font-medium text-foreground">
+                  <label
+                    htmlFor="sync-type-filter"
+                    className="text-xs font-medium text-foreground"
+                  >
                     Reference Type
                   </label>
                   <NativeSelect
@@ -459,10 +522,12 @@ export function DataSyncPanel({
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold">
-                Mews Reference Sync Ledger (<code className="font-mono">mews_reference_sync</code>)
+                Mews Reference Sync Ledger (
+                <code className="font-mono">mews_reference_sync</code>)
               </CardTitle>
               <CardDescription className="text-xs">
-                Stable external identifiers synchronized from Mews configuration/get.
+                Stable external identifiers synchronized from Mews
+                configuration/get.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -473,7 +538,8 @@ export function DataSyncPanel({
                 </div>
               ) : filteredItems.length === 0 ? (
                 <div className="rounded-md border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-                  No Mews reference sync records match the current scope and filter.
+                  No Mews reference sync records match the current scope and
+                  filter.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -481,11 +547,17 @@ export function DataSyncPanel({
                     <thead>
                       <tr className="border-b border-border text-muted-foreground">
                         <th className="py-2 pr-3 font-medium">Type</th>
-                        <th className="py-2 px-3 font-medium">Reference ID &amp; Name</th>
+                        <th className="py-2 px-3 font-medium">
+                          Reference ID &amp; Name
+                        </th>
                         <th className="py-2 px-3 font-medium">Property</th>
-                        <th className="py-2 px-3 font-medium">Canonical Binding</th>
+                        <th className="py-2 px-3 font-medium">
+                          Canonical Binding
+                        </th>
                         <th className="py-2 px-3 font-medium">Health</th>
-                        <th className="py-2 pl-3 font-medium">Synced / Reconciled</th>
+                        <th className="py-2 pl-3 font-medium">
+                          Synced / Reconciled
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
@@ -505,20 +577,26 @@ export function DataSyncPanel({
                             </div>
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap text-muted-foreground">
-                            {item.locationName ?? item.locationId ?? "Portfolio"}
+                            {item.locationName ??
+                              item.locationId ??
+                              "Portfolio"}
                           </td>
                           <td className="py-2.5 px-3">
                             {item.linkedEntity ? (
                               <div>
                                 <span className="font-medium text-foreground">
-                                  {item.linkedEntity.name ?? item.linkedEntity.id}
+                                  {item.linkedEntity.name ??
+                                    item.linkedEntity.id}
                                 </span>
                                 <div className="font-mono text-[11px] text-muted-foreground">
-                                  {item.linkedEntity.table}:{item.linkedEntity.id}
+                                  {item.linkedEntity.table}:
+                                  {item.linkedEntity.id}
                                 </div>
                               </div>
                             ) : (
-                              <span className="text-muted-foreground">Unbound</span>
+                              <span className="text-muted-foreground">
+                                Unbound
+                              </span>
                             )}
                           </td>
                           <td className="py-2.5 px-3">
@@ -539,7 +617,9 @@ export function DataSyncPanel({
                             <div>Synced: {formatTimestamp(item.syncedAt)}</div>
                             <div className="text-[11px]">
                               Reconciled: {formatTimestamp(item.reconciledAt)}
-                              {item.ageHours !== null ? ` (${item.ageHours}h ago)` : ""}
+                              {item.ageHours !== null
+                                ? ` (${item.ageHours}h ago)`
+                                : ""}
                             </div>
                           </td>
                         </tr>
@@ -562,13 +642,15 @@ export function DataSyncPanel({
               </CardTitle>
               <CardDescription className="text-xs">
                 Canonical D1 records whose bound Mews identifier is missing from{" "}
-                <code className="font-mono">mews_reference_sync</code> or marked stale/retired.
+                <code className="font-mono">mews_reference_sync</code> or marked
+                stale/retired.
               </CardDescription>
             </CardHeader>
             <CardContent>
               {(statusData?.unsyncedCanonical.length ?? 0) === 0 ? (
                 <div className="rounded-md border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-                  All canonical D1 Mews bindings in scope have active reference sync records.
+                  All canonical D1 Mews bindings in scope have active reference
+                  sync records.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -578,16 +660,22 @@ export function DataSyncPanel({
                         <th className="py-2 pr-3 font-medium">Table</th>
                         <th className="py-2 px-3 font-medium">Entity</th>
                         <th className="py-2 px-3 font-medium">Property</th>
-                        <th className="py-2 px-3 font-medium">Mews Reference</th>
+                        <th className="py-2 px-3 font-medium">
+                          Mews Reference
+                        </th>
                         <th className="py-2 pl-3 font-medium">Issue</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
                       {(statusData?.unsyncedCanonical ?? []).map((u) => (
                         <tr key={`${u.table}:${u.entityId}`}>
-                          <td className="py-2 pr-3 font-mono text-[11px]">{u.table}</td>
+                          <td className="py-2 pr-3 font-mono text-[11px]">
+                            {u.table}
+                          </td>
                           <td className="py-2 px-3">
-                            <span className="font-medium text-foreground">{u.entityName}</span>{" "}
+                            <span className="font-medium text-foreground">
+                              {u.entityName}
+                            </span>{" "}
                             <span className="font-mono text-[11px] text-muted-foreground">
                               ({u.entityId})
                             </span>
@@ -615,16 +703,19 @@ export function DataSyncPanel({
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold">
-                Property Mews Mappings (<code className="font-mono">mews_mappings</code>)
+                Property Mews Mappings (
+                <code className="font-mono">mews_mappings</code>)
               </CardTitle>
               <CardDescription className="text-xs">
-                Reconciled internal-to-Mews entity mappings and staleness states.
+                Reconciled internal-to-Mews entity mappings and staleness
+                states.
               </CardDescription>
             </CardHeader>
             <CardContent>
               {(statusData?.mappings.length ?? 0) === 0 ? (
                 <div className="rounded-md border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-                  No <code className="font-mono">mews_mappings</code> rows in this property scope.
+                  No <code className="font-mono">mews_mappings</code> rows in
+                  this property scope.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -632,7 +723,9 @@ export function DataSyncPanel({
                     <thead>
                       <tr className="border-b border-border text-muted-foreground">
                         <th className="py-2 pr-3 font-medium">Collection</th>
-                        <th className="py-2 px-3 font-medium">Internal Record</th>
+                        <th className="py-2 px-3 font-medium">
+                          Internal Record
+                        </th>
                         <th className="py-2 px-3 font-medium">Mews Record</th>
                         <th className="py-2 px-3 font-medium">Property</th>
                         <th className="py-2 px-3 font-medium">Status</th>
@@ -642,15 +735,21 @@ export function DataSyncPanel({
                     <tbody className="divide-y divide-border/60">
                       {(statusData?.mappings ?? []).map((m) => (
                         <tr key={m.id}>
-                          <td className="py-2 pr-3 font-mono text-[11px]">{m.type}</td>
+                          <td className="py-2 pr-3 font-mono text-[11px]">
+                            {m.type}
+                          </td>
                           <td className="py-2 px-3">
-                            <div className="font-medium text-foreground">{m.internalName}</div>
+                            <div className="font-medium text-foreground">
+                              {m.internalName}
+                            </div>
                             <div className="font-mono text-[11px] text-muted-foreground">
                               {m.internalId}
                             </div>
                           </td>
                           <td className="py-2 px-3">
-                            <div className="font-medium text-foreground">{m.mewsName}</div>
+                            <div className="font-medium text-foreground">
+                              {m.mewsName}
+                            </div>
                             <div className="font-mono text-[11px] text-muted-foreground">
                               {m.mewsId}
                             </div>
@@ -691,14 +790,16 @@ export function DataSyncPanel({
                 Recent Sync Execution History
               </CardTitle>
               <CardDescription className="text-xs">
-                Redacted audit trail of Mews reference synchronization runs and failures.
+                Redacted audit trail of Mews reference synchronization runs and
+                failures.
               </CardDescription>
             </CardHeader>
             <CardContent>
               {(statusData?.recentSyncEvents.length ?? 0) === 0 ? (
                 <div className="rounded-md border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-                  No synchronization runs recorded in <code className="font-mono">audit_logs</code>{" "}
-                  for this scope yet.
+                  No synchronization runs recorded in{" "}
+                  <code className="font-mono">audit_logs</code> for this scope
+                  yet.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -709,7 +810,9 @@ export function DataSyncPanel({
                         <th className="py-2 px-3 font-medium">Action</th>
                         <th className="py-2 px-3 font-medium">Actor</th>
                         <th className="py-2 px-3 font-medium">Scope</th>
-                        <th className="py-2 pl-3 font-medium">Outcome Details</th>
+                        <th className="py-2 pl-3 font-medium">
+                          Outcome Details
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">

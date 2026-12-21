@@ -1,20 +1,14 @@
 "use client";
 
-import * as React from "react";
-import { ImageIcon, Search } from "lucide-react";
-import { PageStack, RecordContext, RecordLayout } from "../admin-shell/page-layout.tsx";
-import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { useAdminProperty } from "../../lib/property-context.tsx";
-import { PageLayoutNav } from "@components/ui/page-layout-nav.tsx";
-import { ItemLayoutNav } from "@components/ui/item-layout-nav.tsx";
-import { StatusBadge } from "@components/ui/status-badge.tsx";
 import { ActionsRowButtonGroup } from "@components/ui/actions-button-group.tsx";
 import { Button } from "@components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@components/ui/card.tsx";
-import { Input } from "@components/ui/input.tsx";
-import { Textarea } from "@components/ui/textarea.tsx";
-import { NativeSelect } from "@components/ui/native-select.tsx";
-import { Switch } from "@components/ui/switch.tsx";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@components/ui/card.tsx";
 import {
   Dialog,
   DialogContent,
@@ -23,8 +17,29 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@components/ui/dialog.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { ItemLayoutNav } from "@components/ui/item-layout-nav.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { PageLayoutNav } from "@components/ui/page-layout-nav.tsx";
+import { StatusBadge } from "@components/ui/status-badge.tsx";
+import { Switch } from "@components/ui/switch.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
+import { ImageIcon, Search } from "lucide-react";
+import * as React from "react";
+import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
+import {
+  PageStack,
+  RecordContext,
+  RecordLayout,
+} from "../admin-shell/page-layout.tsx";
 
-const HIGHLIGHT_CATEGORIES = ["Property", "Outlet", "Location", "Other"] as const;
+const HIGHLIGHT_CATEGORIES = [
+  "Property",
+  "Outlet",
+  "Location",
+  "Other",
+] as const;
 
 interface HighlightRecord {
   id: string;
@@ -126,20 +141,32 @@ function recordToForm(record: HighlightRecord): HighlightFormState {
     iconId: asStr(record.iconId ?? record.icon_id),
     imageName: asStr(record.imageName ?? record.image_name),
     imagePath: asStr(record.imagePath ?? record.image_path),
-    shortDescription: asStr(record.shortDescription ?? record.short_description),
+    shortDescription: asStr(
+      record.shortDescription ?? record.short_description,
+    ),
     longDescription: asStr(record.longDescription ?? record.long_description),
     benefitHeadline: asStr(record.benefitHeadline ?? record.benefit_headline),
     benefitBody: asStr(record.benefitBody ?? record.benefit_body),
-    marketingHeadline: asStr(record.marketingHeadline ?? record.marketing_headline),
-    marketingSubheadline: asStr(record.marketingSubheadline ?? record.marketing_subheadline),
+    marketingHeadline: asStr(
+      record.marketingHeadline ?? record.marketing_headline,
+    ),
+    marketingSubheadline: asStr(
+      record.marketingSubheadline ?? record.marketing_subheadline,
+    ),
     active: asBool(record.active, true),
     sortOrder: Number(record.sortOrder ?? record.sort_order ?? 0) || 0,
     isGlobal: asBool(record.isGlobal ?? record.is_global, false),
-    locationIds: Array.isArray(record.location_ids) ? [...record.location_ids] : [],
+    locationIds: Array.isArray(record.location_ids)
+      ? [...record.location_ids]
+      : [],
   };
 }
 
-function emptyForm(defaultCategoryId: string, defaultTypeId: string, scopedLocationId: string | null): HighlightFormState {
+function emptyForm(
+  defaultCategoryId: string,
+  defaultTypeId: string,
+  scopedLocationId: string | null,
+): HighlightFormState {
   return {
     id: null,
     name: "",
@@ -164,7 +191,10 @@ function emptyForm(defaultCategoryId: string, defaultTypeId: string, scopedLocat
   };
 }
 
-function formsEqual(a: HighlightFormState | null, b: HighlightFormState | null): boolean {
+function formsEqual(
+  a: HighlightFormState | null,
+  b: HighlightFormState | null,
+): boolean {
   if (!a || !b) return a === b;
   const locA = [...a.locationIds].sort().join(",");
   const locB = [...b.locationIds].sort().join(",");
@@ -202,7 +232,9 @@ function HighlightIconThumb({
 }) {
   const [failed, setFailed] = React.useState(false);
   React.useEffect(() => {
-    setFailed(false);
+    if (iconId !== undefined) {
+      setFailed(false);
+    }
   }, [iconId]);
 
   if (!iconId || failed) {
@@ -233,8 +265,13 @@ function HighlightIconThumb({
 export function HighlightsPanel() {
   const property = useAdminProperty();
   const api = React.useMemo(
-    () => createAdminDashboardApi(property.currentProperty.isPortfolio ? {} : { locationId: property.currentPropertyId }),
-    [property.currentProperty.id, property.currentPropertyId, property.currentProperty.isPortfolio],
+    () =>
+      createAdminDashboardApi(
+        property.currentProperty.isPortfolio
+          ? {}
+          : { locationId: property.currentPropertyId },
+      ),
+    [property.currentPropertyId, property.currentProperty.isPortfolio],
   );
 
   const [items, setItems] = React.useState<HighlightRecord[]>([]);
@@ -252,7 +289,9 @@ export function HighlightsPanel() {
   const [isNew, setIsNew] = React.useState(false);
   const [hasDraft, setHasDraft] = React.useState(false);
   const [form, setForm] = React.useState<HighlightFormState | null>(null);
-  const [baseline, setBaseline] = React.useState<HighlightFormState | null>(null);
+  const [baseline, setBaseline] = React.useState<HighlightFormState | null>(
+    null,
+  );
 
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
@@ -269,15 +308,21 @@ export function HighlightsPanel() {
 
   const allowedCategories = React.useMemo(() => {
     const scopeSet = new Set(HIGHLIGHT_CATEGORIES.map((c) => c.toLowerCase()));
-    const matched = categories.filter((c) => scopeSet.has(c.name.trim().toLowerCase()));
+    const matched = categories.filter((c) =>
+      scopeSet.has(c.name.trim().toLowerCase()),
+    );
     if (matched.length > 0) return matched;
-    return HIGHLIGHT_CATEGORIES.map((name) => ({ id: name.toLowerCase(), name }));
+    return HIGHLIGHT_CATEGORIES.map((name) => ({
+      id: name.toLowerCase(),
+      name,
+    }));
   }, [categories]);
 
   const categoryNameById = React.useMemo(() => {
     const map = new Map<string, string>();
     for (const c of categories) map.set(c.id, c.name);
-    for (const c of allowedCategories) if (!map.has(c.id)) map.set(c.id, c.name);
+    for (const c of allowedCategories)
+      if (!map.has(c.id)) map.set(c.id, c.name);
     return map;
   }, [categories, allowedCategories]);
 
@@ -287,13 +332,15 @@ export function HighlightsPanel() {
     try {
       const [amenitiesList, refsRes, iconsRes] = await Promise.all([
         api.getAdminAmenities<HighlightRecord>(),
-        api.get<{
-          domains?: {
-            amenity_feature_categories?: RefOption[];
-            amenity_feature_types?: RefOption[];
-            locations?: RefOption[];
-          };
-        }>("/api/admin/references").catch(() => null),
+        api
+          .get<{
+            domains?: {
+              amenity_feature_categories?: RefOption[];
+              amenity_feature_types?: RefOption[];
+              locations?: RefOption[];
+            };
+          }>("/api/admin/references")
+          .catch(() => null),
         api.get<{ items?: IconOption[] }>("/api/admin/icons").catch(() => null),
       ]);
       setItems(Array.isArray(amenitiesList) ? amenitiesList : []);
@@ -302,7 +349,9 @@ export function HighlightsPanel() {
       setLocations(refsRes?.domains?.locations ?? []);
       setIcons(iconsRes?.items ?? []);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to load highlights.");
+      setError(
+        cause instanceof Error ? cause.message : "Unable to load highlights.",
+      );
     } finally {
       setLoading(false);
     }
@@ -314,8 +363,16 @@ export function HighlightsPanel() {
 
   const isInHighlightScope = React.useCallback(
     (record: HighlightRecord) => {
-      const scopeSet = new Set(HIGHLIGHT_CATEGORIES.map((c) => c.toLowerCase()));
-      const catLabel = (record.category ?? categoryNameById.get(asStr(record.categoryId ?? record.category_id)) ?? "").trim().toLowerCase();
+      const scopeSet = new Set(
+        HIGHLIGHT_CATEGORIES.map((c) => c.toLowerCase()),
+      );
+      const catLabel = (
+        record.category ??
+        categoryNameById.get(asStr(record.categoryId ?? record.category_id)) ??
+        ""
+      )
+        .trim()
+        .toLowerCase();
       if (!catLabel) return true;
       return scopeSet.has(catLabel);
     },
@@ -328,19 +385,35 @@ export function HighlightsPanel() {
       if (!property.currentProperty.isPortfolio) {
         const isGlobal = asBool(record.isGlobal ?? record.is_global, false);
         const locs = record.location_ids ?? [];
-        if (!isGlobal && locs.length > 0 && !locs.includes(property.currentPropertyId)) {
+        if (
+          !isGlobal &&
+          locs.length > 0 &&
+          !locs.includes(property.currentPropertyId)
+        ) {
           return false;
         }
       }
       return true;
     });
-  }, [items, isInHighlightScope, property.currentProperty.isPortfolio, property.currentPropertyId]);
+  }, [
+    items,
+    isInHighlightScope,
+    property.currentProperty.isPortfolio,
+    property.currentPropertyId,
+  ]);
 
   const filteredHighlights = React.useMemo(() => {
     const query = searchFilter.trim().toLowerCase();
     return scopedHighlights.filter((record) => {
-      const catName = (record.category ?? categoryNameById.get(asStr(record.categoryId ?? record.category_id)) ?? "").trim();
-      if (categoryFilter !== "all" && catName.toLowerCase() !== categoryFilter.toLowerCase()) {
+      const catName = (
+        record.category ??
+        categoryNameById.get(asStr(record.categoryId ?? record.category_id)) ??
+        ""
+      ).trim();
+      if (
+        categoryFilter !== "all" &&
+        catName.toLowerCase() !== categoryFilter.toLowerCase()
+      ) {
         return false;
       }
       const isActive = asBool(record.active, true);
@@ -362,9 +435,18 @@ export function HighlightsPanel() {
       }
       return true;
     });
-  }, [scopedHighlights, categoryFilter, statusFilter, searchFilter, categoryNameById]);
+  }, [
+    scopedHighlights,
+    categoryFilter,
+    statusFilter,
+    searchFilter,
+    categoryNameById,
+  ]);
 
-  const dirty = React.useMemo(() => !formsEqual(form, baseline), [form, baseline]);
+  const dirty = React.useMemo(
+    () => !formsEqual(form, baseline),
+    [form, baseline],
+  );
 
   const openHighlight = (record: HighlightRecord) => {
     const mapped = recordToForm(record);
@@ -380,7 +462,9 @@ export function HighlightsPanel() {
   const startNewHighlight = () => {
     const defaultCat = allowedCategories[0]?.id ?? "";
     const defaultType = types[0]?.id ?? "feature";
-    const scopedLoc = property.currentProperty.isPortfolio ? null : property.currentPropertyId;
+    const scopedLoc = property.currentProperty.isPortfolio
+      ? null
+      : property.currentPropertyId;
     const blank = emptyForm(defaultCat, defaultType, scopedLoc);
     setForm(blank);
     setBaseline(blank);
@@ -410,7 +494,10 @@ export function HighlightsPanel() {
     exitEditor();
   };
 
-  const updateField = <K extends keyof HighlightFormState>(key: K, value: HighlightFormState[K]) => {
+  const updateField = <K extends keyof HighlightFormState>(
+    key: K,
+    value: HighlightFormState[K],
+  ) => {
     setForm((current) => (current ? { ...current, [key]: value } : current));
   };
 
@@ -425,7 +512,10 @@ export function HighlightsPanel() {
     });
   };
 
-  const buildApiPayload = (state: HighlightFormState, overrideActive?: boolean) => ({
+  const buildApiPayload = (
+    state: HighlightFormState,
+    overrideActive?: boolean,
+  ) => ({
     name: state.name.trim(),
     fullName: state.fullName.trim() || state.name.trim(),
     shortName: state.shortName.trim() || state.name.trim(),
@@ -457,12 +547,16 @@ export function HighlightsPanel() {
     setError(null);
     setMessage(null);
     try {
-      const targetActive = mode === "publish" ? true : isNew ? false : form.active;
+      const targetActive =
+        mode === "publish" ? true : isNew ? false : form.active;
       const payload = buildApiPayload(form, targetActive);
       let savedRecord: HighlightRecord;
 
       if (isNew || !form.id) {
-        savedRecord = await api.post<HighlightRecord>("/api/admin/amenities-features", payload);
+        savedRecord = await api.post<HighlightRecord>(
+          "/api/admin/amenities-features",
+          payload,
+        );
       } else {
         savedRecord = await api.patch<HighlightRecord>(
           `/api/admin/amenities-features/${encodeURIComponent(form.id)}`,
@@ -487,7 +581,9 @@ export function HighlightsPanel() {
       );
       await loadData();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to save highlight.");
+      setError(
+        cause instanceof Error ? cause.message : "Unable to save highlight.",
+      );
     } finally {
       setSaving(false);
     }
@@ -503,12 +599,16 @@ export function HighlightsPanel() {
     setError(null);
     setMessage(null);
     try {
-      await api.delete(`/api/admin/amenities-features/${encodeURIComponent(form.id)}`);
+      await api.delete(
+        `/api/admin/amenities-features/${encodeURIComponent(form.id)}`,
+      );
       setDeleteOpen(false);
       exitEditor();
       await loadData();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to delete highlight.");
+      setError(
+        cause instanceof Error ? cause.message : "Unable to delete highlight.",
+      );
       setDeleteOpen(false);
     } finally {
       setDeleting(false);
@@ -538,24 +638,38 @@ export function HighlightsPanel() {
   };
 
   const iconCategories = React.useMemo(() => {
-    return [...new Set(icons.map((i) => i.category).filter((c): c is string => Boolean(c)))];
+    return [
+      ...new Set(
+        icons.map((i) => i.category).filter((c): c is string => Boolean(c)),
+      ),
+    ];
   }, [icons]);
 
   const filteredIcons = React.useMemo(() => {
     const q = iconSearch.trim().toLowerCase();
     return icons.filter((icon) => {
-      if (iconCategoryFilter !== "all" && icon.category !== iconCategoryFilter) return false;
+      if (iconCategoryFilter !== "all" && icon.category !== iconCategoryFilter)
+        return false;
       if (!q) return true;
-      return [icon.name, icon.slug, icon.category].filter(Boolean).join(" ").toLowerCase().includes(q);
+      return [icon.name, icon.slug, icon.category]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
     });
   }, [icons, iconSearch, iconCategoryFilter]);
 
   const statusLabel = (() => {
     if (!form) return "Unpublished";
-    if (isNew) return dirty ? "Draft pending · Unsaved changes" : "Draft pending";
+    if (isNew)
+      return dirty ? "Draft pending · Unsaved changes" : "Draft pending";
     if (hasDraft && dirty) return "Draft pending · Unsaved changes";
-    if (hasDraft) return form.active ? "Published, Draft Pending" : "Draft pending";
-    if (dirty) return form.active ? "Published · Unsaved changes" : "Unpublished · Unsaved changes";
+    if (hasDraft)
+      return form.active ? "Published, Draft Pending" : "Draft pending";
+    if (dirty)
+      return form.active
+        ? "Published · Unsaved changes"
+        : "Unpublished · Unsaved changes";
     return form.active ? "Published" : "Unpublished";
   })();
 
@@ -570,7 +684,9 @@ export function HighlightsPanel() {
   };
 
   const formatCategory = (record: HighlightRecord) =>
-    record.category ?? categoryNameById.get(asStr(record.categoryId ?? record.category_id)) ?? "—";
+    record.category ??
+    categoryNameById.get(asStr(record.categoryId ?? record.category_id)) ??
+    "—";
 
   return (
     <PageStack>
@@ -593,7 +709,10 @@ export function HighlightsPanel() {
                 onChange: setCategoryFilter,
                 options: [
                   { value: "all", label: "All categories" },
-                  ...HIGHLIGHT_CATEGORIES.map((name) => ({ value: name, label: name })),
+                  ...HIGHLIGHT_CATEGORIES.map((name) => ({
+                    value: name,
+                    label: name,
+                  })),
                 ],
               },
               {
@@ -615,13 +734,17 @@ export function HighlightsPanel() {
           />
 
           {error ? (
-            <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+            <div
+              role="alert"
+              className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
+            >
               {error}
             </div>
           ) : null}
 
           <p className="text-sm text-muted-foreground" role="status">
-            {filteredHighlights.length} {filteredHighlights.length === 1 ? "highlight" : "highlights"}
+            {filteredHighlights.length}{" "}
+            {filteredHighlights.length === 1 ? "highlight" : "highlights"}
           </p>
 
           {loading ? (
@@ -643,11 +766,17 @@ export function HighlightsPanel() {
                 const categoryLabel = formatCategory(record);
                 const scopeLabel = formatScopeSummary(record);
                 return (
-                  <Card key={record.id} className="flex flex-col justify-between transition-colors hover:bg-foreground/[0.03]">
+                  <Card
+                    key={record.id}
+                    className="flex flex-col justify-between transition-colors hover:bg-foreground/[0.03]"
+                  >
                     <CardHeader className="gap-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <HighlightIconThumb iconId={record.iconId ?? record.icon_id} name={record.name} />
+                          <HighlightIconThumb
+                            iconId={record.iconId ?? record.icon_id}
+                            name={record.name}
+                          />
                           <CardTitle className="truncate text-base">
                             <button
                               type="button"
@@ -658,7 +787,9 @@ export function HighlightsPanel() {
                             </button>
                           </CardTitle>
                         </div>
-                        <StatusBadge label={isActive ? "Published" : "Unpublished"} />
+                        <StatusBadge
+                          label={isActive ? "Published" : "Unpublished"}
+                        />
                       </div>
                       <CardDescription>
                         {categoryLabel} · {scopeLabel}
@@ -666,7 +797,9 @@ export function HighlightsPanel() {
                     </CardHeader>
                     <CardContent className="flex items-end justify-between gap-3 pt-0">
                       <p className="line-clamp-2 text-xs text-muted-foreground">
-                        {asStr(record.shortDescription ?? record.short_description) || "No short description yet."}
+                        {asStr(
+                          record.shortDescription ?? record.short_description,
+                        ) || "No short description yet."}
                       </p>
                       <Button
                         type="button"
@@ -704,12 +837,17 @@ export function HighlightsPanel() {
                       <tr
                         key={record.id}
                         className={`transition-colors hover:bg-foreground/[0.06] ${
-                          idx < arr.length - 1 ? "border-b border-border/60" : ""
+                          idx < arr.length - 1
+                            ? "border-b border-border/60"
+                            : ""
                         }`}
                       >
                         <td className="px-4 py-5 font-medium text-foreground">
                           <div className="flex items-center gap-3">
-                            <HighlightIconThumb iconId={record.iconId ?? record.icon_id} name={record.name} />
+                            <HighlightIconThumb
+                              iconId={record.iconId ?? record.icon_id}
+                              name={record.name}
+                            />
                             <button
                               type="button"
                               onClick={() => openHighlight(record)}
@@ -719,10 +857,16 @@ export function HighlightsPanel() {
                             </button>
                           </div>
                         </td>
-                        <td className="px-4 py-5 text-muted-foreground">{formatCategory(record)}</td>
-                        <td className="px-4 py-5 text-muted-foreground">{formatScopeSummary(record)}</td>
+                        <td className="px-4 py-5 text-muted-foreground">
+                          {formatCategory(record)}
+                        </td>
+                        <td className="px-4 py-5 text-muted-foreground">
+                          {formatScopeSummary(record)}
+                        </td>
                         <td className="px-4 py-5">
-                          <StatusBadge label={isActive ? "Published" : "Unpublished"} />
+                          <StatusBadge
+                            label={isActive ? "Published" : "Unpublished"}
+                          />
                         </td>
                         <td className="px-4 py-5 text-right">
                           <Button
@@ -750,7 +894,11 @@ export function HighlightsPanel() {
             breadcrumb={[
               { label: "The Collection" },
               { label: "Highlights", onClick: requestBackToList },
-              { label: isNew ? "New Highlight" : (form.name || "Untitled highlight") },
+              {
+                label: isNew
+                  ? "New Highlight"
+                  : form.name || "Untitled highlight",
+              },
             ]}
             title="Highlights"
             description="Location-level feature highlights, grounds attractions, and signature estate amenities."
@@ -763,7 +911,11 @@ export function HighlightsPanel() {
 
           <div className="border-t border-border/40 pt-5">
             <ItemLayoutNav
-              title={isNew ? (form.name || "New Highlight") : (form.name || "Untitled highlight")}
+              title={
+                isNew
+                  ? form.name || "New Highlight"
+                  : form.name || "Untitled highlight"
+              }
               description="Fields are shared wherever this highlight is assigned."
               showActiveToggle
               isActive={form.active}
@@ -778,12 +930,18 @@ export function HighlightsPanel() {
           </div>
 
           {error ? (
-            <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+            <div
+              role="alert"
+              className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
+            >
               {error}
             </div>
           ) : null}
           {message ? (
-            <div role="status" className="rounded-md border border-border bg-muted/30 p-3 text-sm">
+            <div
+              role="status"
+              className="rounded-md border border-border bg-muted/30 p-3 text-sm"
+            >
               {message}
             </div>
           ) : null}
@@ -796,7 +954,9 @@ export function HighlightsPanel() {
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div className="flex min-w-0 flex-col gap-5">
                       <label className="grid gap-1.5 text-sm">
-                        <span className="font-medium text-foreground">Internal name</span>
+                        <span className="font-medium text-foreground">
+                          Internal name
+                        </span>
                         <Input
                           value={form.name}
                           onChange={(e) => updateField("name", e.target.value)}
@@ -806,10 +966,14 @@ export function HighlightsPanel() {
                       </label>
 
                       <label className="grid gap-1.5 text-sm">
-                        <span className="font-medium text-foreground">Category</span>
+                        <span className="font-medium text-foreground">
+                          Category
+                        </span>
                         <NativeSelect
                           value={form.categoryId}
-                          onChange={(e) => updateField("categoryId", e.target.value)}
+                          onChange={(e) =>
+                            updateField("categoryId", e.target.value)
+                          }
                         >
                           {allowedCategories.map((cat) => (
                             <option key={cat.id} value={cat.id}>
@@ -822,7 +986,9 @@ export function HighlightsPanel() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
                       <div className="flex flex-col gap-1.5">
-                        <span className="text-sm font-medium text-foreground">Icon asset</span>
+                        <span className="text-sm font-medium text-foreground">
+                          Icon asset
+                        </span>
                         <HighlightIconThumb
                           iconId={form.iconId || null}
                           name={form.name || "Highlight"}
@@ -866,44 +1032,62 @@ export function HighlightsPanel() {
               {/* Group 2: Display Names & Descriptions (replicates blueprint second .form-grid) */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Display names &amp; descriptions</CardTitle>
+                  <CardTitle className="text-base">
+                    Display names &amp; descriptions
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">Short name</span>
+                      <span className="font-medium text-foreground">
+                        Short name
+                      </span>
                       <Input
                         value={form.shortName}
-                        onChange={(e) => updateField("shortName", e.target.value)}
+                        onChange={(e) =>
+                          updateField("shortName", e.target.value)
+                        }
                         placeholder="Compact guest-facing label"
                       />
                     </label>
                     <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">Full name</span>
+                      <span className="font-medium text-foreground">
+                        Full name
+                      </span>
                       <Input
                         value={form.fullName}
-                        onChange={(e) => updateField("fullName", e.target.value)}
+                        onChange={(e) =>
+                          updateField("fullName", e.target.value)
+                        }
                         placeholder="Full display title"
                       />
                     </label>
                   </div>
 
                   <label className="grid gap-1.5 text-sm">
-                    <span className="font-medium text-foreground">Short description · Guest feature panel</span>
+                    <span className="font-medium text-foreground">
+                      Short description · Guest feature panel
+                    </span>
                     <Textarea
                       rows={2}
                       value={form.shortDescription}
-                      onChange={(e) => updateField("shortDescription", e.target.value)}
+                      onChange={(e) =>
+                        updateField("shortDescription", e.target.value)
+                      }
                       placeholder="Brief highlight description shown in cards and quick panels."
                     />
                   </label>
 
                   <label className="grid gap-1.5 text-sm">
-                    <span className="font-medium text-foreground">Long description · Detailed highlight content</span>
+                    <span className="font-medium text-foreground">
+                      Long description · Detailed highlight content
+                    </span>
                     <Textarea
                       rows={4}
                       value={form.longDescription}
-                      onChange={(e) => updateField("longDescription", e.target.value)}
+                      onChange={(e) =>
+                        updateField("longDescription", e.target.value)
+                      }
                       placeholder="Detailed guest-facing editorial copy."
                     />
                   </label>
@@ -913,41 +1097,59 @@ export function HighlightsPanel() {
               {/* Group 3: Headlines & Benefit Copy (replicates blueprint .highlight-headlines) */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Headlines &amp; benefit copy</CardTitle>
+                  <CardTitle className="text-base">
+                    Headlines &amp; benefit copy
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-4">
                   <label className="grid gap-1.5 text-sm">
-                    <span className="font-medium text-foreground">Benefit headline</span>
+                    <span className="font-medium text-foreground">
+                      Benefit headline
+                    </span>
                     <Input
                       value={form.benefitHeadline}
-                      onChange={(e) => updateField("benefitHeadline", e.target.value)}
+                      onChange={(e) =>
+                        updateField("benefitHeadline", e.target.value)
+                      }
                       placeholder="Short editorial headline for the benefit block"
                     />
                   </label>
 
                   <label className="grid gap-1.5 text-sm">
-                    <span className="font-medium text-foreground">Benefit body</span>
+                    <span className="font-medium text-foreground">
+                      Benefit body
+                    </span>
                     <Textarea
                       rows={3}
                       value={form.benefitBody}
-                      onChange={(e) => updateField("benefitBody", e.target.value)}
+                      onChange={(e) =>
+                        updateField("benefitBody", e.target.value)
+                      }
                       placeholder="Supporting narrative copy for the benefit block."
                     />
                   </label>
 
                   <div className="grid grid-cols-1 gap-4 border-t border-border/40 pt-4 sm:grid-cols-2">
                     <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-muted-foreground">Marketing headline (optional)</span>
+                      <span className="font-medium text-muted-foreground">
+                        Marketing headline (optional)
+                      </span>
                       <Input
                         value={form.marketingHeadline}
-                        onChange={(e) => updateField("marketingHeadline", e.target.value)}
+                        onChange={(e) =>
+                          updateField("marketingHeadline", e.target.value)
+                        }
                       />
                     </label>
                     <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-muted-foreground">Marketing subheadline (optional)</span>
+                      <span className="font-medium text-muted-foreground">
+                        Marketing subheadline (optional)
+                      </span>
                       <Input
                         value={form.marketingSubheadline}
-                        onChange={(e) => updateField("marketingSubheadline", e.target.value)}
+                        onChange={(e) =>
+                          updateField("marketingSubheadline", e.target.value)
+                        }
                       />
                     </label>
                   </div>
@@ -959,32 +1161,45 @@ export function HighlightsPanel() {
             <RecordContext label="Highlight scope and metadata">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Scope &amp; properties</CardTitle>
+                  <CardTitle className="text-base">
+                    Scope &amp; properties
+                  </CardTitle>
                   <CardDescription>
                     Choose where this highlight is available across properties.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium text-foreground">Global highlight</span>
+                    <span className="text-sm font-medium text-foreground">
+                      Global highlight
+                    </span>
                     <Switch
                       checked={form.isGlobal}
-                      onCheckedChange={(checked) => updateField("isGlobal", checked)}
+                      onCheckedChange={(checked) =>
+                        updateField("isGlobal", checked)
+                      }
                       aria-label="Global highlight"
                     />
                   </div>
 
                   {!form.isGlobal ? (
                     <div className="space-y-2 border-t border-border/40 pt-3">
-                      <p className="text-xs font-medium text-muted-foreground">Assigned locations</p>
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Assigned locations
+                      </p>
                       {locations.length === 0 ? (
-                        <p className="text-xs text-muted-foreground">No locations loaded.</p>
+                        <p className="text-xs text-muted-foreground">
+                          No locations loaded.
+                        </p>
                       ) : (
                         <div className="space-y-2">
                           {locations.map((loc) => {
                             const checked = form.locationIds.includes(loc.id);
                             return (
-                              <label key={loc.id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                              <label
+                                key={loc.id}
+                                className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
+                              >
                                 <input
                                   type="checkbox"
                                   checked={checked}
@@ -1012,10 +1227,14 @@ export function HighlightsPanel() {
 
                     {types.length > 0 ? (
                       <label className="grid gap-1.5 text-sm">
-                        <span className="font-medium text-foreground">Feature type</span>
+                        <span className="font-medium text-foreground">
+                          Feature type
+                        </span>
                         <NativeSelect
                           value={form.typeId}
-                          onChange={(e) => updateField("typeId", e.target.value)}
+                          onChange={(e) =>
+                            updateField("typeId", e.target.value)
+                          }
                         >
                           {types.map((t) => (
                             <option key={t.id} value={t.id}>
@@ -1027,28 +1246,40 @@ export function HighlightsPanel() {
                     ) : null}
 
                     <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">Display order</span>
+                      <span className="font-medium text-foreground">
+                        Display order
+                      </span>
                       <Input
                         type="number"
                         value={String(form.sortOrder)}
-                        onChange={(e) => updateField("sortOrder", Number(e.target.value) || 0)}
+                        onChange={(e) =>
+                          updateField("sortOrder", Number(e.target.value) || 0)
+                        }
                       />
                     </label>
 
                     <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-muted-foreground">Legacy icon name</span>
+                      <span className="font-medium text-muted-foreground">
+                        Legacy icon name
+                      </span>
                       <Input
                         value={form.imageName}
-                        onChange={(e) => updateField("imageName", e.target.value)}
+                        onChange={(e) =>
+                          updateField("imageName", e.target.value)
+                        }
                         placeholder="highlight-name.svg"
                       />
                     </label>
 
                     <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-muted-foreground">Legacy icon path</span>
+                      <span className="font-medium text-muted-foreground">
+                        Legacy icon path
+                      </span>
                       <Input
                         value={form.imagePath}
-                        onChange={(e) => updateField("imagePath", e.target.value)}
+                        onChange={(e) =>
+                          updateField("imagePath", e.target.value)
+                        }
                         placeholder="assets/icons/icons-simple/..."
                       />
                     </label>
@@ -1091,7 +1322,10 @@ export function HighlightsPanel() {
           </DialogHeader>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[180px] flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <Search
+                className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
               <Input
                 type="search"
                 value={iconSearch}
@@ -1129,14 +1363,24 @@ export function HighlightsPanel() {
                     setIconPickerOpen(false);
                   }}
                   className={`flex cursor-pointer items-center gap-2.5 rounded-md border p-2.5 text-left text-xs transition-colors hover:bg-foreground/[0.06] ${
-                    selected ? "border-foreground bg-foreground/[0.06]" : "border-border bg-card"
+                    selected
+                      ? "border-foreground bg-foreground/[0.06]"
+                      : "border-border bg-card"
                   }`}
                 >
-                  <HighlightIconThumb iconId={icon.id} name={icon.name} className="h-8 w-8" />
+                  <HighlightIconThumb
+                    iconId={icon.id}
+                    name={icon.name}
+                    className="h-8 w-8"
+                  />
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-foreground">{icon.name}</p>
+                    <p className="truncate font-medium text-foreground">
+                      {icon.name}
+                    </p>
                     {icon.category ? (
-                      <p className="truncate text-muted-foreground">{icon.category}</p>
+                      <p className="truncate text-muted-foreground">
+                        {icon.category}
+                      </p>
                     ) : null}
                   </div>
                 </button>
@@ -1149,7 +1393,11 @@ export function HighlightsPanel() {
             ) : null}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setIconPickerOpen(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIconPickerOpen(false)}
+            >
               Close
             </Button>
           </DialogFooter>
@@ -1160,7 +1408,9 @@ export function HighlightsPanel() {
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{form?.fullName || form?.name || "Highlight preview"}</DialogTitle>
+            <DialogTitle>
+              {form?.fullName || form?.name || "Highlight preview"}
+            </DialogTitle>
             <DialogDescription>
               Guest-facing feature highlight preview
             </DialogDescription>
@@ -1168,7 +1418,11 @@ export function HighlightsPanel() {
           {form ? (
             <div className="space-y-4 text-sm">
               <div className="flex items-center gap-3">
-                <HighlightIconThumb iconId={form.iconId || null} name={form.name || "Highlight"} className="h-14 w-14" />
+                <HighlightIconThumb
+                  iconId={form.iconId || null}
+                  name={form.name || "Highlight"}
+                  className="h-14 w-14"
+                />
                 <div className="space-y-1">
                   <StatusBadge label={statusLabel} />
                   <p className="text-xs text-muted-foreground">
@@ -1178,13 +1432,17 @@ export function HighlightsPanel() {
                 </div>
               </div>
               {form.benefitHeadline ? (
-                <p className="text-base font-semibold text-foreground">{form.benefitHeadline}</p>
+                <p className="text-base font-semibold text-foreground">
+                  {form.benefitHeadline}
+                </p>
               ) : null}
               <p className="text-muted-foreground">
                 {form.shortDescription || "No short description added yet."}
               </p>
               {form.longDescription ? (
-                <p className="whitespace-pre-line text-foreground/90">{form.longDescription}</p>
+                <p className="whitespace-pre-line text-foreground/90">
+                  {form.longDescription}
+                </p>
               ) : null}
               {form.benefitBody ? (
                 <p className="border-t border-border/40 pt-3 text-xs text-muted-foreground">
@@ -1194,7 +1452,11 @@ export function HighlightsPanel() {
             </div>
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setPreviewOpen(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPreviewOpen(false)}
+            >
               Close
             </Button>
           </DialogFooter>
@@ -1207,11 +1469,16 @@ export function HighlightsPanel() {
           <DialogHeader>
             <DialogTitle>Discard unsaved changes?</DialogTitle>
             <DialogDescription>
-              You have unsaved edits on {form?.name || "this highlight"}. Leaving now will discard them.
+              You have unsaved edits on {form?.name || "this highlight"}.
+              Leaving now will discard them.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setDiscardOpen(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDiscardOpen(false)}
+            >
               Keep editing
             </Button>
             <Button
@@ -1234,14 +1501,25 @@ export function HighlightsPanel() {
           <DialogHeader>
             <DialogTitle>Delete highlight?</DialogTitle>
             <DialogDescription>
-              Permanently remove &ldquo;{form?.name || "this highlight"}&rdquo; and its property links.
+              Permanently remove &ldquo;{form?.name || "this highlight"}&rdquo;
+              and its property links.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={deleting} onClick={() => setDeleteOpen(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deleting}
+              onClick={() => setDeleteOpen(false)}
+            >
               Cancel
             </Button>
-            <Button type="button" variant="destructive" loading={deleting} onClick={() => void handleDelete()}>
+            <Button
+              type="button"
+              variant="destructive"
+              loading={deleting}
+              onClick={() => void handleDelete()}
+            >
               Delete highlight
             </Button>
           </DialogFooter>

@@ -1,25 +1,28 @@
-import { PageHeader, PageStack } from "../../../components/admin-shell/page-layout.tsx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  DashboardPanelHost,
-  type CollectionScope,
-} from "../../../components/DashboardPanelHost.tsx";
-import { BlueprintSectionView } from "../../../components/admin-shell/blueprint-section-view.tsx";
-import { can, getAdminSession } from "../../../lib/session.ts";
-import {
-  ROUTE_CAPABILITY,
-  routeIdFromSegment,
-  blueprintRouteFromSegment,
-} from "../../../lib/routes.ts";
 import { DASHBOARD_NAV } from "../../../../src/dashboard/navigation.ts";
-import { getBlueprintPageBySlug } from "../../../lib/blueprint-nav.ts";
-import { PropertyEditorialPanel } from "../../../components/property/PropertyEditorialPanel.tsx";
-import { UsersAccessPanel } from "../../../components/users/UsersAccessPanel.tsx";
+import { BlueprintSectionView } from "../../../components/admin-shell/blueprint-section-view.tsx";
+import {
+  PageHeader,
+  PageStack,
+} from "../../../components/admin-shell/page-layout.tsx";
 import { AuditLogPanel } from "../../../components/audit-sync/AuditLogPanel.tsx";
 import { DataSyncPanel } from "../../../components/audit-sync/DataSyncPanel.tsx";
-import { InstagramFeedPanel } from "../../../components/social-feed/InstagramFeedPanel.tsx";
+import {
+  type CollectionScope,
+  DashboardPanelHost,
+} from "../../../components/DashboardPanelHost.tsx";
 import { HighlightsPanel } from "../../../components/highlights/HighlightsPanel.tsx";
+import { PropertyEditorialPanel } from "../../../components/property/PropertyEditorialPanel.tsx";
+import { InstagramFeedPanel } from "../../../components/social-feed/InstagramFeedPanel.tsx";
+import { UsersAccessPanel } from "../../../components/users/UsersAccessPanel.tsx";
+import { getBlueprintPageBySlug } from "../../../lib/blueprint-nav.ts";
+import {
+  blueprintRouteFromSegment,
+  ROUTE_CAPABILITY,
+  routeIdFromSegment,
+} from "../../../lib/routes.ts";
+import { can, getAdminSession } from "../../../lib/session.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -42,8 +45,8 @@ export default async function SectionPage({
         <div role="alert" className="rounded-md border border-border p-4">
           <h2 className="text-lg font-semibold">Insufficient role</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your Access session does not include the admin role required for Highlights.
-            No content was loaded.
+            Your Access session does not include the admin role required for
+            Highlights. No content was loaded.
           </p>
         </div>
       );
@@ -62,8 +65,8 @@ export default async function SectionPage({
         <div role="alert" className="rounded-md border border-border p-4">
           <h2 className="text-lg font-semibold">Insufficient role</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your Access session does not include the admin role required for Amenities.
-            No content was loaded.
+            Your Access session does not include the admin role required for
+            Amenities. No content was loaded.
           </p>
         </div>
       );
@@ -98,7 +101,12 @@ export default async function SectionPage({
     const item = DASHBOARD_NAV.find((entry) => entry.id === route);
     if (!item) notFound();
     const bp = getBlueprintPageBySlug(route);
-    const title = route === "settings" ? "Engine Options" : route === "analytics" ? "Performance Insights" : item.label;
+    const title =
+      route === "settings"
+        ? "Engine Options"
+        : route === "analytics"
+          ? "Performance Insights"
+          : item.label;
     const breadcrumb = bp
       ? [
           { label: bp.group },
@@ -112,7 +120,11 @@ export default async function SectionPage({
         <PageHeader
           breadcrumb={breadcrumb}
           title={title}
-          description={route === "settings" ? "Configure booking engine features, application settings, and property defaults." : item.description}
+          description={
+            route === "settings"
+              ? "Configure booking engine features, application settings, and property defaults."
+              : item.description
+          }
         />
         {can(session, ROUTE_CAPABILITY[route]) ? (
           <DashboardPanelHost route={route} />
@@ -120,8 +132,8 @@ export default async function SectionPage({
           <div role="alert" className="rounded-md border border-border p-4">
             <h2 className="text-lg font-semibold">Insufficient role</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Your Access session does not include the admin role required for this section.
-              No content was loaded.
+              Your Access session does not include the admin role required for
+              this section. No content was loaded.
             </p>
           </div>
         )}
@@ -136,14 +148,17 @@ export default async function SectionPage({
         <div role="alert" className="rounded-md border border-border p-4">
           <h2 className="text-lg font-semibold">Insufficient role</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your Access session does not include the role required for this blueprint section.
-            No content was loaded.
+            Your Access session does not include the role required for this
+            blueprint section. No content was loaded.
           </p>
         </div>
       );
     }
 
-    if (blueprintPage.slug === "locations" || blueprintPage.slug === "buildings") {
+    if (
+      blueprintPage.slug === "locations" ||
+      blueprintPage.slug === "buildings"
+    ) {
       return <PropertyEditorialPanel entity={blueprintPage.slug} />;
     }
     // COW-163 delivers the real Users & Access console; the Worker remains the

@@ -1,20 +1,20 @@
 "use client";
 
-import * as React from "react";
 import { LayoutGrid, List, Plus, Search } from "lucide-react";
+import type * as React from "react";
+import { cn } from "../../lib/utils.ts";
 import {
   AdminBreadcrumb,
   type BreadcrumbSegment,
 } from "../admin-shell/page-layout.tsx";
-import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 import { Input } from "./input.tsx";
-import { NativeSelect } from "./native-select.tsx";
-import { Tabs, TabsList, TabsTrigger } from "./tabs.tsx";
 import type {
   ItemLayoutNavFilter,
   ItemLayoutNavTab,
 } from "./item-layout-nav.tsx";
+import { NativeSelect } from "./native-select.tsx";
+import { Tabs, TabsList, TabsTrigger } from "./tabs.tsx";
 
 export interface PageLayoutNavProps {
   /** Top-level breadcrumb trail using | separators (supports 2–3+ levels, e.g. Stay | Rooms | Alpine Bathing Suite). */
@@ -90,7 +90,8 @@ export function PageLayoutNav({
   const renderViewToggle =
     showViewToggle && viewMode !== undefined && onViewModeChange !== undefined;
   const renderPrimaryAction =
-    showPrimaryAction && (Boolean(primaryAction) || Boolean(primaryActionLabel));
+    showPrimaryAction &&
+    (Boolean(primaryAction) || Boolean(primaryActionLabel));
   const showToolbar =
     renderSearch ||
     renderFilters ||
@@ -184,10 +185,9 @@ export function PageLayoutNav({
           {toolbarExtras}
 
           {renderViewToggle ? (
-            <div
-              role="group"
+            <fieldset
               aria-label="View mode toggle"
-              className="inline-flex items-center rounded-md border border-border bg-transparent p-0.5"
+              className="m-0 border-0 inline-flex items-center rounded-md border border-border bg-transparent p-0.5"
             >
               <Button
                 type="button"
@@ -209,16 +209,20 @@ export function PageLayoutNav({
               >
                 <List className="h-4 w-4" aria-hidden="true" />
               </Button>
-            </div>
+            </fieldset>
           ) : null}
 
           {renderPrimaryAction
-            ? primaryAction ?? (
-                <Button type="button" variant="default" onClick={onPrimaryAction}>
+            ? (primaryAction ?? (
+                <Button
+                  type="button"
+                  variant="default"
+                  onClick={onPrimaryAction}
+                >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   {primaryActionLabel}
                 </Button>
-              )
+              ))
             : null}
         </div>
       ) : null}

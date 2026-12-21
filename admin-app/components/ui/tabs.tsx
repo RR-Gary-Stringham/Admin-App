@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
+import * as React from "react";
 import { cn } from "../../lib/utils.ts";
 
 export const Tabs = TabsPrimitive.Root;
@@ -42,7 +42,10 @@ export const TabsContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn("mt-4 focus:outline-none focus-visible:outline-none focus-visible:ring-0", className)}
+    className={cn(
+      "mt-4 focus:outline-none focus-visible:outline-none focus-visible:ring-0",
+      className,
+    )}
     {...props}
   />
 ));

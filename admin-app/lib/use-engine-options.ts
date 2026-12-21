@@ -57,40 +57,57 @@ export interface UseEngineOptionsResult {
 }
 
 /** Safe failure state: nothing enabled, flag off. */
-const FALLBACK: EngineOptionsPayload = { definitions: [], locations: [], rateCardsEnabled: false };
+const FALLBACK: EngineOptionsPayload = {
+  definitions: [],
+  locations: [],
+  rateCardsEnabled: false,
+};
 
 function normalizeValueState(raw: unknown): EngineOptionValueState {
-  const record = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const record =
+    raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const value = record.value;
   return {
-    value: typeof value === "boolean" || typeof value === "string" ? value : false,
-    source: record.source === "tenant" || record.source === "property" ? record.source : "system",
+    value:
+      typeof value === "boolean" || typeof value === "string" ? value : false,
+    source:
+      record.source === "tenant" || record.source === "property"
+        ? record.source
+        : "system",
     configured: record.configured === true,
     enabled: record.enabled !== false,
   };
 }
 
-function normalizePropertyStates(raw: unknown): Record<string, EngineOptionValueState> {
+function normalizePropertyStates(
+  raw: unknown,
+): Record<string, EngineOptionValueState> {
   if (!raw || typeof raw !== "object") return {};
   const properties: Record<string, EngineOptionValueState> = {};
-  for (const [locationId, state] of Object.entries(raw as Record<string, unknown>)) {
+  for (const [locationId, state] of Object.entries(
+    raw as Record<string, unknown>,
+  )) {
     properties[locationId] = normalizeValueState(state);
   }
   return properties;
 }
 
 function normalizePayload(raw: unknown): EngineOptionsPayload {
-  if (!raw || typeof raw !== "object") throw new Error("Unexpected engine-options response");
+  if (!raw || typeof raw !== "object")
+    throw new Error("Unexpected engine-options response");
   const record = raw as Record<string, unknown>;
 
   const definitions: EngineOptionEntry[] = [];
-  for (const item of Array.isArray(record.definitions) ? record.definitions : []) {
+  for (const item of Array.isArray(record.definitions)
+    ? record.definitions
+    : []) {
     if (!item || typeof item !== "object") continue;
     const entry = item as Record<string, unknown>;
     if (typeof entry.settingKey !== "string" || !entry.settingKey) continue;
     const valueType = entry.valueType === "string" ? "string" : "boolean";
     const defaultValue =
-      typeof entry.defaultValue === "boolean" || typeof entry.defaultValue === "string"
+      typeof entry.defaultValue === "boolean" ||
+      typeof entry.defaultValue === "string"
         ? entry.defaultValue
         : valueType === "boolean"
           ? false
@@ -98,8 +115,12 @@ function normalizePayload(raw: unknown): EngineOptionsPayload {
     definitions.push({
       settingKey: entry.settingKey,
       groupName: typeof entry.groupName === "string" ? entry.groupName : "",
-      portalName: typeof entry.portalName === "string" ? entry.portalName : entry.settingKey,
-      description: typeof entry.description === "string" ? entry.description : "",
+      portalName:
+        typeof entry.portalName === "string"
+          ? entry.portalName
+          : entry.settingKey,
+      description:
+        typeof entry.description === "string" ? entry.description : "",
       valueType,
       defaultValue,
       isGlobal: entry.isGlobal !== false,
@@ -122,11 +143,16 @@ function normalizePayload(raw: unknown): EngineOptionsPayload {
 
   // An explicit flag from the Worker wins; otherwise derive it from the
   // configured tenant value of the rate-cards setting.
-  const rateCardsEntry = definitions.find((entry) => entry.settingKey === CONFIGURABLE_RATE_CARDS_KEY);
+  const rateCardsEntry = definitions.find(
+    (entry) => entry.settingKey === CONFIGURABLE_RATE_CARDS_KEY,
+  );
   const rateCardsEnabled =
     typeof record.rateCardsEnabled === "boolean"
       ? record.rateCardsEnabled
-      : Boolean(rateCardsEntry?.tenant.configured && rateCardsEntry.tenant.value === true);
+      : Boolean(
+          rateCardsEntry?.tenant.configured &&
+            rateCardsEntry.tenant.value === true,
+        );
 
   return { definitions, locations, rateCardsEnabled };
 }
@@ -148,7 +174,8 @@ export function useEngineOptions(): UseEngineOptionsResult {
         credentials: "same-origin",
         cache: "no-store",
       });
-      if (!response.ok) throw new Error(`Request failed with ${response.status}`);
+      if (!response.ok)
+        throw new Error(`Request failed with ${response.status}`);
       const payload = normalizePayload(await response.json());
       if (id === requestId.current) setData(payload);
     } catch (cause) {
@@ -168,9 +195,15 @@ export function useEngineOptions(): UseEngineOptionsResult {
     const handleEngineOptionsChanged = () => {
       void load();
     };
-    window.addEventListener(ENGINE_OPTIONS_CHANGE_EVENT, handleEngineOptionsChanged);
+    window.addEventListener(
+      ENGINE_OPTIONS_CHANGE_EVENT,
+      handleEngineOptionsChanged,
+    );
     return () => {
-      window.removeEventListener(ENGINE_OPTIONS_CHANGE_EVENT, handleEngineOptionsChanged);
+      window.removeEventListener(
+        ENGINE_OPTIONS_CHANGE_EVENT,
+        handleEngineOptionsChanged,
+      );
       requestId.current += 1;
     };
   }, [load]);
@@ -223,7 +256,9 @@ export function useRateCardsFlag(): UseRateCardsFlagResult {
       }
       const payload: unknown = await response.json();
       const record =
-        payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
+        payload && typeof payload === "object"
+          ? (payload as Record<string, unknown>)
+          : {};
       setRateCardsEnabled(record.rateCardsEnabled === true);
     } catch (cause) {
       if (id !== requestId.current) return;
@@ -240,9 +275,15 @@ export function useRateCardsFlag(): UseRateCardsFlagResult {
     const handleEngineOptionsChanged = () => {
       void load();
     };
-    window.addEventListener(ENGINE_OPTIONS_CHANGE_EVENT, handleEngineOptionsChanged);
+    window.addEventListener(
+      ENGINE_OPTIONS_CHANGE_EVENT,
+      handleEngineOptionsChanged,
+    );
     return () => {
-      window.removeEventListener(ENGINE_OPTIONS_CHANGE_EVENT, handleEngineOptionsChanged);
+      window.removeEventListener(
+        ENGINE_OPTIONS_CHANGE_EVENT,
+        handleEngineOptionsChanged,
+      );
       requestId.current += 1;
     };
   }, [load]);

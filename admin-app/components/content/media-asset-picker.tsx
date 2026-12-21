@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import { Button } from "@components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -11,19 +10,25 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@components/ui/dialog.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
-import { Button } from "@components/ui/button";
-import {
-  Search,
-  Image as ImageIcon,
-  Check,
-  AlertCircle,
-  Layers,
-  ExternalLink,
-} from "lucide-react";
 import { Input } from "@components/ui/input.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
-
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@components/ui/tabs.tsx";
+import {
+  AlertCircle,
+  Check,
+  ExternalLink,
+  Image as ImageIcon,
+  Layers,
+  Search,
+} from "lucide-react";
+import type React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { DashboardApi } from "../../../src/dashboard/api.ts";
 
 function isHttpSourceUrl(value: string): boolean {
   try {
@@ -107,14 +112,24 @@ export function MediaAssetPicker({
   const [selectedKind, setSelectedKind] = useState<string>(kind);
 
   // Selected item state
-  const [selectedAsset, setSelectedAsset] = useState<MediaPickerAsset | null>(null);
+  const [selectedAsset, setSelectedAsset] = useState<MediaPickerAsset | null>(
+    null,
+  );
   const catalogRef = useRef<MediaPickerAsset[]>(catalog);
 
   // Overrides state
-  const [altTextOverride, setAltTextOverride] = useState(initialOverrides?.altTextOverride ?? "");
-  const [captionOverride, setCaptionOverride] = useState(initialOverrides?.captionOverride ?? "");
-  const [descriptionOverride, setDescriptionOverride] = useState(initialOverrides?.descriptionOverride ?? "");
-  const [displayOrder, setDisplayOrder] = useState<number>(initialOverrides?.displayOrder ?? 0);
+  const [altTextOverride, setAltTextOverride] = useState(
+    initialOverrides?.altTextOverride ?? "",
+  );
+  const [captionOverride, setCaptionOverride] = useState(
+    initialOverrides?.captionOverride ?? "",
+  );
+  const [descriptionOverride, setDescriptionOverride] = useState(
+    initialOverrides?.descriptionOverride ?? "",
+  );
+  const [displayOrder, setDisplayOrder] = useState<number>(
+    initialOverrides?.displayOrder ?? 0,
+  );
 
   // Upload/Create Form State
   const [uploadFilename, setUploadFilename] = useState("");
@@ -125,48 +140,60 @@ export function MediaAssetPicker({
   const [uploadWidth, setUploadWidth] = useState<number | "">("");
   const [uploadHeight, setUploadHeight] = useState<number | "">("");
   const [uploadKind, setUploadKind] = useState<"image" | "video" | "document">(
-    kind !== "all" ? kind : "image"
+    kind !== "all" ? kind : "image",
   );
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Duplicate warning state
-  const [duplicateMatch, setDuplicateMatch] = useState<MediaPickerAsset | null>(null);
+  const [duplicateMatch, setDuplicateMatch] = useState<MediaPickerAsset | null>(
+    null,
+  );
 
-  const fetchCatalog = useCallback(async (cursor?: string | null, append = false) => {
-    const requestId = ++catalogRequestId.current;
-    if (append) setLoadingMore(true);
-    else setLoading(true);
-    setError(null);
-    try {
-      const params: Record<string, string | number | undefined> = {
-        status: "active",
-        limit: 50,
-      };
-      if (locationId && locationId !== "all") params.location = locationId;
-      if (selectedKind !== "all") params.kind = selectedKind;
-      if (searchQuery.trim()) params.q = searchQuery.trim();
-      if (cursor) params.cursor = cursor;
+  const fetchCatalog = useCallback(
+    async (cursor?: string | null, append = false) => {
+      const requestId = ++catalogRequestId.current;
+      if (append) setLoadingMore(true);
+      else setLoading(true);
+      setError(null);
+      try {
+        const params: Record<string, string | number | undefined> = {
+          status: "active",
+          limit: 50,
+        };
+        if (locationId && locationId !== "all") params.location = locationId;
+        if (selectedKind !== "all") params.kind = selectedKind;
+        if (searchQuery.trim()) params.q = searchQuery.trim();
+        if (cursor) params.cursor = cursor;
 
-      const page = await api.getAdminMediaPage<MediaPickerAsset>(params);
-      if (requestId !== catalogRequestId.current) return;
-      setCatalog((current) => append
-        ? [...current, ...page.items.filter((item) => !current.some((existing) => existing.id === item.id))]
-        : page.items);
-      setNextCursor(page.nextCursor);
-      setHasMore(page.hasMore);
-
-    } catch (err: any) {
-      if (requestId === catalogRequestId.current) {
-        setError(err?.message || "Failed to load media catalog");
+        const page = await api.getAdminMediaPage<MediaPickerAsset>(params);
+        if (requestId !== catalogRequestId.current) return;
+        setCatalog((current) =>
+          append
+            ? [
+                ...current,
+                ...page.items.filter(
+                  (item) =>
+                    !current.some((existing) => existing.id === item.id),
+                ),
+              ]
+            : page.items,
+        );
+        setNextCursor(page.nextCursor);
+        setHasMore(page.hasMore);
+      } catch (err: any) {
+        if (requestId === catalogRequestId.current) {
+          setError(err?.message || "Failed to load media catalog");
+        }
+      } finally {
+        if (requestId === catalogRequestId.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
-    } finally {
-      if (requestId === catalogRequestId.current) {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    }
-  }, [api, locationId, selectedKind, searchQuery]);
+    },
+    [api, locationId, selectedKind, searchQuery],
+  );
 
   useEffect(() => {
     if (open) {
@@ -185,13 +212,16 @@ export function MediaAssetPicker({
       return;
     }
     if (value === undefined) return;
-    const found = catalogRef.current.find((item) => item.id === value || item.mediaId === value);
+    const found = catalogRef.current.find(
+      (item) => item.id === value || item.mediaId === value,
+    );
     if (found) {
       setSelectedAsset(found);
       return;
     }
     let cancelled = false;
-    api.getAdminMediaItem<{ item: MediaPickerAsset }>(value)
+    api
+      .getAdminMediaItem<{ item: MediaPickerAsset }>(value)
       .then((result) => {
         if (!cancelled) setSelectedAsset(result.item);
       })
@@ -205,7 +235,9 @@ export function MediaAssetPicker({
 
   useEffect(() => {
     if (value === undefined || value === null) return;
-    const found = catalog.find((item) => item.id === value || item.mediaId === value);
+    const found = catalog.find(
+      (item) => item.id === value || item.mediaId === value,
+    );
     if (found) setSelectedAsset(found);
   }, [value, catalog]);
 
@@ -262,7 +294,10 @@ export function MediaAssetPicker({
         allowDuplicate,
       };
 
-      const result = await api.createAdminMedia<{ success: boolean; mediaAssetId: string }>(body);
+      const result = await api.createAdminMedia<{
+        success: boolean;
+        mediaAssetId: string;
+      }>(body);
 
       // Select the registered asset immediately; catalog refresh failure is independent.
       void fetchCatalog();
@@ -293,10 +328,13 @@ export function MediaAssetPicker({
       setSelectedAsset(newAsset);
       setActiveTab("browse");
     } catch (err: any) {
-      if (err?.data?.error === "duplicate_detected" && err?.data?.existingAsset) {
+      if (
+        err?.data?.error === "duplicate_detected" &&
+        err?.data?.existingAsset
+      ) {
         setDuplicateMatch(err.data.existingAsset);
         setUploadError(
-          `Duplicate asset detected (${err.data.existingAsset.originalFilename || err.data.existingAsset.id}). You can select the existing asset or register a duplicate.`
+          `Duplicate asset detected (${err.data.existingAsset.originalFilename || err.data.existingAsset.id}). You can select the existing asset or register a duplicate.`,
         );
       } else {
         setUploadError(err?.message || "Failed to create media asset");
@@ -318,9 +356,16 @@ export function MediaAssetPicker({
         {trigger ? (
           trigger
         ) : (
-          <Button variant="outline" size="sm" disabled={disabled} className="gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            className="gap-2"
+          >
             <ImageIcon className="h-4 w-4" />
-            {selectedAsset ? (selectedAsset.filename ?? selectedAsset.id) : "Select Media..."}
+            {selectedAsset
+              ? (selectedAsset.filename ?? selectedAsset.id)
+              : "Select Media..."}
           </Button>
         )}
       </DialogTrigger>
@@ -340,12 +385,17 @@ export function MediaAssetPicker({
           className="flex-1 flex flex-col overflow-hidden"
         >
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="browse">Browse Library ({catalog.length})</TabsTrigger>
+            <TabsTrigger value="browse">
+              Browse Library ({catalog.length})
+            </TabsTrigger>
             <TabsTrigger value="upload">Register Webflow URL</TabsTrigger>
           </TabsList>
 
           {/* BROWSE TAB */}
-          <TabsContent value="browse" className="flex-1 flex flex-col gap-4 overflow-hidden pt-2">
+          <TabsContent
+            value="browse"
+            className="flex-1 flex flex-col gap-4 overflow-hidden pt-2"
+          >
             {/* Search & filters */}
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 min-w-[200px]">
@@ -362,7 +412,6 @@ export function MediaAssetPicker({
               <NativeSelect
                 value={selectedKind}
                 onChange={(e) => setSelectedKind(e.target.value)}
-
               >
                 <option value="all">All Kinds</option>
                 <option value="image">Images</option>
@@ -384,14 +433,22 @@ export function MediaAssetPicker({
               ) : error ? (
                 <div className="flex h-48 flex-col items-center justify-center gap-2 text-xs text-destructive">
                   <span>{error}</span>
-                  <Button variant="outline" size="sm" onClick={() => fetchCatalog()}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fetchCatalog()}
+                  >
                     Retry
                   </Button>
                 </div>
               ) : catalog.length === 0 ? (
                 <div className="flex h-48 flex-col items-center justify-center gap-2 text-xs text-muted-foreground">
                   <span>No matching media assets found.</span>
-                  <Button variant="outline" size="sm" onClick={() => setActiveTab("upload")}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setActiveTab("upload")}
+                  >
                     Add New Asset
                   </Button>
                 </div>
@@ -415,16 +472,23 @@ export function MediaAssetPicker({
                           {asset.kind === "image" && asset.sourceUrl ? (
                             <img
                               src={asset.sourceUrl}
-                              alt={asset.altText ?? asset.filename ?? "Media thumbnail"}
+                              alt={
+                                asset.altText ??
+                                asset.filename ??
+                                "Media thumbnail"
+                              }
                               className="h-full w-full object-cover transition-transform group-hover:scale-105"
                               onError={(e) => {
-                                (e.target as HTMLElement).style.display = "none";
+                                (e.target as HTMLElement).style.display =
+                                  "none";
                               }}
                             />
                           ) : asset.kind === "video" && asset.sourceUrl ? (
                             <video
                               src={asset.sourceUrl}
-                              aria-label={asset.filename ?? "Media video preview"}
+                              aria-label={
+                                asset.filename ?? "Media video preview"
+                              }
                               className="h-full w-full object-cover"
                               muted
                               preload="metadata"
@@ -489,49 +553,61 @@ export function MediaAssetPicker({
             {selectedAsset && showPlacementOverrides && (
               <div className="rounded-md border border-border/80 bg-muted/20 p-3 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-foreground">Placement Overrides</span>
+                  <span className="font-semibold text-foreground">
+                    Placement Overrides
+                  </span>
                   <span className="font-mono text-[10px] text-muted-foreground">
                     Target: {selectedAsset.id} (v{selectedAsset.version})
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label className="flex flex-col gap-1">
-                    <span className="text-[11px] text-muted-foreground">Alt Text Override</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Alt Text Override
+                    </span>
                     <Input
                       type="text"
-                      placeholder={selectedAsset.altText || "Inherit asset alt text"}
+                      placeholder={
+                        selectedAsset.altText || "Inherit asset alt text"
+                      }
                       value={altTextOverride}
                       onChange={(e) => setAltTextOverride(e.target.value)}
-
                     />
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="text-[11px] text-muted-foreground">Caption Override</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Caption Override
+                    </span>
                     <Input
                       type="text"
-                      placeholder={selectedAsset.caption || "Inherit asset caption"}
+                      placeholder={
+                        selectedAsset.caption || "Inherit asset caption"
+                      }
                       value={captionOverride}
                       onChange={(e) => setCaptionOverride(e.target.value)}
-
                     />
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="text-[11px] text-muted-foreground">Display Order</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Display Order
+                    </span>
                     <Input
                       type="number"
                       value={displayOrder}
-                      onChange={(e) => setDisplayOrder(parseInt(e.target.value, 10) || 0)}
-
+                      onChange={(e) =>
+                        setDisplayOrder(parseInt(e.target.value, 10) || 0)
+                      }
                     />
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="text-[11px] text-muted-foreground">Description Override</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Description Override
+                    </span>
                     <Input
                       type="text"
                       placeholder="Optional placement description"
                       value={descriptionOverride}
                       onChange={(e) => setDescriptionOverride(e.target.value)}
-
                     />
                   </label>
                 </div>
@@ -540,7 +616,10 @@ export function MediaAssetPicker({
           </TabsContent>
 
           {/* REGISTER EXISTING SOURCE URL TAB */}
-          <TabsContent value="upload" className="flex-1 overflow-y-auto space-y-3 pt-2 text-xs">
+          <TabsContent
+            value="upload"
+            className="flex-1 overflow-y-auto space-y-3 pt-2 text-xs"
+          >
             {duplicateMatch && (
               <div
                 role="alert"
@@ -548,14 +627,16 @@ export function MediaAssetPicker({
               >
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                 <div className="flex-1 space-y-1">
-                  <div className="font-semibold text-xs">Duplicate Asset Detected</div>
+                  <div className="font-semibold text-xs">
+                    Duplicate Asset Detected
+                  </div>
                   <p className="text-[11px]">
                     An asset with this filename or SHA-256 hash already exists:{" "}
                     <span className="font-mono font-medium">
                       {duplicateMatch.filename ?? duplicateMatch.id}
                     </span>{" "}
-                    (Version {duplicateMatch.version}). Reusing existing assets preserves
-                    provenance.
+                    (Version {duplicateMatch.version}). Reusing existing assets
+                    preserves provenance.
                   </p>
                   <div className="flex gap-2 pt-1">
                     <Button
@@ -590,8 +671,11 @@ export function MediaAssetPicker({
                 <span className="font-medium text-foreground">Media Kind</span>
                 <NativeSelect
                   value={uploadKind}
-                  onChange={(e) => setUploadKind(e.target.value as "image" | "video" | "document")}
-
+                  onChange={(e) =>
+                    setUploadKind(
+                      e.target.value as "image" | "video" | "document",
+                    )
+                  }
                 >
                   <option value="image">Image</option>
                   <option value="video">Video</option>
@@ -600,24 +684,26 @@ export function MediaAssetPicker({
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-medium text-foreground">Original Filename</span>
+                <span className="font-medium text-foreground">
+                  Original Filename
+                </span>
                 <Input
                   type="text"
                   placeholder="e.g. cabin-suite-hero.jpg"
                   value={uploadFilename}
                   onChange={(e) => setUploadFilename(e.target.value)}
-
                 />
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-medium text-foreground">Existing Webflow Source URL</span>
+                <span className="font-medium text-foreground">
+                  Existing Webflow Source URL
+                </span>
                 <Input
                   type="url"
                   placeholder="https://cdn.prod.website-files.com/..."
                   value={uploadUrl}
                   onChange={(e) => setUploadUrl(e.target.value)}
-
                 />
               </label>
 
@@ -628,7 +714,6 @@ export function MediaAssetPicker({
                   placeholder="Descriptive text for accessibility"
                   value={uploadAltText}
                   onChange={(e) => setUploadAltText(e.target.value)}
-
                 />
               </label>
 
@@ -639,12 +724,13 @@ export function MediaAssetPicker({
                   placeholder="Public editorial caption"
                   value={uploadCaption}
                   onChange={(e) => setUploadCaption(e.target.value)}
-
                 />
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-medium text-foreground">SHA-256 Checksum</span>
+                <span className="font-medium text-foreground">
+                  SHA-256 Checksum
+                </span>
                 <Input
                   type="text"
                   placeholder="Hex string for content integrity"
@@ -656,27 +742,33 @@ export function MediaAssetPicker({
 
               <div className="grid grid-cols-2 gap-2">
                 <label className="flex flex-col gap-1">
-                  <span className="font-medium text-foreground">Width (px)</span>
+                  <span className="font-medium text-foreground">
+                    Width (px)
+                  </span>
                   <Input
                     type="number"
                     placeholder="1920"
                     value={uploadWidth}
                     onChange={(e) =>
-                      setUploadWidth(e.target.value ? parseInt(e.target.value, 10) : "")
+                      setUploadWidth(
+                        e.target.value ? parseInt(e.target.value, 10) : "",
+                      )
                     }
-
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="font-medium text-foreground">Height (px)</span>
+                  <span className="font-medium text-foreground">
+                    Height (px)
+                  </span>
                   <Input
                     type="number"
                     placeholder="1080"
                     value={uploadHeight}
                     onChange={(e) =>
-                      setUploadHeight(e.target.value ? parseInt(e.target.value, 10) : "")
+                      setUploadHeight(
+                        e.target.value ? parseInt(e.target.value, 10) : "",
+                      )
                     }
-
                   />
                 </label>
               </div>

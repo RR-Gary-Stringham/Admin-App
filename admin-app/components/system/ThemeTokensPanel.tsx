@@ -1,9 +1,5 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { Check, Copy, Download } from "lucide-react";
-import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { useAdminProperty } from "../../lib/property-context.tsx";
 import { Button } from "@components/ui/button";
 import {
   Card,
@@ -16,6 +12,11 @@ import { NativeSelect } from "@components/ui/native-select.tsx";
 import { StatusBadge } from "@components/ui/status-badge.tsx";
 import { Switch } from "@components/ui/switch.tsx";
 import { InfoTooltip } from "@components/ui/tooltip.tsx";
+import { Check, Copy, Download } from "lucide-react";
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
 
 interface TenantOption {
   id: string;
@@ -168,7 +169,18 @@ const BUTTON_RADIUS_OPTIONS = RADIUS_OPTIONS.filter(([v]) => v !== "round");
 const SPACE_HEIGHT_OPTIONS = ["8", "9", "10", "11", "12", "13.5", "14", "16"];
 const CONTROL_PY_OPTIONS = ["0", "1", "2", "3", "4"];
 const LIST_HOVER_OPTIONS = ["2", "3", "4"];
-const CARD_PADDING_OPTIONS = ["0", "3", "4", "5", "6", "7", "8", "9", "10", "12"];
+const CARD_PADDING_OPTIONS = [
+  "0",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "12",
+];
 const CONTROL_PADDING_OPTIONS = ["0", "2", "3", "4", "5", "6", "8"];
 const MULTIPLIER_OPTIONS = ["1", "1.5", "2", "3", "4"];
 const BORDER_WIDTH_OPTIONS = ["0px", "1px", "2px", "3px"];
@@ -187,7 +199,6 @@ function radiusExpr(v: string): string {
       return "0.5rem";
     case "xl":
       return "0.75rem";
-    case "default":
     default:
       return "var(--radius)";
   }
@@ -275,8 +286,12 @@ export function ThemeTokensPanel() {
   const [records, setRecords] = useState<Record<string, TenantThemeRecord>>({});
   const [recordsLoaded, setRecordsLoaded] = useState(false);
   const [current, setCurrent] = useState<ThemeState>(emptyState);
-  const [computedTokens, setComputedTokens] = useState<Record<string, string>>({});
-  const [expandedPreviews, setExpandedPreviews] = useState<Record<string, boolean>>({});
+  const [computedTokens, setComputedTokens] = useState<Record<string, string>>(
+    {},
+  );
+  const [expandedPreviews, setExpandedPreviews] = useState<
+    Record<string, boolean>
+  >({});
   const [switchChecked, setSwitchChecked] = useState(true);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
@@ -298,9 +313,11 @@ export function ThemeTokensPanel() {
   useEffect(() => {
     if (!recordsLoaded) return;
     const rec = records[tenantId];
-    setCurrent(rec ? structuredClone(rec.draft ?? rec.published) : emptyState());
+    setCurrent(
+      rec ? structuredClone(rec.draft ?? rec.published) : emptyState(),
+    );
     setNotice("");
-  }, [tenantId, recordsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tenantId, recordsLoaded, records]);
 
   useEffect(() => {
     let active = true;
@@ -354,7 +371,10 @@ export function ThemeTokensPanel() {
   const cssOutput = useMemo(() => generateThemeCss(current), [current]);
   const selectedTenant = tenants.find((t) => t.id === tenantId) ?? tenants[0];
 
-  function updateDim<K extends keyof ThemeDimensions>(key: K, value: ThemeDimensions[K]) {
+  function updateDim<K extends keyof ThemeDimensions>(
+    key: K,
+    value: ThemeDimensions[K],
+  ) {
     setNotice("");
     setCurrent((prev) => ({ ...prev, dims: { ...prev.dims, [key]: value } }));
   }
@@ -399,7 +419,10 @@ export function ThemeTokensPanel() {
       {
         published: nextPublished,
         draft: null,
-        history: [...activeRecord.history, structuredClone(activeRecord.published)],
+        history: [
+          ...activeRecord.history,
+          structuredClone(activeRecord.published),
+        ],
       },
       "Theme published locally for this tenant.",
     );
@@ -414,7 +437,8 @@ export function ThemeTokensPanel() {
   function handleRollback() {
     if (!activeRecord.history.length) return;
     const historyCopy = [...activeRecord.history];
-    const previous = historyCopy.pop()!;
+    const previous = historyCopy.pop();
+    if (!previous) return;
     persistRecord(
       { published: previous, draft: null, history: historyCopy },
       "Rolled back to previous published theme.",
@@ -470,7 +494,10 @@ export function ThemeTokensPanel() {
   return (
     <div className="flex flex-col gap-6">
       {notice && (
-        <div role="status" className="rounded-md border border-border bg-card px-4 py-2.5 text-sm">
+        <div
+          role="status"
+          className="rounded-md border border-border bg-card px-4 py-2.5 text-sm"
+        >
           {notice}
         </div>
       )}
@@ -489,14 +516,18 @@ export function ThemeTokensPanel() {
             </div>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col items-center justify-center gap-5 rounded-b-xl bg-muted/40 p-8">
-            <Card className="w-full max-w-md shadow-xs" style={previewCardStyle}>
+            <Card
+              className="w-full max-w-md shadow-xs"
+              style={previewCardStyle}
+            >
               <CardContent className="grid gap-4 p-0">
                 <div className="space-y-1">
                   <strong className="block text-base font-semibold">
                     {selectedTenant?.name ?? "Urban Cowboy"} · Example Card
                   </strong>
                   <p className="text-sm text-muted-foreground">
-                    Preview how spacing, radius, and border widths apply to live surfaces.
+                    Preview how spacing, radius, and border widths apply to live
+                    surfaces.
                   </p>
                 </div>
                 <Input
@@ -505,10 +536,18 @@ export function ThemeTokensPanel() {
                   style={previewInputStyle}
                 />
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button type="button" variant="default" style={previewButtonStyle}>
+                  <Button
+                    type="button"
+                    variant="default"
+                    style={previewButtonStyle}
+                  >
                     Primary
                   </Button>
-                  <Button type="button" variant="outline" style={previewButtonStyle}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    style={previewButtonStyle}
+                  >
                     Secondary
                   </Button>
                   <Switch
@@ -527,7 +566,9 @@ export function ThemeTokensPanel() {
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
             <div className="flex items-center gap-1.5">
-              <CardTitle className="text-base">Layout &amp; Shape Tokens</CardTitle>
+              <CardTitle className="text-base">
+                Layout &amp; Shape Tokens
+              </CardTitle>
               <InfoTooltip
                 label="Layout & Shape Tokens"
                 content="Application spacing scale (--spacing) and shared corner radii (--radius)."
@@ -555,7 +596,10 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("height", e.target.value)}
                   >
                     {SPACE_HEIGHT_OPTIONS.map((v) => (
-                      <option key={v} value={v}>{`${v}× (${Number(v) * 4}px)`}</option>
+                      <option
+                        key={v}
+                        value={v}
+                      >{`${v}× (${Number(v) * 4}px)`}</option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -566,7 +610,10 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("controlPy", e.target.value)}
                   >
                     {CONTROL_PY_OPTIONS.map((v) => (
-                      <option key={v} value={v}>{`${v}× (${Number(v) * 4}px)`}</option>
+                      <option
+                        key={v}
+                        value={v}
+                      >{`${v}× (${Number(v) * 4}px)`}</option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -596,7 +643,10 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("padding", e.target.value)}
                   >
                     {CARD_PADDING_OPTIONS.map((v) => (
-                      <option key={v} value={v}>{`${v}× (${Number(v) * 4}px)`}</option>
+                      <option
+                        key={v}
+                        value={v}
+                      >{`${v}× (${Number(v) * 4}px)`}</option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -607,7 +657,9 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("cardRadius", e.target.value)}
                   >
                     {RADIUS_OPTIONS.map(([val, label]) => (
-                      <option key={val} value={val}>{label}</option>
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -615,7 +667,9 @@ export function ThemeTokensPanel() {
                   <span>Radius multiplier</span>
                   <NativeSelect
                     value={current.dims.cardRadiusMultiplier}
-                    onChange={(e) => updateDim("cardRadiusMultiplier", e.target.value)}
+                    onChange={(e) =>
+                      updateDim("cardRadiusMultiplier", e.target.value)
+                    }
                   >
                     {MULTIPLIER_OPTIONS.map((v) => (
                       <option key={v} value={v}>{`${v}×`}</option>
@@ -629,7 +683,9 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("border", e.target.value)}
                   >
                     {BORDER_WIDTH_OPTIONS.map((v) => (
-                      <option key={v} value={v}>{v}</option>
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -648,7 +704,10 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("buttonPadding", e.target.value)}
                   >
                     {CONTROL_PADDING_OPTIONS.map((v) => (
-                      <option key={v} value={v}>{`${v}× (${Number(v) * 4}px)`}</option>
+                      <option
+                        key={v}
+                        value={v}
+                      >{`${v}× (${Number(v) * 4}px)`}</option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -659,7 +718,9 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("buttonRadius", e.target.value)}
                   >
                     {BUTTON_RADIUS_OPTIONS.map(([val, label]) => (
-                      <option key={val} value={val}>{label}</option>
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -670,7 +731,9 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("buttonBorder", e.target.value)}
                   >
                     {BORDER_WIDTH_OPTIONS.map((v) => (
-                      <option key={v} value={v}>{v}</option>
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -689,7 +752,10 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("inputPadding", e.target.value)}
                   >
                     {CONTROL_PADDING_OPTIONS.map((v) => (
-                      <option key={v} value={v}>{`${v}× (${Number(v) * 4}px)`}</option>
+                      <option
+                        key={v}
+                        value={v}
+                      >{`${v}× (${Number(v) * 4}px)`}</option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -700,7 +766,9 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("inputRadius", e.target.value)}
                   >
                     {RADIUS_OPTIONS.map(([val, label]) => (
-                      <option key={val} value={val}>{label}</option>
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -711,7 +779,9 @@ export function ThemeTokensPanel() {
                     onChange={(e) => updateDim("inputBorder", e.target.value)}
                   >
                     {BORDER_WIDTH_OPTIONS.map((v) => (
-                      <option key={v} value={v}>{v}</option>
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
                     ))}
                   </NativeSelect>
                 </label>
@@ -745,7 +815,11 @@ export function ThemeTokensPanel() {
           >
             Rollback
           </Button>
-          <Button type="button" variant="outline" onClick={() => handleSaveDraft()}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleSaveDraft()}
+          >
             Save draft
           </Button>
           <Button type="button" variant="default" onClick={handlePublish}>
@@ -807,12 +881,16 @@ export function ThemeTokensPanel() {
                       <label key={key} className="grid gap-1.5 text-sm">
                         <span className="flex items-center justify-between gap-2">
                           <span className="font-medium">{label}</span>
-                          <code className="text-[11px] text-muted-foreground">{key}</code>
+                          <code className="text-[11px] text-muted-foreground">
+                            {key}
+                          </code>
                         </span>
                         <div className="flex items-center gap-2">
                           <span
                             className="h-9 w-9 shrink-0 rounded-md border border-border"
-                            style={{ backgroundColor: effectiveColor || undefined }}
+                            style={{
+                              backgroundColor: effectiveColor || undefined,
+                            }}
                             aria-hidden="true"
                           />
                           <Input
@@ -836,7 +914,9 @@ export function ThemeTokensPanel() {
                         <strong className="text-sm">Page surface</strong>
                         <div className="rounded-md border border-border bg-card p-3 text-sm text-card-foreground">
                           Card surface{" "}
-                          <span className="text-muted-foreground">Secondary text</span>
+                          <span className="text-muted-foreground">
+                            Secondary text
+                          </span>
                         </div>
                         <div className="rounded-md border border-border bg-popover p-3 text-sm text-popover-foreground">
                           Popover surface
@@ -845,10 +925,18 @@ export function ThemeTokensPanel() {
                     )}
                     {group.id === "interactive" && (
                       <div className="flex flex-wrap items-center gap-3">
-                        <Button type="button" variant="default">Primary action</Button>
-                        <Button type="button" variant="secondary">Secondary</Button>
-                        <Button type="button" variant="destructive">Destructive</Button>
-                        <Button type="button" variant="outline">Outline</Button>
+                        <Button type="button" variant="default">
+                          Primary action
+                        </Button>
+                        <Button type="button" variant="secondary">
+                          Secondary
+                        </Button>
+                        <Button type="button" variant="destructive">
+                          Destructive
+                        </Button>
+                        <Button type="button" variant="outline">
+                          Outline
+                        </Button>
                         <Input
                           className="max-w-xs"
                           placeholder="Input and focus preview"
@@ -875,12 +963,17 @@ export function ThemeTokensPanel() {
                     {group.id === "charts" && (
                       <div className="grid grid-cols-5 gap-3">
                         {([1, 2, 3, 4, 5] as const).map((n) => (
-                          <div key={n} className="flex flex-col items-center gap-1.5 text-xs">
+                          <div
+                            key={n}
+                            className="flex flex-col items-center gap-1.5 text-xs"
+                          >
                             <span
                               className="h-10 w-full rounded-md border border-border/50"
                               style={{ backgroundColor: `var(--chart-${n})` }}
                             />
-                            <span className="text-muted-foreground">Chart {n}</span>
+                            <span className="text-muted-foreground">
+                              Chart {n}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -951,14 +1044,17 @@ export function ThemeTokensPanel() {
               <h3 className="text-2xl font-semibold tracking-tight">
                 The Forest is Your Sanctuary
               </h3>
-              <p className="text-xs text-muted-foreground">Display typography preview</p>
+              <p className="text-xs text-muted-foreground">
+                Display typography preview
+              </p>
             </div>
             <div className="space-y-1">
               <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 Body
               </span>
               <p className="text-sm leading-relaxed">
-                Thoughtful hospitality begins with a clear, readable guest experience across every screen and touchpoint.
+                Thoughtful hospitality begins with a clear, readable guest
+                experience across every screen and touchpoint.
               </p>
             </div>
             <div className="space-y-1">
@@ -995,11 +1091,25 @@ export function ThemeTokensPanel() {
             />
           </div>
           <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => void handleCopyCss()}>
-              {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleCopyCss()}
+            >
+              {copied ? (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Copy className="h-4 w-4" aria-hidden="true" />
+              )}
               {copied ? "Copied" : "Copy CSS"}
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={handleExportCss}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportCss}
+            >
               <Download className="h-4 w-4" aria-hidden="true" />
               Export published CSS
             </Button>

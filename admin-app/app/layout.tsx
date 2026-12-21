@@ -6,7 +6,8 @@ export const metadata: Metadata = {
     default: "Urban Cowboy — Admin Portal",
     template: "%s · Urban Cowboy Admin",
   },
-  description: "Authenticated administration for the Urban Cowboy booking engine.",
+  description:
+    "Authenticated administration for the Urban Cowboy booking engine.",
 };
 
 export default function RootLayout({
@@ -16,9 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">
-        {children}
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

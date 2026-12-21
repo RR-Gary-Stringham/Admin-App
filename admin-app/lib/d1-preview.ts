@@ -10,12 +10,19 @@
  */
 
 import { PORTFOLIO_PROPERTIES, type PropertyScope } from "./blueprint-nav.ts";
-import { handleD1WriteRequest, type D1Driver, type D1WriteResult } from "./d1-write-handlers.ts";
+import {
+  type D1Driver,
+  type D1WriteResult,
+  handleD1WriteRequest,
+} from "./d1-write-handlers.ts";
 
 const DEFAULT_D1_DATABASE_ID = "0d09ca5a-74fe-4e83-a058-b8aa5fb21562";
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FORBIDDEN_READ_SQL_RE = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX)\b/i;
-const FORBIDDEN_DDL_RE = /\b(DROP|ALTER|CREATE|TRUNCATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX)\b/i;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FORBIDDEN_READ_SQL_RE =
+  /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX)\b/i;
+const FORBIDDEN_DDL_RE =
+  /\b(DROP|ALTER|CREATE|TRUNCATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX)\b/i;
 const CACHE_TTL_MS = 60_000;
 const QUERY_TIMEOUT_MS = 8_000;
 const TENANT_ID = process.env.TENANT_ID?.trim() || "urban-cowboy";
@@ -37,9 +44,14 @@ const queryCache = new Map<string, { fetchedAt: number; rows: Row[] }>();
 function getD1Config() {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "";
   const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim() ?? "";
-  const rawDbId = process.env.CLOUDFLARE_D1_DATABASE_ID?.trim() || DEFAULT_D1_DATABASE_ID;
+  const rawDbId =
+    process.env.CLOUDFLARE_D1_DATABASE_ID?.trim() || DEFAULT_D1_DATABASE_ID;
   if (!accountId || !apiToken) return null;
-  if (!/^[0-9a-f]{32}$/i.test(accountId) && !/^[a-z0-9_-]{8,64}$/i.test(accountId)) return null;
+  if (
+    !/^[0-9a-f]{32}$/i.test(accountId) &&
+    !/^[a-z0-9_-]{8,64}$/i.test(accountId)
+  )
+    return null;
   if (!UUID_RE.test(rawDbId)) return null;
   return { accountId, apiToken, databaseId: rawDbId };
 }
@@ -52,7 +64,9 @@ export function isD1ReadPreviewConfigured(): boolean {
  * Load real D1 locations for the header PropertySelector in local preview mode.
  * Returns null if D1 is not configured or unreachable.
  */
-export async function getD1PropertyOptions(): Promise<readonly PropertyScope[] | null> {
+export async function getD1PropertyOptions(): Promise<
+  readonly PropertyScope[] | null
+> {
   if (!isD1ReadPreviewConfigured()) return null;
   const rows = await d1Select(
     "SELECT id, name, short_name, slug, city, state FROM locations ORDER BY name ASC",
@@ -61,7 +75,8 @@ export async function getD1PropertyOptions(): Promise<readonly PropertyScope[] |
   const mapped: PropertyScope[] = rows.map((row) => {
     const city = optStr(row.city);
     const state = optStr(row.state);
-    const locationLabel = city && state ? `${city}, ${state}` : city ?? str(row.slug);
+    const locationLabel =
+      city && state ? `${city}, ${state}` : (city ?? str(row.slug));
     return {
       id: str(row.id),
       name: str(row.name),
@@ -84,7 +99,9 @@ export interface TenantSummary {
  */
 export async function getD1Tenants(): Promise<readonly TenantSummary[] | null> {
   if (!isD1ReadPreviewConfigured()) return null;
-  const rows = await d1Select("SELECT id, name, slug FROM tenants ORDER BY name ASC");
+  const rows = await d1Select(
+    "SELECT id, name, slug FROM tenants ORDER BY name ASC",
+  );
   if (!rows) return null;
   return rows.map((row) => ({
     id: str(row.id),
@@ -122,7 +139,11 @@ async function d1Select(
   cacheKey?: string,
 ): Promise<Row[] | null> {
   const trimmed = sql.trim();
-  if (!/^SELECT\b/i.test(trimmed) || trimmed.includes(";") || FORBIDDEN_READ_SQL_RE.test(trimmed)) {
+  if (
+    !/^SELECT\b/i.test(trimmed) ||
+    trimmed.includes(";") ||
+    FORBIDDEN_READ_SQL_RE.test(trimmed)
+  ) {
     return null;
   }
   const cfg = getD1Config();
@@ -151,7 +172,9 @@ async function d1Select(
     if (!res.ok) return null;
     const envelope = (await res.json().catch(() => null)) as D1Envelope | null;
     if (!envelope?.success || !Array.isArray(envelope.result)) return null;
-    const rows = Array.isArray(envelope.result[0]?.results) ? envelope.result[0].results : [];
+    const rows = Array.isArray(envelope.result[0]?.results)
+      ? envelope.result[0].results
+      : [];
     queryCache.set(key, { fetchedAt: Date.now(), rows });
     if (queryCache.size > 200) {
       const oldest = queryCache.keys().next().value;
@@ -168,7 +191,11 @@ async function d1Execute(
   params: (string | number | null)[] = [],
 ): Promise<D1WriteResult> {
   const trimmed = sql.trim();
-  if (!/^(INSERT|UPDATE|DELETE)\b/i.test(trimmed) || trimmed.includes(";") || FORBIDDEN_DDL_RE.test(trimmed)) {
+  if (
+    !/^(INSERT|UPDATE|DELETE)\b/i.test(trimmed) ||
+    trimmed.includes(";") ||
+    FORBIDDEN_DDL_RE.test(trimmed)
+  ) {
     return { ok: false, status: 400, error: "disallowed_sql_statement" };
   }
   const cfg = getD1Config();
@@ -188,12 +215,18 @@ async function d1Execute(
         cache: "no-store",
       },
     );
-    const envelope = (await res.json().catch(() => null)) as (D1Envelope & {
-      errors?: Array<{ code?: number; message?: string }>;
-      result?: Array<{ success?: boolean; meta?: { changes?: number; last_row_id?: number | string } }>;
-    }) | null;
+    const envelope = (await res.json().catch(() => null)) as
+      | (D1Envelope & {
+          errors?: Array<{ code?: number; message?: string }>;
+          result?: Array<{
+            success?: boolean;
+            meta?: { changes?: number; last_row_id?: number | string };
+          }>;
+        })
+      | null;
     if (!res.ok || !envelope?.success) {
-      const msg = envelope?.errors?.[0]?.message || `D1 request failed (${res.status})`;
+      const msg =
+        envelope?.errors?.[0]?.message || `D1 request failed (${res.status})`;
       return { ok: false, status: res.status || 500, error: msg };
     }
     queryCache.clear();
@@ -258,7 +291,9 @@ function safeParseJson(value: unknown): unknown {
  * Cloudflare D1 (`urban-cowboy-content`). Returns null if D1 is not configured
  * or the route is not mapped so callers fall back to `local-mock-api.ts`.
  */
-export async function handleD1PreviewRequest(request: Request): Promise<Response | null> {
+export async function handleD1PreviewRequest(
+  request: Request,
+): Promise<Response | null> {
   if (!isD1ReadPreviewConfigured()) return null;
 
   const writeHandled = await handleD1WriteRequest(request, d1Driver);
@@ -298,7 +333,9 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
     return json({
       items: locations.map((l) => ({
         ...l,
-        code: str(l.slug || l.id).toUpperCase().replace(/-/g, "_"),
+        code: str(l.slug || l.id)
+          .toUpperCase()
+          .replace(/-/g, "_"),
         active: 1,
       })),
     });
@@ -311,27 +348,40 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
     const roomSql = locParam
       ? "SELECT id, tenant_id, location_id, name, slug, building_id, active FROM room_types WHERE location_id = ? OR location_id IN (SELECT id FROM locations WHERE slug = ?) ORDER BY sort_order ASC, name ASC"
       : "SELECT id, tenant_id, location_id, name, slug, building_id, active FROM room_types ORDER BY sort_order ASC, name ASC";
-    const [locations, buildings, roomTypes, categories, types] = await Promise.all([
-      d1Select("SELECT id, tenant_id, name, full_name, short_name, slug, city, state, time_zone FROM locations ORDER BY name ASC"),
-      d1Select(buildingSql, locParam ? [locParam, locParam] : []),
-      d1Select(roomSql, locParam ? [locParam, locParam] : []),
-      d1Select("SELECT id, tenant_id, name, active FROM amenity_feature_categories ORDER BY sort_order ASC, name ASC"),
-      d1Select("SELECT id, tenant_id, name, active FROM amenity_feature_types ORDER BY sort_order ASC, name ASC"),
-    ]);
+    const [locations, buildings, roomTypes, categories, types] =
+      await Promise.all([
+        d1Select(
+          "SELECT id, tenant_id, name, full_name, short_name, slug, city, state, time_zone FROM locations ORDER BY name ASC",
+        ),
+        d1Select(buildingSql, locParam ? [locParam, locParam] : []),
+        d1Select(roomSql, locParam ? [locParam, locParam] : []),
+        d1Select(
+          "SELECT id, tenant_id, name, active FROM amenity_feature_categories ORDER BY sort_order ASC, name ASC",
+        ),
+        d1Select(
+          "SELECT id, tenant_id, name, active FROM amenity_feature_types ORDER BY sort_order ASC, name ASC",
+        ),
+      ]);
     if (!locations) return null;
     const normalizedLocations: Row[] = locations.map((l) => ({
       ...l,
       tenant_id: optStr(l.tenant_id) ?? TENANT_ID,
-      code: str(l.slug || l.id).toUpperCase().replace(/-/g, "_"),
+      code: str(l.slug || l.id)
+        .toUpperCase()
+        .replace(/-/g, "_"),
       active: 1,
     }));
     const scopedLocations = locParam
-      ? normalizedLocations.filter((l) => str(l.id) === locParam || str(l.slug) === locParam)
+      ? normalizedLocations.filter(
+          (l) => str(l.id) === locParam || str(l.slug) === locParam,
+        )
       : normalizedLocations;
     return json({
       tenantId: TENANT_ID,
       domains: {
-        locations: scopedLocations.length ? scopedLocations : normalizedLocations,
+        locations: scopedLocations.length
+          ? scopedLocations
+          : normalizedLocations,
         buildings: (buildings ?? []).map((b) => ({
           ...b,
           tenant_id: optStr(b.tenant_id) ?? TENANT_ID,
@@ -361,8 +411,12 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
     if (!rows) return null;
     const locations = await d1Select("SELECT id, name, slug FROM locations");
     const buildings = await d1Select("SELECT id, name FROM buildings");
-    const locMap = new Map((locations ?? []).map((l) => [str(l.id), str(l.name)]));
-    const bldMap = new Map((buildings ?? []).map((b) => [str(b.id), str(b.name)]));
+    const locMap = new Map(
+      (locations ?? []).map((l) => [str(l.id), str(l.name)]),
+    );
+    const bldMap = new Map(
+      (buildings ?? []).map((b) => [str(b.id), str(b.name)]),
+    );
     return json({
       items: rows.map((r) => ({
         ...r,
@@ -374,25 +428,45 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/admin/room-lookups") {
-    const [locations, buildings, roomClasses, bedTypes, roomTypeGroups, reviewSources, matchInterests, amenities, policies, physicalRooms] =
-      await Promise.all([
-        d1Select("SELECT id, name, slug FROM locations ORDER BY name ASC"),
-        d1Select("SELECT id, location_id, name, slug, sort_order FROM buildings ORDER BY sort_order ASC, name ASC"),
-        d1Select("SELECT id, name FROM room_classes ORDER BY name ASC"),
-        d1Select("SELECT id, name FROM bed_types ORDER BY name ASC"),
-        d1Select("SELECT id, name FROM room_type_groups ORDER BY name ASC"),
-        d1Select("SELECT id, name FROM review_sources ORDER BY name ASC"),
-        d1Select("SELECT id, name FROM match_interests ORDER BY name ASC"),
-        d1Select("SELECT id, name, category_id, image_name FROM amenities_features ORDER BY sort_order ASC, name ASC"),
-        d1Select("SELECT id, name, type_id, short_description FROM policies ORDER BY sort_order ASC, name ASC"),
-        d1Select("SELECT id, location_id, name, room_type_id FROM rooms ORDER BY name ASC"),
-      ]);
+    const [
+      locations,
+      buildings,
+      roomClasses,
+      bedTypes,
+      roomTypeGroups,
+      reviewSources,
+      matchInterests,
+      amenities,
+      policies,
+      physicalRooms,
+    ] = await Promise.all([
+      d1Select("SELECT id, name, slug FROM locations ORDER BY name ASC"),
+      d1Select(
+        "SELECT id, location_id, name, slug, sort_order FROM buildings ORDER BY sort_order ASC, name ASC",
+      ),
+      d1Select("SELECT id, name FROM room_classes ORDER BY name ASC"),
+      d1Select("SELECT id, name FROM bed_types ORDER BY name ASC"),
+      d1Select("SELECT id, name FROM room_type_groups ORDER BY name ASC"),
+      d1Select("SELECT id, name FROM review_sources ORDER BY name ASC"),
+      d1Select("SELECT id, name FROM match_interests ORDER BY name ASC"),
+      d1Select(
+        "SELECT id, name, category_id, image_name FROM amenities_features ORDER BY sort_order ASC, name ASC",
+      ),
+      d1Select(
+        "SELECT id, name, type_id, short_description FROM policies ORDER BY sort_order ASC, name ASC",
+      ),
+      d1Select(
+        "SELECT id, location_id, name, room_type_id FROM rooms ORDER BY name ASC",
+      ),
+    ]);
     if (!locations) return null;
     return json({
       properties: locations.map((l) => ({
         id: str(l.id),
         name: str(l.name),
-        code: str(l.slug || l.id).toUpperCase().replace(/-/g, "_"),
+        code: str(l.slug || l.id)
+          .toUpperCase()
+          .replace(/-/g, "_"),
         slug: str(l.slug),
       })),
       buildings: (buildings ?? []).map((b) => ({
@@ -400,7 +474,9 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
         property_id: str(b.location_id),
         location_id: str(b.location_id),
         name: str(b.name),
-        code: str(b.slug || b.id).toUpperCase().replace(/-/g, "_"),
+        code: str(b.slug || b.id)
+          .toUpperCase()
+          .replace(/-/g, "_"),
         slug: str(b.slug),
         sort_order: num(b.sort_order),
       })),
@@ -429,10 +505,20 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   const roomDetailMatch = pathname.match(/^\/api\/admin\/rooms\/([^/]+)$/);
   if (roomDetailMatch) {
     const id = decodeURIComponent(roomDetailMatch[1]);
-    const rooms = await d1Select("SELECT * FROM room_types WHERE id = ? LIMIT 1", [id]);
+    const rooms = await d1Select(
+      "SELECT * FROM room_types WHERE id = ? LIMIT 1",
+      [id],
+    );
     if (!rooms || !rooms.length) return null;
     const room = rooms[0];
-    const [amenities, policies, reviews, propertyRooms, placements, sourceMeta] = await Promise.all([
+    const [
+      amenities,
+      policies,
+      reviews,
+      propertyRooms,
+      placements,
+      sourceMeta,
+    ] = await Promise.all([
       d1Select(
         "SELECT af.id, af.name, af.category_id, rta.display_order, rta.excluded FROM room_type_amenities rta JOIN amenities_features af ON af.id = rta.amenity_id WHERE rta.room_type_id = ? ORDER BY rta.display_order ASC",
         [id],
@@ -441,13 +527,21 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
         "SELECT p.id, p.name, p.type_id FROM room_type_policies rtp JOIN policies p ON p.id = rtp.policy_id WHERE rtp.room_type_id = ?",
         [id],
       ),
-      d1Select("SELECT * FROM room_type_reviews WHERE room_type_id = ? LIMIT 25", [id]),
-      d1Select("SELECT * FROM rooms WHERE room_type_id = ? ORDER BY name ASC", [id]),
+      d1Select(
+        "SELECT * FROM room_type_reviews WHERE room_type_id = ? LIMIT 25",
+        [id],
+      ),
+      d1Select("SELECT * FROM rooms WHERE room_type_id = ? ORDER BY name ASC", [
+        id,
+      ]),
       d1Select(
         "SELECT mp.id, mp.media_asset_id, mp.placement_type, mp.display_order, mp.alt_text_override, mp.caption_override, ma.squarespace_url, ma.original_filename, ma.alt_text FROM media_placements mp LEFT JOIN media_assets ma ON ma.id = mp.media_asset_id WHERE mp.target_table = 'room_types' AND mp.target_id = ? ORDER BY mp.display_order ASC",
         [id],
       ),
-      d1Select("SELECT * FROM room_type_source_metadata WHERE room_type_id = ? LIMIT 1", [id]),
+      d1Select(
+        "SELECT * FROM room_type_source_metadata WHERE room_type_id = ? LIMIT 1",
+        [id],
+      ),
     ]);
     return json({
       room,
@@ -457,7 +551,8 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
         url: optStr(p.squarespace_url),
         sourceUrl: optStr(p.squarespace_url),
         caption: optStr(p.caption_override) ?? optStr(p.original_filename),
-        altText: optStr(p.alt_text_override) ?? optStr(p.alt_text) ?? str(room.name),
+        altText:
+          optStr(p.alt_text_override) ?? optStr(p.alt_text) ?? str(room.name),
         displayOrder: num(p.display_order, idx),
         isPrimary: idx === 0,
       })),
@@ -480,12 +575,17 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
     });
   }
 
-  const propEditorMatch = pathname.match(/^\/api\/admin\/property-editor\/(locations|buildings)\/([^/]+)$/);
+  const propEditorMatch = pathname.match(
+    /^\/api\/admin\/property-editor\/(locations|buildings)\/([^/]+)$/,
+  );
   if (propEditorMatch) {
     const [, entity, rawId] = propEditorMatch;
     const id = decodeURIComponent(rawId);
     const table = entity === "locations" ? "locations" : "buildings";
-    const rows = await d1Select(`SELECT * FROM ${table} WHERE id = ? OR slug = ? LIMIT 1`, [id, id]);
+    const rows = await d1Select(
+      `SELECT * FROM ${table} WHERE id = ? OR slug = ? LIMIT 1`,
+      [id, id],
+    );
     if (!rows || !rows.length) return null;
     const row = rows[0];
     const placements = await d1Select(
@@ -540,13 +640,19 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
 
   if (pathname === "/api/admin/amenities-features") {
     const [rows, categories, types, locations] = await Promise.all([
-      d1Select("SELECT * FROM amenities_features ORDER BY sort_order ASC, name ASC"),
+      d1Select(
+        "SELECT * FROM amenities_features ORDER BY sort_order ASC, name ASC",
+      ),
       d1Select("SELECT id, name FROM amenity_feature_categories"),
       d1Select("SELECT id, name FROM amenity_feature_types"),
-      d1Select("SELECT amenity_feature_id, location_id, enabled FROM amenity_feature_locations"),
+      d1Select(
+        "SELECT amenity_feature_id, location_id, enabled FROM amenity_feature_locations",
+      ),
     ]);
     if (!rows) return null;
-    const catMap = new Map((categories ?? []).map((c) => [str(c.id), str(c.name)]));
+    const catMap = new Map(
+      (categories ?? []).map((c) => [str(c.id), str(c.name)]),
+    );
     const typeMap = new Map((types ?? []).map((t) => [str(t.id), str(t.name)]));
     const locMap = new Map<string, string[]>();
     for (const link of locations ?? []) {
@@ -589,7 +695,13 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
       "SELECT id, name, slug, category, status, is_global, view_box, created_at, updated_at FROM icons ORDER BY name ASC",
     );
     if (!rows) return null;
-    const categories = [...new Set(rows.map((r) => optStr(r.category)).filter((c): c is string => Boolean(c)))];
+    const categories = [
+      ...new Set(
+        rows
+          .map((r) => optStr(r.category))
+          .filter((c): c is string => Boolean(c)),
+      ),
+    ];
     return json({
       items: rows.map((r) => ({
         ...r,
@@ -601,7 +713,10 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/admin/media") {
-    const limitParam = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 100) || 100, 1), 250);
+    const limitParam = Math.min(
+      Math.max(Number(url.searchParams.get("limit") ?? 100) || 100, 1),
+      250,
+    );
     const rows = await d1Select(
       "SELECT id, location_id, kind, original_filename, squarespace_asset_id, squarespace_url, width, height, alt_text, created_at, updated_at FROM media_assets ORDER BY updated_at DESC, created_at DESC LIMIT ?",
       [limitParam],
@@ -630,9 +745,13 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
 
   if (pathname === "/api/admin/policies/lookups") {
     const [policyTypes, locations, rates] = await Promise.all([
-      d1Select("SELECT id AS code, name, active FROM policy_types ORDER BY sort_order ASC, name ASC"),
+      d1Select(
+        "SELECT id AS code, name, active FROM policy_types ORDER BY sort_order ASC, name ASC",
+      ),
       d1Select("SELECT id, name, slug FROM locations ORDER BY name ASC"),
-      d1Select("SELECT id, name, location_id FROM rates ORDER BY sort_order ASC, name ASC"),
+      d1Select(
+        "SELECT id, name, location_id FROM rates ORDER BY sort_order ASC, name ASC",
+      ),
     ]);
     if (!locations) return null;
     return json({
@@ -675,7 +794,11 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
         const av = linkMap.get(str(p.id)) ?? [];
         return {
           ...p,
-          availability_scope: boolFlag(p.is_global) ? "all" : av.length ? "selected" : "unknown",
+          availability_scope: boolFlag(p.is_global)
+            ? "all"
+            : av.length
+              ? "selected"
+              : "unknown",
           availability_locations: av,
         };
       }),
@@ -696,28 +819,55 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/content/policy-language") {
-    const rows = await d1Select("SELECT copy_key, default_text, custom_text FROM app_copy");
+    const rows = await d1Select(
+      "SELECT copy_key, default_text, custom_text FROM app_copy",
+    );
     if (!rows || !rows.length) return null;
-    const byKey = new Map(rows.map((r) => [str(r.copy_key), optStr(r.custom_text) ?? str(r.default_text)]));
+    const byKey = new Map(
+      rows.map((r) => [
+        str(r.copy_key),
+        optStr(r.custom_text) ?? str(r.default_text),
+      ]),
+    );
     const pick = (k: string, fallback: string) => byKey.get(k) || fallback;
     return json({
       language: {
         refundableLanguage: pick("policy_milestone_1_title", "Full refund"),
-        refundableLanguageSubTitle: pick("policy_milestone_1_subtitle", "Cancel and get your deposit back"),
-        partiallyRefundableLanguage: pick("policy_milestone_2_title", "Deposit kept"),
-        partiallyRefundableLanguageSubTitle: pick("policy_milestone_2_subtitle", "Cancellation fee applies"),
+        refundableLanguageSubTitle: pick(
+          "policy_milestone_1_subtitle",
+          "Cancel and get your deposit back",
+        ),
+        partiallyRefundableLanguage: pick(
+          "policy_milestone_2_title",
+          "Deposit kept",
+        ),
+        partiallyRefundableLanguageSubTitle: pick(
+          "policy_milestone_2_subtitle",
+          "Cancellation fee applies",
+        ),
         nonRefundableLanguage: pick("policy_milestone_3_title", "Nothing back"),
-        nonRefundableLanguageSubTitle: pick("policy_milestone_3_subtitle", "Stay is fully paid and locked"),
+        nonRefundableLanguageSubTitle: pick(
+          "policy_milestone_3_subtitle",
+          "Stay is fully paid and locked",
+        ),
         atTimeOfBooking: pick("policy_deposit_due_now_title", "Due today"),
-        atTimeOfBookingSubTitle: pick("policy_deposit_due_now_subtitle", "Amount charged once confirmed"),
+        atTimeOfBookingSubTitle: pick(
+          "policy_deposit_due_now_subtitle",
+          "Amount charged once confirmed",
+        ),
         nextDueDate: pick("policy_deposit_next_due_title", "Final payment"),
-        nextDueDateSubTitle: pick("policy_deposit_next_due_subtitle", "Remaining amount due"),
+        nextDueDateSubTitle: pick(
+          "policy_deposit_next_due_subtitle",
+          "Remaining amount due",
+        ),
       },
     });
   }
 
   if (pathname === "/api/content/offers") {
-    const rows = await d1Select("SELECT * FROM rates ORDER BY sort_order ASC, name ASC");
+    const rows = await d1Select(
+      "SELECT * FROM rates ORDER BY sort_order ASC, name ASC",
+    );
     if (!rows) return null;
     return json({
       items: rows.map((r) => ({
@@ -730,9 +880,13 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/d1/add-ons") {
-    const rows = await d1Select("SELECT * FROM extras ORDER BY sort_order ASC, name ASC");
+    const rows = await d1Select(
+      "SELECT * FROM extras ORDER BY sort_order ASC, name ASC",
+    );
     if (!rows) return null;
-    const links = await d1Select("SELECT extra_id, location_id FROM location_extras").catch(() => null);
+    const links = await d1Select(
+      "SELECT extra_id, location_id FROM location_extras",
+    ).catch(() => null);
     const linkMap = new Map<string, string[]>();
     for (const l of links ?? []) {
       const eid = str(l.extra_id);
@@ -760,7 +914,9 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/content/upgrades") {
-    const rows = await d1Select("SELECT * FROM upgrades ORDER BY priority ASC, name ASC");
+    const rows = await d1Select(
+      "SELECT * FROM upgrades ORDER BY priority ASC, name ASC",
+    );
     if (!rows) return null;
     return json({
       items: rows.map((u) => ({
@@ -778,21 +934,39 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/admin/outlet-types") {
-    const rows = await d1Select("SELECT id, name FROM outlet_types ORDER BY sort_order ASC, name ASC");
+    const rows = await d1Select(
+      "SELECT id, name FROM outlet_types ORDER BY sort_order ASC, name ASC",
+    );
     if (!rows) return null;
-    return json({ types: rows.map((r) => ({ id: str(r.id), code: str(r.id), name: str(r.name) })) });
+    return json({
+      types: rows.map((r) => ({
+        id: str(r.id),
+        code: str(r.id),
+        name: str(r.name),
+      })),
+    });
   }
 
   if (pathname === "/api/admin/events") {
-    const rows = await d1Select("SELECT * FROM events ORDER BY starts_at DESC, title ASC LIMIT 100");
+    const rows = await d1Select(
+      "SELECT * FROM events ORDER BY starts_at DESC, title ASC LIMIT 100",
+    );
     if (!rows) return null;
     return json({ events: rows, items: rows });
   }
 
   if (pathname === "/api/admin/themes") {
-    const rows = await d1Select("SELECT * FROM rate_card_themes ORDER BY name ASC");
+    const rows = await d1Select(
+      "SELECT * FROM rate_card_themes ORDER BY name ASC",
+    );
     if (!rows) return null;
-    return json({ themes: rows, items: rows, colors: [], fonts: [], fontPairs: [] });
+    return json({
+      themes: rows,
+      items: rows,
+      colors: [],
+      fonts: [],
+      fontPairs: [],
+    });
   }
 
   if (pathname === "/api/admin/audit-logs") {
@@ -800,19 +974,27 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
       "SELECT id, actor, action, target_type, target_id, metadata_json, created_at FROM audit_logs ORDER BY created_at DESC LIMIT 100",
     );
     if (!rows) return null;
-    const actions = [...new Set(rows.map((r) => str(r.action)).filter(Boolean))];
-    const targetTypes = [...new Set(rows.map((r) => str(r.target_type)).filter(Boolean))];
+    const actions = [
+      ...new Set(rows.map((r) => str(r.action)).filter(Boolean)),
+    ];
+    const targetTypes = [
+      ...new Set(rows.map((r) => str(r.target_type)).filter(Boolean)),
+    ];
     return json({
       tenantId: TENANT_ID,
       scope: locParam ? "property" : "portfolio",
       items: rows.map((r) => {
-        const meta = safeParseJson(r.metadata_json) as Record<string, unknown> | null;
+        const meta = safeParseJson(r.metadata_json) as Record<
+          string,
+          unknown
+        > | null;
         return {
           id: str(r.id),
           action: str(r.action),
           targetType: str(r.target_type),
           targetId: str(r.target_id),
-          targetLabel: typeof meta?.label === "string" ? meta.label : str(r.target_id),
+          targetLabel:
+            typeof meta?.label === "string" ? meta.label : str(r.target_id),
           actor: str(r.actor),
           redactedKeys: [],
           createdAt: str(r.created_at),
@@ -830,17 +1012,28 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
     if (!rows) return null;
     const now = Date.now();
     const items = rows.map((r) => {
-      const payload = safeParseJson(r.payload_json) as Record<string, unknown> | null;
+      const payload = safeParseJson(r.payload_json) as Record<
+        string,
+        unknown
+      > | null;
       const syncedAt = optStr(r.synced_at);
-      const ageHours = syncedAt ? Math.max(0, Math.round((now - Date.parse(syncedAt)) / 3_600_000)) : 0;
+      const ageHours = syncedAt
+        ? Math.max(0, Math.round((now - Date.parse(syncedAt)) / 3_600_000))
+        : 0;
       const stale = ageHours > 24;
       return {
         id: str(r.id),
         referenceType: str(r.reference_type),
         referenceId: str(r.reference_id),
-        internalName: typeof payload?.name === "string" ? payload.name : str(r.reference_id),
+        internalName:
+          typeof payload?.name === "string"
+            ? payload.name
+            : str(r.reference_id),
         internalId: str(r.reference_id),
-        mewsName: typeof payload?.name === "string" ? payload.name : str(r.reference_id),
+        mewsName:
+          typeof payload?.name === "string"
+            ? payload.name
+            : str(r.reference_id),
         mewsId: str(r.reference_id),
         status: stale ? "stale" : "healthy",
         mappingStatus: "mapped",
@@ -879,12 +1072,19 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
 
   if (pathname === "/api/admin/users") {
     const [users, locations, userLocRows] = await Promise.all([
-      d1Select("SELECT id, email, display_name, role, status, is_global, last_sign_in_at FROM users ORDER BY email ASC"),
+      d1Select(
+        "SELECT id, email, display_name, role, status, is_global, last_sign_in_at FROM users ORDER BY email ASC",
+      ),
       d1Select("SELECT id, name, slug FROM locations ORDER BY name ASC"),
-      d1Select("SELECT ul.user_id, ul.location_id, l.name, l.slug FROM user_locations ul LEFT JOIN locations l ON l.id = ul.location_id").catch(() => null),
+      d1Select(
+        "SELECT ul.user_id, ul.location_id, l.name, l.slug FROM user_locations ul LEFT JOIN locations l ON l.id = ul.location_id",
+      ).catch(() => null),
     ]);
     if (!users) return null;
-    const locByUser = new Map<string, Array<{ id: string; name: string; slug: string }>>();
+    const locByUser = new Map<
+      string,
+      Array<{ id: string; name: string; slug: string }>
+    >();
     for (const row of userLocRows ?? []) {
       const uid = str(row.user_id);
       const list = locByUser.get(uid) ?? [];
@@ -922,22 +1122,32 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/admin/recovery/campaigns") {
-    const rows = await d1Select("SELECT * FROM recovery_campaigns ORDER BY created_at DESC LIMIT 50");
+    const rows = await d1Select(
+      "SELECT * FROM recovery_campaigns ORDER BY created_at DESC LIMIT 50",
+    );
     if (!rows) return null;
     return json({ campaigns: rows, items: rows });
   }
 
   if (pathname === "/api/admin/recovery/carts") {
-    const rows = await d1Select("SELECT session_id, reservation_id, status, recovered_value, created_at, updated_at FROM cart_abandonments ORDER BY created_at DESC LIMIT 50");
+    const rows = await d1Select(
+      "SELECT session_id, reservation_id, status, recovered_value, created_at, updated_at FROM cart_abandonments ORDER BY created_at DESC LIMIT 50",
+    );
     if (!rows) return null;
     return json({ carts: rows, items: rows });
   }
 
   if (pathname === "/api/admin/system-users") {
     const [users, accessRows, permRows] = await Promise.all([
-      d1Select("SELECT id, email, external_subject, display_name, role_id, status FROM system_users ORDER BY email ASC"),
-      d1Select("SELECT id, system_user_id, tenant_id, access_mode FROM system_user_tenant_access"),
-      d1Select("SELECT access_id, permission_id FROM system_user_tenant_permissions"),
+      d1Select(
+        "SELECT id, email, external_subject, display_name, role_id, status FROM system_users ORDER BY email ASC",
+      ),
+      d1Select(
+        "SELECT id, system_user_id, tenant_id, access_mode FROM system_user_tenant_access",
+      ),
+      d1Select(
+        "SELECT access_id, permission_id FROM system_user_tenant_permissions",
+      ),
     ]);
     if (!users) return null;
     const permsByAccess = new Map<string, string[]>();
@@ -954,7 +1164,8 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
         assignments.push({
           system_user_id: str(a.system_user_id),
           tenant_id: str(a.tenant_id),
-          access_mode: str(a.access_mode) === "delegated" ? "delegated" : "read",
+          access_mode:
+            str(a.access_mode) === "delegated" ? "delegated" : "read",
           permission_id: null,
         });
       } else {
@@ -962,7 +1173,8 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
           assignments.push({
             system_user_id: str(a.system_user_id),
             tenant_id: str(a.tenant_id),
-            access_mode: str(a.access_mode) === "delegated" ? "delegated" : "read",
+            access_mode:
+              str(a.access_mode) === "delegated" ? "delegated" : "read",
             permission_id: pid,
           });
         }
@@ -972,19 +1184,25 @@ export async function handleD1PreviewRequest(request: Request): Promise<Response
   }
 
   if (pathname === "/api/admin/system-roles") {
-    const rows = await d1Select("SELECT id, code, name, description, active FROM system_roles ORDER BY name ASC");
+    const rows = await d1Select(
+      "SELECT id, code, name, description, active FROM system_roles ORDER BY name ASC",
+    );
     if (!rows) return null;
     return json({ items: rows });
   }
 
   if (pathname === "/api/admin/system-tenants") {
-    const rows = await d1Select("SELECT id, slug, name, created_at FROM tenants ORDER BY name ASC");
+    const rows = await d1Select(
+      "SELECT id, slug, name, created_at FROM tenants ORDER BY name ASC",
+    );
     if (!rows) return null;
     return json({ items: rows });
   }
 
   if (pathname === "/api/admin/system-permissions") {
-    const rows = await d1Select("SELECT id, code, name, description, active FROM system_permissions ORDER BY name ASC");
+    const rows = await d1Select(
+      "SELECT id, code, name, description, active FROM system_permissions ORDER BY name ASC",
+    );
     if (!rows) return null;
     return json({ items: rows });
   }

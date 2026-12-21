@@ -8,13 +8,22 @@ type FormFieldProps = {
   children: React.ReactNode;
 };
 
-export const FormField = ({ label, helperText, error, id, children }: FormFieldProps) => {
+export const FormField = ({
+  label,
+  helperText,
+  error,
+  id,
+  children,
+}: FormFieldProps) => {
   const helperId = id ? `${id}-helper` : undefined;
   const errorId = id ? `${id}-error` : undefined;
   return (
     <div className="flex flex-col gap-ap-2">
       {label ? (
-        <label htmlFor={id} className="font-ap-sans text-ap-sm text-ap-text-primary">
+        <label
+          htmlFor={id}
+          className="font-ap-sans text-ap-sm text-ap-text-primary"
+        >
           {label}
         </label>
       ) : null}
@@ -25,7 +34,11 @@ export const FormField = ({ label, helperText, error, id, children }: FormFieldP
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} role="alert" className="font-ap-sans text-ap-xs text-ap-status-danger-text">
+        <p
+          id={errorId}
+          role="alert"
+          className="font-ap-sans text-ap-xs text-ap-status-danger-text"
+        >
           {error}
         </p>
       ) : null}
@@ -49,35 +62,39 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       />
       {suffix ? <span className="text-ap-text-muted">{suffix}</span> : null}
     </div>
-  )
+  ),
 );
 Input.displayName = "Input";
 
-export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  ({ className = "", ...props }, ref) => (
-    <textarea
-      ref={ref}
-      className={`w-full rounded-ap-md border border-ap-border-subtle bg-ap-bg-surface px-ap-3 py-2 font-ap-sans text-ap-base text-ap-text-primary placeholder:text-ap-text-muted focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ap-accent-focus ${className}`.trim()}
-      {...props}
-    />
-  )
-);
+export const Textarea = React.forwardRef<
+  HTMLTextAreaElement,
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>
+>(({ className = "", ...props }, ref) => (
+  <textarea
+    ref={ref}
+    className={`w-full rounded-ap-md border border-ap-border-subtle bg-ap-bg-surface px-ap-3 py-2 font-ap-sans text-ap-base text-ap-text-primary placeholder:text-ap-text-muted focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ap-accent-focus ${className}`.trim()}
+    {...props}
+  />
+));
 Textarea.displayName = "Textarea";
 
-export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
-  ({ className = "", children, ...props }, ref) => (
-    <select
-      ref={ref}
-      className={`h-10 w-full rounded-ap-md border border-ap-border-subtle bg-ap-bg-surface px-ap-3 font-ap-sans text-ap-base text-ap-text-primary focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ap-accent-focus ${className}`.trim()}
-      {...props}
-    >
-      {children}
-    </select>
-  )
-);
+export const Select = React.forwardRef<
+  HTMLSelectElement,
+  React.SelectHTMLAttributes<HTMLSelectElement>
+>(({ className = "", children, ...props }, ref) => (
+  <select
+    ref={ref}
+    className={`h-10 w-full rounded-ap-md border border-ap-border-subtle bg-ap-bg-surface px-ap-3 font-ap-sans text-ap-base text-ap-text-primary focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ap-accent-focus ${className}`.trim()}
+    {...props}
+  >
+    {children}
+  </select>
+));
 Select.displayName = "Select";
 
-type CheckboxProps = React.InputHTMLAttributes<HTMLInputElement> & { label?: React.ReactNode };
+type CheckboxProps = React.InputHTMLAttributes<HTMLInputElement> & {
+  label?: React.ReactNode;
+};
 
 export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   ({ label, className = "", ...props }, ref) => (
@@ -90,7 +107,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       />
       {label}
     </label>
-  )
+  ),
 );
 Checkbox.displayName = "Checkbox";
 
@@ -105,11 +122,13 @@ export const Radio = React.forwardRef<HTMLInputElement, CheckboxProps>(
       />
       {label}
     </label>
-  )
+  ),
 );
 Radio.displayName = "Radio";
 
-type SwitchProps = React.InputHTMLAttributes<HTMLInputElement> & { label?: React.ReactNode };
+type SwitchProps = React.InputHTMLAttributes<HTMLInputElement> & {
+  label?: React.ReactNode;
+};
 
 export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
   ({ label, className = "", ...props }, ref) => (
@@ -118,11 +137,12 @@ export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
         ref={ref}
         type="checkbox"
         role="switch"
+        aria-checked={Boolean(props.checked ?? props.defaultChecked)}
         className={`h-5 w-9 rounded-ap-full border border-ap-border-subtle bg-ap-bg-surface-subtle accent-ap-accent-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-ap-accent-focus ${className}`.trim()}
         {...props}
       />
       {label}
     </label>
-  )
+  ),
 );
 Switch.displayName = "Switch";

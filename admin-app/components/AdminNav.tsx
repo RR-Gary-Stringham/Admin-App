@@ -19,9 +19,12 @@ export function AdminNav() {
   return (
     <nav aria-label="Admin sections" className="border-b border-border">
       <ul className="mx-auto flex max-w-5xl flex-wrap gap-1 px-4 py-2">
-        {DASHBOARD_NAV.filter((item) =>
-          ["content", "commercial", "operations", "admin"].includes(item.group) &&
-          (rateCardsEnabled || item.id !== "themes"),
+        {DASHBOARD_NAV.filter(
+          (item) =>
+            ["content", "commercial", "operations", "admin"].includes(
+              item.group,
+            ) &&
+            (rateCardsEnabled || item.id !== "themes"),
         ).map((item) => (
           <li key={item.id}>
             <Link
@@ -39,7 +42,9 @@ export function AdminNav() {
           </li>
         ))}
       </ul>
-      <span className="sr-only">{DASHBOARD_NAV_GROUPS.map((g) => g.label).join(", ")}</span>
+      <span className="sr-only">
+        {DASHBOARD_NAV_GROUPS.map((g) => g.label).join(", ")}
+      </span>
     </nav>
   );
 }

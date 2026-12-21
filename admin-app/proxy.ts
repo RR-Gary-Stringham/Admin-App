@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { isLocalPreviewEnabled } from "./lib/preview-auth.ts";
 
 /**
@@ -25,7 +25,9 @@ export function proxy(request: NextRequest) {
   }
 
   const assertion = request.headers.get("cf-access-jwt-assertion")?.trim();
-  const bearer = /^Bearer\s+(.+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+  const bearer = /^Bearer\s+(.+)$/i.exec(
+    request.headers.get("authorization") ?? "",
+  )?.[1];
   if (assertion || bearer?.trim()) return response;
 
   const login = request.nextUrl.clone();

@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -8,6 +6,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@components/ui/breadcrumb.tsx";
+import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "../../lib/utils.ts";
 
 type Children = { children: ReactNode; className?: string };
@@ -18,7 +18,11 @@ export interface BreadcrumbSegment {
   onClick?: () => void;
 }
 
-export function AdminBreadcrumb({ items }: { items: readonly BreadcrumbSegment[] }) {
+export function AdminBreadcrumb({
+  items,
+}: {
+  items: readonly BreadcrumbSegment[];
+}) {
   if (!items.length) return null;
 
   return (
@@ -26,9 +30,12 @@ export function AdminBreadcrumb({ items }: { items: readonly BreadcrumbSegment[]
       <BreadcrumbList className="gap-1.5 text-xs sm:gap-2">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
-          const isInteractive = !isLast && (Boolean(item.href) || Boolean(item.onClick));
+          const isInteractive =
+            !isLast && (Boolean(item.href) || Boolean(item.onClick));
           return (
-            <Fragment key={`${item.label}-${idx}`}>
+            <Fragment
+              key={item.href ? `${item.label}-${item.href}` : item.label}
+            >
               {idx > 0 && (
                 <BreadcrumbSeparator className="text-muted-foreground/60">
                   |
@@ -76,7 +83,10 @@ export function AdminBreadcrumb({ items }: { items: readonly BreadcrumbSegment[]
 
 export function PageStack({ children, className }: Children) {
   return (
-    <div data-slot="page-stack" className={cn("flex min-w-0 flex-col gap-6", className)}>
+    <div
+      data-slot="page-stack"
+      className={cn("flex min-w-0 flex-col gap-6", className)}
+    >
       {children}
     </div>
   );
@@ -99,7 +109,9 @@ export function PageHeader({
       className="flex min-w-0 flex-wrap items-start justify-between gap-4 pb-2"
     >
       <div className="min-w-0 space-y-2">
-        {breadcrumb && breadcrumb.length > 0 && <AdminBreadcrumb items={breadcrumb} />}
+        {breadcrumb && breadcrumb.length > 0 && (
+          <AdminBreadcrumb items={breadcrumb} />
+        )}
         <h1 className="break-words font-(family-name:--ap-font-headline) text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {title}
         </h1>
@@ -109,14 +121,28 @@ export function PageHeader({
           </p>
         )}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      )}
     </header>
   );
 }
 
-export function CollectionLayout({ children, label }: { children: ReactNode; label: string }) {
+export function CollectionLayout({
+  children,
+  label,
+}: {
+  children: ReactNode;
+  label: string;
+}) {
   return (
-    <section data-slot="collection-layout" aria-label={label} className="min-w-0 space-y-4">
+    <section
+      data-slot="collection-layout"
+      aria-label={label}
+      className="min-w-0 space-y-4"
+    >
       {children}
     </section>
   );
@@ -124,13 +150,22 @@ export function CollectionLayout({ children, label }: { children: ReactNode; lab
 
 export function CollectionToolbar({ children }: Children) {
   return (
-    <div data-slot="collection-toolbar" className="flex min-w-0 flex-wrap items-end gap-3">
+    <div
+      data-slot="collection-toolbar"
+      className="flex min-w-0 flex-wrap items-end gap-3"
+    >
       {children}
     </div>
   );
 }
 
-export function CollectionGrid({ children, cards }: { children: ReactNode; cards: boolean }) {
+export function CollectionGrid({
+  children,
+  cards,
+}: {
+  children: ReactNode;
+  cards: boolean;
+}) {
   return (
     <div
       data-slot="collection-grid"
@@ -173,7 +208,9 @@ export function RecordContext({
     <aside
       data-slot="record-context"
       aria-label={label}
-      className={split ? "min-w-0 space-y-4" : "grid min-w-0 gap-4 md:grid-cols-3"}
+      className={
+        split ? "min-w-0 space-y-4" : "grid min-w-0 gap-4 md:grid-cols-3"
+      }
     >
       {children}
     </aside>
@@ -190,7 +227,10 @@ export function ConfigurationLayout({ children }: Children) {
 
 export function DashboardLayout({ children, className }: Children) {
   return (
-    <div data-slot="dashboard-layout" className={cn("grid min-w-0 gap-6", className)}>
+    <div
+      data-slot="dashboard-layout"
+      className={cn("grid min-w-0 gap-6", className)}
+    >
       {children}
     </div>
   );

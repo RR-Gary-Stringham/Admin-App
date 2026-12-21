@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  type PropertyScope,
-} from "./blueprint-nav.ts";
+import type { PropertyScope } from "./blueprint-nav.ts";
 
 export interface AdminPropertyContextValue {
   /** Currently selected portfolio property scope */
@@ -25,7 +23,8 @@ export interface AdminPropertyContextValue {
   readonly isSwitchingDelivered: boolean;
 }
 
-const AdminPropertyContext = React.createContext<AdminPropertyContextValue | null>(null);
+const AdminPropertyContext =
+  React.createContext<AdminPropertyContextValue | null>(null);
 
 export interface AdminPropertyProviderProps {
   readonly children: React.ReactNode;
@@ -38,7 +37,12 @@ export interface AdminPropertyProviderProps {
   readonly onPropertyChange?: (property: PropertyScope) => void;
 }
 
-const UNAVAILABLE: PropertyScope = { id: "", name: "Property access unavailable", shortName: "Unavailable", location: "" };
+const UNAVAILABLE: PropertyScope = {
+  id: "",
+  name: "Property access unavailable",
+  shortName: "Unavailable",
+  location: "",
+};
 
 export function AdminPropertyProvider({
   children,
@@ -50,30 +54,60 @@ export function AdminPropertyProvider({
   isSwitchingDelivered = false,
   onPropertyChange,
 }: AdminPropertyProviderProps) {
-  const allowed = React.useMemo(() => properties.filter(p => !authorizedPropertyId || p.id === authorizedPropertyId), [properties, authorizedPropertyId]);
+  const allowed = React.useMemo(
+    () =>
+      properties.filter(
+        (p) => !authorizedPropertyId || p.id === authorizedPropertyId,
+      ),
+    [properties, authorizedPropertyId],
+  );
   const [selectedId, setSelectedId] = React.useState(initialPropertyId);
   // Derive the effective selection during render, never expose a stale grant even for one render.
-  const currentProperty = allowed.find(p => p.id === selectedId) ?? allowed[0] ?? UNAVAILABLE;
+  const currentProperty =
+    allowed.find((p) => p.id === selectedId) ?? allowed[0] ?? UNAVAILABLE;
   const currentPropertyId = currentProperty.id;
-  React.useEffect(() => { if (selectedId !== currentPropertyId) setSelectedId(currentPropertyId); }, [selectedId, currentPropertyId]);
+  React.useEffect(() => {
+    if (selectedId !== currentPropertyId) setSelectedId(currentPropertyId);
+  }, [selectedId, currentPropertyId]);
   const switching = isSwitchingDelivered && allowed.length > 1;
-  const setPropertyId = React.useCallback((id: string) => {
-    if (!switching) return;
-    const target = allowed.find(p => p.id === id);
-    if (!target) return;
-    setSelectedId(target.id);
-    onPropertyChange?.(target);
-  }, [allowed, switching, onPropertyChange]);
+  const setPropertyId = React.useCallback(
+    (id: string) => {
+      if (!switching) return;
+      const target = allowed.find((p) => p.id === id);
+      if (!target) return;
+      setSelectedId(target.id);
+      onPropertyChange?.(target);
+    },
+    [allowed, switching, onPropertyChange],
+  );
   const value: AdminPropertyContextValue = {
-    currentProperty, currentPropertyId, properties: allowed, tenantId: tenantId ?? null, canEdit,
-    setPropertyId, authorizedPropertyId, isSwitchingDelivered: switching,
+    currentProperty,
+    currentPropertyId,
+    properties: allowed,
+    tenantId: tenantId ?? null,
+    canEdit,
+    setPropertyId,
+    authorizedPropertyId,
+    isSwitchingDelivered: switching,
   };
-  return <AdminPropertyContext.Provider value={value}>{children}</AdminPropertyContext.Provider>;
+  return (
+    <AdminPropertyContext.Provider value={value}>
+      {children}
+    </AdminPropertyContext.Provider>
+  );
 }
 
 export function useAdminProperty(): AdminPropertyContextValue {
-  return React.useContext(AdminPropertyContext) ?? {
-    currentProperty: UNAVAILABLE, currentPropertyId: "", properties: [], tenantId: null, canEdit:false,
-    setPropertyId: () => {}, authorizedPropertyId: null, isSwitchingDelivered: false,
-  };
+  return (
+    React.useContext(AdminPropertyContext) ?? {
+      currentProperty: UNAVAILABLE,
+      currentPropertyId: "",
+      properties: [],
+      tenantId: null,
+      canEdit: false,
+      setPropertyId: () => {},
+      authorizedPropertyId: null,
+      isSwitchingDelivered: false,
+    }
+  );
 }

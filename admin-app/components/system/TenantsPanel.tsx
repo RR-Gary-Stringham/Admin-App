@@ -1,11 +1,17 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { LayoutGrid, List, Plus } from "lucide-react";
-import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { Button } from "@components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card.tsx";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@components/ui/card.tsx";
 import { Input } from "@components/ui/input.tsx";
+import { LayoutGrid, List, Plus } from "lucide-react";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 
 interface TenantRow {
   id: string;
@@ -33,7 +39,9 @@ export function TenantsPanel() {
     setLoading(true);
     setError("");
     try {
-      const res = await api.get<{ items: TenantRow[] }>("/api/admin/system-tenants");
+      const res = await api.get<{ items: TenantRow[] }>(
+        "/api/admin/system-tenants",
+      );
       setTenants(Array.isArray(res.items) ? res.items : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -79,10 +87,13 @@ export function TenantsPanel() {
         setNotice(`Tenant "${created.name || form.name}" created.`);
         closeEditor();
       } else if (editing) {
-        await api.patch(`/api/admin/system-tenants/${encodeURIComponent(editing.id)}`, {
-          slug: form.slug.trim(),
-          name: form.name.trim(),
-        });
+        await api.patch(
+          `/api/admin/system-tenants/${encodeURIComponent(editing.id)}`,
+          {
+            slug: form.slug.trim(),
+            name: form.name.trim(),
+          },
+        );
         setNotice(`Tenant "${form.name.trim()}" saved.`);
         closeEditor();
       }
@@ -114,7 +125,10 @@ export function TenantsPanel() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded-md border border-destructive/40 px-4 py-3 text-sm text-destructive">
+          <div
+            role="alert"
+            className="rounded-md border border-destructive/40 px-4 py-3 text-sm text-destructive"
+          >
             {error}
           </div>
         )}
@@ -158,7 +172,9 @@ export function TenantsPanel() {
                     required
                     disabled={busy}
                     value={form.slug}
-                    onChange={(e) => setForm((prev) => ({ ...prev, slug: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, slug: e.target.value }))
+                    }
                     placeholder="urban-cowboy"
                   />
                 </label>
@@ -169,7 +185,9 @@ export function TenantsPanel() {
                     required={creating}
                     disabled={!creating || busy}
                     value={form.id}
-                    onChange={(e) => setForm((prev) => ({ ...prev, id: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, id: e.target.value }))
+                    }
                     placeholder="urban-cowboy"
                     className="font-mono"
                   />
@@ -193,7 +211,12 @@ export function TenantsPanel() {
               </div>
 
               <div className="flex items-center justify-end gap-3 border-t border-border/60 pt-4">
-                <Button type="button" variant="outline" disabled={busy} onClick={closeEditor}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={closeEditor}
+                >
                   Cancel
                 </Button>
                 <Button type="submit" disabled={busy}>
@@ -210,12 +233,18 @@ export function TenantsPanel() {
   return (
     <div className="flex flex-col gap-6">
       {error && (
-        <div role="alert" className="rounded-md border border-destructive/40 px-4 py-3 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/40 px-4 py-3 text-sm text-destructive"
+        >
           {error}
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded-md border border-border bg-card px-4 py-3 text-sm">
+        <div
+          role="status"
+          className="rounded-md border border-border bg-card px-4 py-3 text-sm"
+        >
           {notice}
         </div>
       )}
@@ -230,10 +259,9 @@ export function TenantsPanel() {
           onChange={(e) => setSearch(e.target.value)}
         />
         <div className="flex items-center gap-2">
-          <div
-            role="group"
+          <fieldset
             aria-label="View mode"
-            className="inline-flex items-center rounded-md border border-border bg-background p-0.5"
+            className="m-0 border-0 inline-flex items-center rounded-md border border-border bg-background p-0.5"
           >
             <Button
               type="button"
@@ -255,7 +283,7 @@ export function TenantsPanel() {
               <List className="h-4 w-4" aria-hidden="true" />
               List
             </Button>
-          </div>
+          </fieldset>
           <Button type="button" onClick={() => openEditor(null)}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add tenant
@@ -281,7 +309,9 @@ export function TenantsPanel() {
               className="flex flex-col gap-1.5 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem) text-left text-card-foreground transition-colors hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <strong className="text-base font-semibold">{tenant.name}</strong>
-              <span className="font-mono text-xs text-muted-foreground">{tenant.slug}</span>
+              <span className="font-mono text-xs text-muted-foreground">
+                {tenant.slug}
+              </span>
               <span className="mt-2 text-xs text-muted-foreground">
                 ID: <span className="font-mono">{tenant.id}</span>
               </span>

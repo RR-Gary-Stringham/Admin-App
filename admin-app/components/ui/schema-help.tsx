@@ -1,20 +1,20 @@
 "use client";
 
-import * as React from "react";
-import { Info, Database, Layers } from "lucide-react";
-import { cn } from "../../lib/utils.ts";
+import { Database, Info, Layers } from "lucide-react";
+import type * as React from "react";
 import {
-  TooltipProvider,
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "./tooltip.tsx";
-import {
+  type FieldSchemaInfo,
   getFieldSchema,
   getTableSchema,
-  type FieldSchemaInfo,
   type TableSchemaInfo,
 } from "../../lib/schema-registry.ts";
+import { cn } from "../../lib/utils.ts";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./tooltip.tsx";
 
 export interface SchemaHelpTooltipProps {
   readonly tableName?: string;
@@ -47,7 +47,9 @@ export function SchemaHelpTooltip({
   const resolvedDescription =
     description ??
     schema?.description ??
-    (column ? `Configured ${column.replace(/_/g, " ")} field.` : "Field details");
+    (column
+      ? `Configured ${column.replace(/_/g, " ")} field.`
+      : "Field details");
 
   const resolvedType = sqlType ?? schema?.sqlType;
   const isRequired = required ?? schema?.required;
@@ -93,10 +95,13 @@ export function SchemaHelpTooltip({
               )}
             </div>
           </div>
-          <p className="text-muted-foreground leading-relaxed">{resolvedDescription}</p>
+          <p className="text-muted-foreground leading-relaxed">
+            {resolvedDescription}
+          </p>
           {schema?.relationshipTable ? (
             <p className="text-[11px] text-muted-foreground/80">
-              References: <span className="font-mono">{schema.relationshipTable}</span>
+              References:{" "}
+              <span className="font-mono">{schema.relationshipTable}</span>
             </p>
           ) : null}
         </TooltipContent>
@@ -131,15 +136,15 @@ export function TableDefinitionHeader({
 }: TableDefinitionHeaderProps) {
   const schema: TableSchemaInfo | undefined = getTableSchema(tableName);
 
-  const displayTitle = title ?? schema?.displayName ?? tableName.replace(/_/g, " ").toUpperCase();
+  const displayTitle =
+    title ?? schema?.displayName ?? tableName.replace(/_/g, " ").toUpperCase();
   const displayDescription =
     description ??
     schema?.description ??
     `Authoritative database table definition for ${tableName}.`;
 
   return (
-    <div
-      role="region"
+    <section
       aria-label={`Table definition for ${tableName}`}
       className={cn(
         "rounded-lg border border-border/70 bg-card/60 p-3.5 shadow-2xs backdrop-blur-xs",
@@ -148,7 +153,10 @@ export function TableDefinitionHeader({
     >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <div className="flex items-center gap-2">
-          <Database className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+          <Database
+            className="h-4 w-4 text-primary shrink-0"
+            aria-hidden="true"
+          />
           <h3 className="text-sm font-semibold text-foreground tracking-tight">
             {displayTitle}
           </h3>
@@ -165,10 +173,12 @@ export function TableDefinitionHeader({
                   "rounded px-1.5 py-0.5 text-[10px] font-medium tracking-wide",
                   schema.isLiveTable
                     ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    : "bg-amber-500/10 text-amber-600 dark:text-amber-400",
                 )}
               >
-                {schema.isLiveTable ? "D1 Live Table" : "Blueprint Specification"}
+                {schema.isLiveTable
+                  ? "D1 Live Table"
+                  : "Blueprint Specification"}
               </span>
             )}
             <span className="flex items-center gap-1">
@@ -186,7 +196,7 @@ export function TableDefinitionHeader({
       <p className="mt-1.5 text-xs text-muted-foreground leading-normal">
         {displayDescription}
       </p>
-    </div>
+    </section>
   );
 }
 

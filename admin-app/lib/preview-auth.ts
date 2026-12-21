@@ -15,16 +15,21 @@ export { PREVIEW_EMAIL };
 export const LOCAL_PREVIEW_ENV = "ADMIN_LOCAL_PREVIEW";
 
 /** Vite sets DEV=true in the local dev worker and false in production builds. */
-const viteDev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true;
+const viteDev =
+  (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true;
 
-export function isLocalPreviewEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+export function isLocalPreviewEnabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
   if (env[LOCAL_PREVIEW_ENV] === "0") return false;
   if (env[LOCAL_PREVIEW_ENV] === "1") return true;
   return !env.CF_ACCESS_TEAM_DOMAIN?.trim() && !env.API_BASE_URL?.trim();
 }
 
 /** A deterministic administrator identity for UI work. No credential material. */
-export function previewAdminSession(env: NodeJS.ProcessEnv = process.env): AdminSession {
+export function previewAdminSession(
+  env: NodeJS.ProcessEnv = process.env,
+): AdminSession {
   const tenantId = env.TENANT_ID?.trim() || "urban-cowboy";
   return {
     sub: "local-preview-admin",

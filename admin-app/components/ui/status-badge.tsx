@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import type * as React from "react";
 import { cn } from "../../lib/utils.ts";
 
 export type StatusTone = "published" | "draft" | "unpublished" | "inactive";
@@ -9,7 +9,8 @@ export function resolveStatusTone(label: string): StatusTone {
   const normalized = label.trim().toLowerCase();
   if (/draft|unsaved|pending/.test(normalized)) return "draft";
   if (normalized.startsWith("unpublished")) return "unpublished";
-  if (normalized.startsWith("published") || normalized === "active") return "published";
+  if (normalized.startsWith("published") || normalized === "active")
+    return "published";
   return "inactive";
 }
 
@@ -37,7 +38,8 @@ const TONE_STYLES: Record<StatusTone, { halo: string; dot: string }> = {
   },
 };
 
-export interface StatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+export interface StatusBadgeProps
+  extends React.HTMLAttributes<HTMLSpanElement> {
   label: string;
   tone?: StatusTone;
 }

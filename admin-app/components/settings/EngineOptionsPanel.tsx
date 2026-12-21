@@ -1,24 +1,28 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { Info } from "lucide-react";
-import {
-  ENGINE_OPTION_DEFINITIONS,
-  LAYOUT_OPTIONS,
-  notifyEngineOptionsChanged,
-  type EngineOptionValue,
-} from "@/shared/engine-options";
 import { Button } from "@components/ui/button";
-import { NativeSelect } from "@components/ui/native-select.tsx";
 import { Card } from "@components/ui/card.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@components/ui/tooltip.tsx";
+import { Info } from "lucide-react";
+import { useCallback, useState } from "react";
+import {
+  ENGINE_OPTION_DEFINITIONS,
+  type EngineOptionValue,
+  LAYOUT_OPTIONS,
+  notifyEngineOptionsChanged,
+} from "@/shared/engine-options";
 import type { DashboardApi } from "../../../src/dashboard/api";
-import { EmptyPanel, ErrorPanel, LoadingPanel } from "../../../src/dashboard/states";
+import {
+  EmptyPanel,
+  ErrorPanel,
+  LoadingPanel,
+} from "../../../src/dashboard/states";
 import { useDashboardResource } from "../../../src/dashboard/useDashboardResource";
 
 interface EngineOptionValueState {
@@ -94,7 +98,9 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
   );
   const { data, loading, error, reload } = useDashboardResource(load);
   const [scopeId, setScopeId] = useState<string | null>(null);
-  const [overrides, setOverrides] = useState<Record<string, EngineOptionValueState>>({});
+  const [overrides, setOverrides] = useState<
+    Record<string, EngineOptionValueState>
+  >({});
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -151,7 +157,9 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
       };
 
       if (!locationId) {
-        for (const [propertyId, propertyState] of Object.entries(entry.properties)) {
+        for (const [propertyId, propertyState] of Object.entries(
+          entry.properties,
+        )) {
           if (propertyState.source === "property") continue;
           nextStates[stateKey(entry.settingKey, propertyId)] = savedState;
         }
@@ -170,7 +178,9 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
   if (error) return <ErrorPanel message={error} onRetry={reload} />;
   if (!data) return <EmptyPanel message="Engine options are unavailable." />;
 
-  const entryByKey = new Map(data.definitions.map((entry) => [entry.settingKey, entry]));
+  const entryByKey = new Map(
+    data.definitions.map((entry) => [entry.settingKey, entry]),
+  );
   const visibleDefinitions = ENGINE_OPTION_DEFINITIONS.filter(
     (definition) =>
       entryByKey.has(definition.settingKey) &&
@@ -206,7 +216,9 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
           {groupNames.map((groupName, groupIndex) => (
             <section
               key={groupName}
-              className={groupIndex === 0 ? "" : "mt-8 border-t border-border pt-8"}
+              className={
+                groupIndex === 0 ? "" : "mt-8 border-t border-border pt-8"
+              }
             >
               <h3 className="mb-6 text-lg font-semibold">{groupName}</h3>
 
@@ -215,9 +227,14 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
                   .filter((definition) => definition.groupName === groupName)
                   .map((definition) => {
                     const entry = entryByKey.get(definition.settingKey)!;
-                    const effectiveScopeId = definition.isGlobal ? null : scopeId;
+                    const effectiveScopeId = definition.isGlobal
+                      ? null
+                      : scopeId;
                     const state = resolvedState(entry, effectiveScopeId);
-                    const key = stateKey(definition.settingKey, effectiveScopeId);
+                    const key = stateKey(
+                      definition.settingKey,
+                      effectiveScopeId,
+                    );
                     const pending = pendingKey === key;
 
                     return (
@@ -226,7 +243,9 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
                         className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
                       >
                         <div className="flex min-w-0 items-center gap-2">
-                          <strong className="text-sm">{entry.portalName}</strong>
+                          <strong className="text-sm">
+                            {entry.portalName}
+                          </strong>
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <button
@@ -254,9 +273,8 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
                               }
                             />
                           ) : (
-                            <div
-                              className="flex flex-wrap gap-1"
-                              role="group"
+                            <fieldset
+                              className="m-0 border-0 p-0 flex flex-wrap gap-1"
                               aria-label={`${entry.portalName} layout`}
                             >
                               {LAYOUT_OPTIONS.map((option) => {
@@ -272,11 +290,13 @@ export function EngineOptionsPanel({ api }: { api: DashboardApi }) {
                                       void save(entry, option, effectiveScopeId)
                                     }
                                   >
-                                    {option === "card" ? "Card Layout" : "Photo Layout"}
+                                    {option === "card"
+                                      ? "Card Layout"
+                                      : "Photo Layout"}
                                   </Button>
                                 );
                               })}
-                            </div>
+                            </fieldset>
                           )}
                         </div>
                       </div>

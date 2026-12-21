@@ -1,11 +1,11 @@
 "use client";
 
-import * as React from "react";
 import { LayoutGrid, List, Search, SlidersHorizontal } from "lucide-react";
-import { Input } from "./input.tsx";
+import * as React from "react";
+import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 import { Card, CardContent } from "./card.tsx";
-import { cn } from "../../lib/utils.ts";
+import { Input } from "./input.tsx";
 
 export type CollectionViewMode = "grid" | "list";
 
@@ -87,10 +87,9 @@ export function ResponsiveCollection<T>({
           {headerExtras}
 
           {/* View mode toggle */}
-          <div
-            role="group"
+          <fieldset
             aria-label="View layout toggle"
-            className="flex items-center rounded-md border border-border bg-muted/30 p-0.5"
+            className="m-0 border-0 flex items-center rounded-md border border-border bg-muted/30 p-0.5"
           >
             <Button
               type="button"
@@ -114,7 +113,7 @@ export function ResponsiveCollection<T>({
             >
               <List className="h-3.5 w-3.5" />
             </Button>
-          </div>
+          </fieldset>
 
           {primaryAction}
         </div>
@@ -122,7 +121,7 @@ export function ResponsiveCollection<T>({
 
       {/* Collection items or Empty state */}
       {filteredItems.length === 0 ? (
-        emptyState ?? (
+        (emptyState ?? (
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center p-8 text-center">
               <SlidersHorizontal className="h-8 w-8 text-muted-foreground/60 mb-2" />
@@ -136,7 +135,7 @@ export function ResponsiveCollection<T>({
               </p>
             </CardContent>
           </Card>
-        )
+        ))
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, index) => (

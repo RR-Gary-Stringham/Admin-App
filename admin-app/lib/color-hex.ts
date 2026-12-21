@@ -92,7 +92,10 @@ export function normalizeUppercaseHex(value: unknown): string {
  * Strict enforcement function to be run before database persistence or API submission.
  * Throws InvalidHexColorError if the value cannot be normalized to valid uppercase 6-digit #RRGGBB.
  */
-export function enforceUppercaseHex(value: unknown, fieldName?: string): string {
+export function enforceUppercaseHex(
+  value: unknown,
+  fieldName?: string,
+): string {
   try {
     return normalizeUppercaseHex(value);
   } catch (err) {
@@ -116,11 +119,16 @@ export interface HexValidationResult {
  * Safe validator suitable for form input validation and field error generation.
  * Rejects 8-digit alpha hex and malformed formats with actionable error messages.
  */
-export function validateHexColor(value: unknown, fieldName?: string): HexValidationResult {
+export function validateHexColor(
+  value: unknown,
+  fieldName?: string,
+): HexValidationResult {
   if (typeof value !== "string" || !value.trim()) {
     return {
       isValid: false,
-      error: fieldName ? `"${fieldName}" is required.` : "Hex color is required.",
+      error: fieldName
+        ? `"${fieldName}" is required.`
+        : "Hex color is required.",
     };
   }
 
@@ -129,7 +137,8 @@ export function validateHexColor(value: unknown, fieldName?: string): HexValidat
   if (HEX_8_ALPHA_REGEX.test(trimmed)) {
     return {
       isValid: false,
-      error: "Alpha hex colors (#RRGGBBAA) are not supported. Please use 6-digit #RRGGBB.",
+      error:
+        "Alpha hex colors (#RRGGBBAA) are not supported. Please use 6-digit #RRGGBB.",
     };
   }
 

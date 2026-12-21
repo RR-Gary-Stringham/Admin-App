@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
-import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { useAdminProperty } from "../../lib/property-context.tsx";
 import { Button } from "@components/ui/button";
 import {
   Card,
@@ -14,10 +10,12 @@ import {
 } from "@components/ui/card.tsx";
 import { Input } from "@components/ui/input.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
+import * as React from "react";
+import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
 
-
-const INPUT_CLASS =
-  "w-full";
+const INPUT_CLASS = "w-full";
 
 export function BookingRecoveryAdminPanel({
   api: externalApi,
@@ -28,7 +26,9 @@ export function BookingRecoveryAdminPanel({
   const defaultApi = React.useMemo(
     () =>
       createAdminDashboardApi({
-        locationId: currentProperty.isPortfolio ? undefined : currentProperty.id,
+        locationId: currentProperty.isPortfolio
+          ? undefined
+          : currentProperty.id,
       }),
     [currentProperty.id, currentProperty.isPortfolio],
   );
@@ -101,15 +101,15 @@ export function BookingRecoveryAdminPanel({
     setMessage(null);
     setError(null);
     try {
-      const res = await api.post<{ delivery?: any; idempotentReplay?: boolean }>(
-        "/api/admin/recovery/deliveries",
-        {
-          contactId: deliveryContactId,
-          campaignId: deliveryCampaignId,
-          cartId: deliveryCartId || null,
-          idempotencyKey,
-        },
-      );
+      const res = await api.post<{
+        delivery?: any;
+        idempotentReplay?: boolean;
+      }>("/api/admin/recovery/deliveries", {
+        contactId: deliveryContactId,
+        campaignId: deliveryCampaignId,
+        cartId: deliveryCartId || null,
+        idempotencyKey,
+      });
       setMessage(
         res?.idempotentReplay
           ? "Idempotent replay: existing delivery returned."
@@ -171,7 +171,9 @@ export function BookingRecoveryAdminPanel({
             Messaging & Recovery Campaigns
           </CardTitle>
           <CardDescription className="text-xs">
-            Purpose-specific recovery templates and campaign lifecycle. Encrypted guest contacts, tokens, and reservation links remain restricted.
+            Purpose-specific recovery templates and campaign lifecycle.
+            Encrypted guest contacts, tokens, and reservation links remain
+            restricted.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -218,7 +220,11 @@ export function BookingRecoveryAdminPanel({
                   value={campaignStatus}
                   onChange={(e) =>
                     setCampaignStatus(
-                      e.target.value as "draft" | "active" | "paused" | "archived",
+                      e.target.value as
+                        | "draft"
+                        | "active"
+                        | "paused"
+                        | "archived",
                     )
                   }
                 >
@@ -277,7 +283,8 @@ export function BookingRecoveryAdminPanel({
             Booking Carts & Mews Revalidation
           </CardTitle>
           <CardDescription className="text-xs">
-            Saved guest cart intent, rooms, and extras. Mews remains authoritative for live availability and pricing.
+            Saved guest cart intent, rooms, and extras. Mews remains
+            authoritative for live availability and pricing.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -353,7 +360,8 @@ export function BookingRecoveryAdminPanel({
             Consent-Aware Email Deliveries
           </CardTitle>
           <CardDescription className="text-xs">
-            Idempotent delivery queue gated on purpose-specific guest consent and expiration.
+            Idempotent delivery queue gated on purpose-specific guest consent
+            and expiration.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

@@ -1,39 +1,15 @@
 "use client";
 
-import * as React from "react";
-import Link from "next/link";
-import {
-  Database,
-  ExternalLink,
-  Eye,
-  FileCode,
-  Tag,
-  ShieldAlert,
-  Info,
-  LayoutGrid,
-  Palette,
-} from "lucide-react";
-import { AdminBreadcrumb, PageStack } from "./page-layout.tsx";
-import type { BlueprintPage } from "../../lib/blueprint-nav.ts";
-import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@components/ui/tabs.tsx";
-import { RateCardsPanel } from "../rate-cards/RateCardsPanel.tsx";
-import {
-  OutletsAdminPanel,
-  LocalInsightsAdminPanel,
-} from "../outlets-events/OutletsEventsInsightsPanels.tsx";
-import { BookingRecoveryAdminPanel } from "../recovery/BookingRecoveryAdminPanel.tsx";
-import { AuditLogPanel } from "../audit-sync/AuditLogPanel.tsx";
-import { DataSyncPanel } from "../audit-sync/DataSyncPanel.tsx";
+import { BottomActionBar } from "@components/ui/bottom-action-bar.tsx";
+import { Button } from "@components/ui/button";
 import {
   Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
 } from "@components/ui/card.tsx";
-import { Button } from "@components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -43,9 +19,38 @@ import {
   DialogTitle,
 } from "@components/ui/dialog.tsx";
 import { ResponsiveCollection } from "@components/ui/responsive-collection.tsx";
-import { BottomActionBar } from "@components/ui/bottom-action-bar.tsx";
-import { getSectionTable } from "../../lib/schema-registry.ts";
 import { TableDefinitionHeader } from "@components/ui/schema-help.tsx";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@components/ui/tabs.tsx";
+import {
+  Database,
+  ExternalLink,
+  Eye,
+  FileCode,
+  Info,
+  LayoutGrid,
+  Palette,
+  ShieldAlert,
+  Tag,
+} from "lucide-react";
+import Link from "next/link";
+import * as React from "react";
+import type { BlueprintPage } from "../../lib/blueprint-nav.ts";
+import { getSectionTable } from "../../lib/schema-registry.ts";
+import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
+import { AuditLogPanel } from "../audit-sync/AuditLogPanel.tsx";
+import { DataSyncPanel } from "../audit-sync/DataSyncPanel.tsx";
+import {
+  LocalInsightsAdminPanel,
+  OutletsAdminPanel,
+} from "../outlets-events/OutletsEventsInsightsPanels.tsx";
+import { RateCardsPanel } from "../rate-cards/RateCardsPanel.tsx";
+import { BookingRecoveryAdminPanel } from "../recovery/BookingRecoveryAdminPanel.tsx";
+import { AdminBreadcrumb, PageStack } from "./page-layout.tsx";
 
 interface SpecRecord {
   id: string;
@@ -62,10 +67,14 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
   const { rateCardsEnabled } = useRateCardsFlag();
   const [activeTab, setActiveTab] = React.useState("overview");
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-  const [selectedRecord, setSelectedRecord] = React.useState<SpecRecord | null>(null);
+  const [selectedRecord, setSelectedRecord] = React.useState<SpecRecord | null>(
+    null,
+  );
 
   // Status message with timer cancellation
-  const [statusMessage, setStatusMessage] = React.useState<string | undefined>(undefined);
+  const [statusMessage, setStatusMessage] = React.useState<string | undefined>(
+    undefined,
+  );
   const statusTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
   const setTimedStatus = React.useCallback((message: string) => {
@@ -122,12 +131,14 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
     setIsDialogOpen(true);
   };
 
-  const isRateCardOrTheme = page.slug === "rate-cards" || page.slug === "themes";
+  const isRateCardOrTheme =
+    page.slug === "rate-cards" || page.slug === "themes";
 
   // COW-146 review: direct routes to flag-gated pages are checked, not just
   // sidebar links. The blueprint spec view stays readable for administrators,
   // but is marked unavailable while the option is off.
-  const flagDisabled = page.featureFlag === "configurable-rate-cards" && !rateCardsEnabled;
+  const flagDisabled =
+    page.featureFlag === "configurable-rate-cards" && !rateCardsEnabled;
 
   return (
     <PageStack>
@@ -138,7 +149,8 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-xs"
         >
           <p className="text-sm text-muted-foreground">
-            This feature is off. Enable Configurable Rate Cards in Engine Options.
+            This feature is off. Enable Configurable Rate Cards in Engine
+            Options.
           </p>
           <Button asChild variant="outline" size="sm">
             <Link href="/settings">Open Engine Options</Link>
@@ -163,39 +175,50 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
               {page.description}
             </p>
             <p className="text-xs text-muted-foreground">
-              {page.issue} · <span className="capitalize">{page.classification}</span>
+              {page.issue} ·{" "}
+              <span className="capitalize">{page.classification}</span>
             </p>
           </div>
         </div>
       </header>
 
-        {/* Blueprint Readiness / Durable Workflow Notice */}
-        <div className="rounded-lg border border-border/30 bg-card px-4 py-3.5 text-xs">
-          <div className="flex items-start gap-2.5">
-            <Info className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
-            <div className="space-y-1">
-              <p className="font-semibold text-foreground">
-                Blueprint Specification Stage
+      {/* Blueprint Readiness / Durable Workflow Notice */}
+      <div className="rounded-lg border border-border/30 bg-card px-4 py-3.5 text-xs">
+        <div className="flex items-start gap-2.5">
+          <Info className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-semibold text-foreground">
+              Blueprint Specification Stage
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              This section is registered with classified schema contracts.
+              Durable mutations and live publishing workflows are scheduled
+              under{" "}
+              <span className="font-mono font-medium text-foreground">
+                {page.issue}
+              </span>
+              . Direct editing is currently locked to prevent unpersisted draft
+              divergence.
+            </p>
+            {isRateCardOrTheme && (
+              <p className="mt-2 border-t border-border/20 pt-2 text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  Feature Flag:{" "}
+                </span>
+                Rate Cards and Themes require the{" "}
+                <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground">
+                  configurable-rate-cards
+                </code>{" "}
+                flag (
+                <code className="font-mono text-[11px]">
+                  booking.configurable_rate_cards
+                </code>
+                ).
               </p>
-              <p className="text-muted-foreground leading-relaxed">
-                This section is registered with classified schema contracts.
-                Durable mutations and live publishing workflows are scheduled under{" "}
-                <span className="font-mono font-medium text-foreground">{page.issue}</span>.
-                Direct editing is currently locked to prevent unpersisted draft divergence.
-              </p>
-              {isRateCardOrTheme && (
-                <p className="mt-2 border-t border-border/20 pt-2 text-muted-foreground">
-                  <span className="font-semibold text-foreground">Feature Flag: </span>
-                  Rate Cards and Themes require the{" "}
-                  <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground">
-                    configurable-rate-cards
-                  </code>{" "}
-                  flag (<code className="font-mono text-[11px]">booking.configurable_rate_cards</code>).
-                </p>
-              )}
-            </div>
+            )}
           </div>
         </div>
+      </div>
 
       {/* Record Inspection Dialog (Read-only schema details; no phantom dirty state) */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -211,21 +234,29 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
           <div className="space-y-3 py-2 text-xs">
             <div className="rounded-md border border-border bg-muted/40 p-3 space-y-1.5 font-mono">
               <p className="text-muted-foreground">
-                Blueprint Slug: <span className="text-foreground">{page.slug}</span>
+                Blueprint Slug:{" "}
+                <span className="text-foreground">{page.slug}</span>
               </p>
               <p className="text-muted-foreground">
-                Classification: <span className="text-foreground">{page.classification}</span>
+                Classification:{" "}
+                <span className="text-foreground">{page.classification}</span>
               </p>
               <p className="text-muted-foreground">
-                Owning Issue: <span className="text-foreground">{page.issue}</span>
+                Owning Issue:{" "}
+                <span className="text-foreground">{page.issue}</span>
               </p>
               <p className="text-muted-foreground">
-                Status: <span className="text-foreground">Schema Reconciled / UI Delivery Pending</span>
+                Status:{" "}
+                <span className="text-foreground">
+                  Schema Reconciled / UI Delivery Pending
+                </span>
               </p>
             </div>
             {selectedRecord && (
               <div className="rounded-md border border-border p-3 space-y-1 text-muted-foreground">
-                <p className="font-semibold text-foreground text-xs">{selectedRecord.name}</p>
+                <p className="font-semibold text-foreground text-xs">
+                  {selectedRecord.name}
+                </p>
                 <p>{selectedRecord.subtitle}</p>
               </div>
             )}
@@ -245,9 +276,24 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
       {/* Blueprint Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid h-auto w-full max-w-md grid-cols-3">
-          <TabsTrigger value="overview" className="min-w-0 whitespace-normal px-1 text-xs sm:text-sm">Overview</TabsTrigger>
-          <TabsTrigger value="collection" className="min-w-0 whitespace-normal px-1 text-xs sm:text-sm">Specification Model</TabsTrigger>
-          <TabsTrigger value="schema" className="min-w-0 whitespace-normal px-1 text-xs sm:text-sm">Schema Matrix</TabsTrigger>
+          <TabsTrigger
+            value="overview"
+            className="min-w-0 whitespace-normal px-1 text-xs sm:text-sm"
+          >
+            Overview
+          </TabsTrigger>
+          <TabsTrigger
+            value="collection"
+            className="min-w-0 whitespace-normal px-1 text-xs sm:text-sm"
+          >
+            Specification Model
+          </TabsTrigger>
+          <TabsTrigger
+            value="schema"
+            className="min-w-0 whitespace-normal px-1 text-xs sm:text-sm"
+          >
+            Schema Matrix
+          </TabsTrigger>
         </TabsList>
 
         {/* Tab 1: Overview */}
@@ -266,7 +312,8 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
                   Design + Layout Studio
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Direct access to reusable rate merchandising cards, typography tokens, and property color themes.
+                  Direct access to reusable rate merchandising cards, typography
+                  tokens, and property color themes.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -281,7 +328,9 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
                       Reusable Rate Cards
                     </CardTitle>
                     <CardDescription className="text-xs">
-                      Commercial rate merchandising catalog, theme assignments, artwork paths, and overlay positioning governed by the configurable-rate-cards flag.
+                      Commercial rate merchandising catalog, theme assignments,
+                      artwork paths, and overlay positioning governed by the
+                      configurable-rate-cards flag.
                     </CardDescription>
                   </CardHeader>
                   <CardFooter className="border-t border-border/50 py-3">
@@ -305,7 +354,9 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
                       Themes & Typography
                     </CardTitle>
                     <CardDescription className="text-xs">
-                      Property color themes, dark/light contrast pairs, cowboy typography tokens, and custom web font uploads bound to rate cards.
+                      Property color themes, dark/light contrast pairs, cowboy
+                      typography tokens, and custom web font uploads bound to
+                      rate cards.
                     </CardDescription>
                   </CardHeader>
                   <CardFooter className="border-t border-border/50 py-3">
@@ -347,7 +398,11 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-xs text-muted-foreground">
-                Access role requirement: {page.classification === "editable" ? "Admin (Edit)" : "Viewer (Read-only)"}.
+                Access role requirement:{" "}
+                {page.classification === "editable"
+                  ? "Admin (Edit)"
+                  : "Viewer (Read-only)"}
+                .
               </CardContent>
             </Card>
 
@@ -377,8 +432,9 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
             </CardHeader>
             <CardContent className="space-y-3 text-xs leading-relaxed text-muted-foreground">
               <p>
-                The {page.label} console is defined in Master Blueprint v2.9. Navigation routing,
-                role authorization, and component layout are active under the shadcn/ui admin shell.
+                The {page.label} console is defined in Master Blueprint v2.9.
+                Navigation routing, role authorization, and component layout are
+                active under the shadcn/ui admin shell.
               </p>
               <div className="rounded-lg border border-border bg-muted/20 p-3 font-mono text-[11px]">
                 <p className="text-foreground">App Router Route: {page.path}</p>
@@ -477,17 +533,25 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
             <CardContent className="space-y-3 text-xs">
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="rounded-md border border-border p-3">
-                  <p className="font-semibold text-foreground">Owning Linear Issue</p>
-                  <p className="mt-1 font-mono text-muted-foreground">{page.issue}</p>
+                  <p className="font-semibold text-foreground">
+                    Owning Linear Issue
+                  </p>
+                  <p className="mt-1 font-mono text-muted-foreground">
+                    {page.issue}
+                  </p>
                 </div>
                 <div className="rounded-md border border-border p-3">
-                  <p className="font-semibold text-foreground">App Router Route</p>
-                  <p className="mt-1 font-mono text-muted-foreground">{page.path}</p>
+                  <p className="font-semibold text-foreground">
+                    App Router Route
+                  </p>
+                  <p className="mt-1 font-mono text-muted-foreground">
+                    {page.path}
+                  </p>
                 </div>
               </div>
               <div className="rounded-md border border-border bg-muted/30 p-3 font-mono text-[11px]">
                 <p className="text-muted-foreground">
-                  // Blueprint registry definition
+                  {"// Blueprint registry definition"}
                 </p>
                 <p className="text-foreground mt-1">
                   {JSON.stringify(

@@ -14,10 +14,16 @@ export default function AdminError({
   }, [error]);
 
   return (
-    <section role="alert" className="flex flex-col items-start gap-3 rounded-md border border-border p-4">
-      <h2 className="text-lg font-semibold">This admin page could not be loaded</h2>
+    <section
+      role="alert"
+      className="flex flex-col items-start gap-3 rounded-md border border-border p-4"
+    >
+      <h2 className="text-lg font-semibold">
+        This admin page could not be loaded
+      </h2>
       <p className="text-sm text-muted-foreground">
-        The error was contained by the route boundary. Retry, or return to the admin home.
+        The error was contained by the route boundary. Retry, or return to the
+        admin home.
       </p>
       <button
         type="button"

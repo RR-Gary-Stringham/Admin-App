@@ -9,13 +9,21 @@ export const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(
   ({ as = "h2", size = "xl", className = "", children, ...props }, ref) => {
     const Tag = as;
     const sizeClass =
-      size === "xs" ? "text-ap-xs" :
-      size === "sm" ? "text-ap-sm" :
-      size === "base" ? "text-ap-base" :
-      size === "md" ? "text-ap-md" :
-      size === "lg" ? "text-ap-lg" :
-      size === "xl" ? "text-ap-xl" :
-      size === "2xl" ? "text-ap-2xl" : "text-ap-3xl";
+      size === "xs"
+        ? "text-ap-xs"
+        : size === "sm"
+          ? "text-ap-sm"
+          : size === "base"
+            ? "text-ap-base"
+            : size === "md"
+              ? "text-ap-md"
+              : size === "lg"
+                ? "text-ap-lg"
+                : size === "xl"
+                  ? "text-ap-xl"
+                  : size === "2xl"
+                    ? "text-ap-2xl"
+                    : "text-ap-3xl";
     return (
       <Tag
         ref={ref}
@@ -25,7 +33,7 @@ export const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(
         {children}
       </Tag>
     );
-  }
+  },
 );
 Heading.displayName = "Heading";
 
@@ -36,13 +44,28 @@ type TextProps = React.HTMLAttributes<HTMLParagraphElement> & {
 };
 
 export const Text = React.forwardRef<HTMLParagraphElement, TextProps>(
-  ({ as = "p", size = "base", mono = false, className = "", children, ...props }, ref) => {
+  (
+    {
+      as = "p",
+      size = "base",
+      mono = false,
+      className = "",
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     const Tag = as as React.ElementType;
     const sizeClass =
-      size === "xs" ? "text-ap-xs" :
-      size === "sm" ? "text-ap-sm" :
-      size === "base" ? "text-ap-base" :
-      size === "md" ? "text-ap-md" : "text-ap-lg";
+      size === "xs"
+        ? "text-ap-xs"
+        : size === "sm"
+          ? "text-ap-sm"
+          : size === "base"
+            ? "text-ap-base"
+            : size === "md"
+              ? "text-ap-md"
+              : "text-ap-lg";
     return (
       <Tag
         ref={ref}
@@ -52,7 +75,7 @@ export const Text = React.forwardRef<HTMLParagraphElement, TextProps>(
         {children}
       </Tag>
     );
-  }
+  },
 );
 Text.displayName = "Text";
 
@@ -69,32 +92,34 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
     >
       {children}
     </a>
-  )
+  ),
 );
 Link.displayName = "Link";
 
-export const Code = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
-  ({ className = "", children, ...props }, ref) => (
-    <code
-      ref={ref}
-      className={`font-ap-mono text-ap-xs text-ap-text-primary bg-ap-bg-surface-subtle px-1 py-0.5 rounded-ap-xs ${className}`.trim()}
-      {...props}
-    >
-      {children}
-    </code>
-  )
-);
+export const Code = React.forwardRef<
+  HTMLElement,
+  React.HTMLAttributes<HTMLElement>
+>(({ className = "", children, ...props }, ref) => (
+  <code
+    ref={ref}
+    className={`font-ap-mono text-ap-xs text-ap-text-primary bg-ap-bg-surface-subtle px-1 py-0.5 rounded-ap-xs ${className}`.trim()}
+    {...props}
+  >
+    {children}
+  </code>
+));
 Code.displayName = "Code";
 
-export const Kbd = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
-  ({ className = "", children, ...props }, ref) => (
-    <kbd
-      ref={ref}
-      className={`font-ap-mono text-ap-xs px-1.5 py-0.5 rounded-ap-xs border border-ap-border-subtle bg-ap-bg-surface text-ap-text-primary ${className}`.trim()}
-      {...props}
-    >
-      {children}
-    </kbd>
-  )
-);
+export const Kbd = React.forwardRef<
+  HTMLElement,
+  React.HTMLAttributes<HTMLElement>
+>(({ className = "", children, ...props }, ref) => (
+  <kbd
+    ref={ref}
+    className={`font-ap-mono text-ap-xs px-1.5 py-0.5 rounded-ap-xs border border-ap-border-subtle bg-ap-bg-surface text-ap-text-primary ${className}`.trim()}
+    {...props}
+  >
+    {children}
+  </kbd>
+));
 Kbd.displayName = "Kbd";

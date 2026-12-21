@@ -1,15 +1,39 @@
 import { LOCAL_PREVIEW_HEADER } from "../../worker/auth.ts";
 import { assertionFromHeaders, isSameOriginMutation } from "./auth.ts";
+import {
+  handleD1PreviewRequest,
+  isD1ReadPreviewConfigured,
+} from "./d1-preview.ts";
 import { getAdminRuntimeConfig, LOCAL_BOOKING_API_ORIGIN } from "./env.ts";
-import { isLocalPreviewEnabled } from "./preview-auth.ts";
 import { handleLocalMockApiRequest } from "./local-mock-api.ts";
-import { handleD1PreviewRequest, isD1ReadPreviewConfigured } from "./d1-preview.ts";
+import { isLocalPreviewEnabled } from "./preview-auth.ts";
 
-const ALLOWED_PREFIXES = ["/api/admin/", "/api/content/", "/api/d1/", "/api/analytics/"] as const;
-const ALLOWED_EXACT_PATHS = new Set(["/api/recovery", "/api/engine-options/flags"]);
-const ALLOWED_METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]);
+const ALLOWED_PREFIXES = [
+  "/api/admin/",
+  "/api/content/",
+  "/api/d1/",
+  "/api/analytics/",
+] as const;
+const ALLOWED_EXACT_PATHS = new Set([
+  "/api/recovery",
+  "/api/engine-options/flags",
+]);
+const ALLOWED_METHODS = new Set([
+  "GET",
+  "HEAD",
+  "POST",
+  "PUT",
+  "PATCH",
+  "DELETE",
+]);
 const FORWARDED_REQUEST_HEADERS = ["accept", "content-type"] as const;
-const FORWARDED_RESPONSE_HEADERS = ["content-type", "x-content-source", "retry-after", "x-content-type-options", "content-security-policy"] as const;
+const FORWARDED_RESPONSE_HEADERS = [
+  "content-type",
+  "x-content-source",
+  "retry-after",
+  "x-content-type-options",
+  "content-security-policy",
+] as const;
 
 /**
  * Preview always targets the local booking Worker on its dev port. It is a
@@ -19,12 +43,15 @@ const FORWARDED_RESPONSE_HEADERS = ["content-type", "x-content-source", "retry-a
 const LOCAL_PREVIEW_API_ORIGIN = LOCAL_BOOKING_API_ORIGIN;
 const PREVIEW_TIMEOUT_MS = 8_000;
 
-
 export interface AdminProxyOptions {
   fetchImpl?: typeof fetch;
 }
 
-function jsonError(status: number, error: string, headers: Record<string, string> = {}): Response {
+function jsonError(
+  status: number,
+  error: string,
+  headers: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify({ error }), {
     status,
     headers: {
@@ -37,7 +64,11 @@ function jsonError(status: number, error: string, headers: Record<string, string
 
 /** Keep the browser on the admin origin and restrict the server-side target. */
 export function isAllowedDashboardApiPath(pathname: string): boolean {
-  if (!pathname.startsWith("/api/") || pathname.includes("\\") || /%2f|%5c/i.test(pathname)) {
+  if (
+    !pathname.startsWith("/api/") ||
+    pathname.includes("\\") ||
+    /%2f|%5c/i.test(pathname)
+  ) {
     return false;
   }
   let decoded: string;
@@ -46,10 +77,19 @@ export function isAllowedDashboardApiPath(pathname: string): boolean {
   } catch {
     return false;
   }
-  if (decoded.includes("\\") || decoded.split("/").some((segment) => segment === "." || segment === "..")) {
+  if (
+    decoded.includes("\\") ||
+    decoded.split("/").some((segment) => segment === "." || segment === "..")
+  ) {
     return false;
   }
-  return /^\/api\/icons\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.svg$/i.test(pathname) || ALLOWED_EXACT_PATHS.has(pathname) || ALLOWED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  return (
+    /^\/api\/icons\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.svg$/i.test(
+      pathname,
+    ) ||
+    ALLOWED_EXACT_PATHS.has(pathname) ||
+    ALLOWED_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  );
 }
 
 function upstreamUrl(requestUrl: string, apiBaseUrl: string): URL | null {
@@ -83,7 +123,11 @@ function upstreamResponse(response: Response): Response {
     const value = response.headers.get(name);
     if (value) headers.set(name, value);
   }
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 /**
@@ -96,16 +140,23 @@ export async function proxyDashboardRequest(
   assertion: string,
   options: AdminProxyOptions = {},
 ): Promise<Response> {
-  if (new URL(request.url).pathname.startsWith("/api/icons/") && !["GET", "HEAD"].includes(request.method)) return jsonError(405, "method_not_allowed", { Allow: "GET, HEAD" });
+  if (
+    new URL(request.url).pathname.startsWith("/api/icons/") &&
+    !["GET", "HEAD"].includes(request.method)
+  )
+    return jsonError(405, "method_not_allowed", { Allow: "GET, HEAD" });
   // Local preview talks only to the local booking Worker, which gates the
   // marker header on a loopback host + local-only binding and reads the seeded
   // local D1. No Access assertion, cookie or authorization is forwarded, and
   // the target origin is a constant, so production D1 is unreachable here.
   if (isLocalPreviewEnabled()) {
     if (!ALLOWED_METHODS.has(request.method)) {
-      return jsonError(405, "method_not_allowed", { Allow: [...ALLOWED_METHODS].join(", ") });
+      return jsonError(405, "method_not_allowed", {
+        Allow: [...ALLOWED_METHODS].join(", "),
+      });
     }
-    if (!isSameOriginMutation(request)) return jsonError(403, "origin_not_allowed");
+    if (!isSameOriginMutation(request))
+      return jsonError(403, "origin_not_allowed");
     if (!options.fetchImpl && isD1ReadPreviewConfigured()) {
       const d1Response = await handleD1PreviewRequest(request);
       if (d1Response) return d1Response;
@@ -149,12 +200,15 @@ export async function proxyDashboardRequest(
   }
 
   if (!ALLOWED_METHODS.has(request.method)) {
-    return jsonError(405, "method_not_allowed", { Allow: [...ALLOWED_METHODS].join(", ") });
+    return jsonError(405, "method_not_allowed", {
+      Allow: [...ALLOWED_METHODS].join(", "),
+    });
   }
-  if (!isSameOriginMutation(request)) return jsonError(403, "origin_not_allowed");
+  if (!isSameOriginMutation(request))
+    return jsonError(403, "origin_not_allowed");
   if (!assertion.trim()) return jsonError(401, "unauthorized");
 
-  let config;
+  let config: ReturnType<typeof getAdminRuntimeConfig>;
   try {
     config = getAdminRuntimeConfig();
   } catch {

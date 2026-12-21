@@ -1,31 +1,5 @@
 "use client";
 
-/**
- * COW-166 — Read-Only Audit Log Console (`admin-app/components/audit-sync/AuditLogPanel.tsx`).
- *
- * Displays tenant- and property-scoped administrative audit history from D1
- * `audit_logs`. Strictly read-only: no mutation controls exist, sensitive
- * metadata keys/values are redacted server-side before reaching the browser,
- * and historical referents whose target entities were deleted remain visible.
- */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  AlertCircle,
-  Eye,
-  History,
-  Loader2,
-  Lock,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
-import type {
-  AuditLogEntryDto,
-  AuditLogPageResponse,
-} from "../../../src/types/audit-sync-contracts.ts";
-import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { useAdminProperty } from "../../lib/property-context.tsx";
 import { Button } from "@components/ui/button";
 import {
   Card,
@@ -42,20 +16,49 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@components/ui/dialog.tsx";
-import { TableDefinitionHeader } from "@components/ui/schema-help.tsx";
 import { Input } from "@components/ui/input.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
+import { TableDefinitionHeader } from "@components/ui/schema-help.tsx";
+import {
+  AlertCircle,
+  Eye,
+  History,
+  Loader2,
+  Lock,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
+/**
+ * COW-166 — Read-Only Audit Log Console (`admin-app/components/audit-sync/AuditLogPanel.tsx`).
+ *
+ * Displays tenant- and property-scoped administrative audit history from D1
+ * `audit_logs`. Strictly read-only: no mutation controls exist, sensitive
+ * metadata keys/values are redacted server-side before reaching the browser,
+ * and historical referents whose target entities were deleted remain visible.
+ */
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type {
+  AuditLogEntryDto,
+  AuditLogPageResponse,
+} from "../../../src/types/audit-sync-contracts.ts";
+import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
 
-
-const INPUT_CLASS =
-  "w-full";
+const INPUT_CLASS = "w-full";
 
 function formatTimestamp(value: string | null | undefined): string {
   if (!value) return "—";
-  const normalized = value.includes("T") ? value : `${value.replace(" ", "T")}Z`;
+  const normalized = value.includes("T")
+    ? value
+    : `${value.replace(" ", "T")}Z`;
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
 function summarizeMetadata(entry: AuditLogEntryDto): string {
@@ -69,13 +72,20 @@ function summarizeMetadata(entry: AuditLogEntryDto): string {
   if (typeof meta.revisionId === "string") {
     parts.push(`revision: ${meta.revisionId}`);
   }
-  if (typeof meta.fromRevisionId === "string" || typeof meta.toRevisionId === "string") {
+  if (
+    typeof meta.fromRevisionId === "string" ||
+    typeof meta.toRevisionId === "string"
+  ) {
     parts.push(`${meta.fromRevisionId ?? "—"} → ${meta.toRevisionId ?? "—"}`);
   }
   if (typeof meta.errorCode === "string") {
     parts.push(`error: ${meta.errorCode}`);
   }
-  if (meta.counts && typeof meta.counts === "object" && !Array.isArray(meta.counts)) {
+  if (
+    meta.counts &&
+    typeof meta.counts === "object" &&
+    !Array.isArray(meta.counts)
+  ) {
     const counts = meta.counts as Record<string, unknown>;
     parts.push(
       `processed: ${counts.totalProcessed ?? 0}, inserted: ${counts.insertedCount ?? 0}, updated: ${counts.updatedCount ?? 0}, unchanged: ${counts.unchangedCount ?? 0}`,
@@ -88,7 +98,9 @@ function summarizeMetadata(entry: AuditLogEntryDto): string {
 export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
   const { currentProperty } = useAdminProperty();
   const scopedLocationId =
-    currentProperty.isPortfolio || !currentProperty.id || currentProperty.id === "all"
+    currentProperty.isPortfolio ||
+    !currentProperty.id ||
+    currentProperty.id === "all"
       ? undefined
       : currentProperty.id;
 
@@ -112,7 +124,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
   const [actorFilter, setActorFilter] = useState("");
 
   // Inspect dialog
-  const [selectedEntry, setSelectedEntry] = useState<AuditLogEntryDto | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<AuditLogEntryDto | null>(
+    null,
+  );
 
   const buildQueryParams = useCallback(
     (cursor?: string | null) => {
@@ -127,7 +141,13 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
       if (cursor) params.cursor = cursor;
       return params;
     },
-    [scopedLocationId, searchQuery, actionFilter, targetTypeFilter, actorFilter],
+    [
+      scopedLocationId,
+      searchQuery,
+      actionFilter,
+      targetTypeFilter,
+      actorFilter,
+    ],
   );
 
   const loadAuditLogs = useCallback(async () => {
@@ -143,7 +163,10 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
       setNextCursor(res.nextCursor ?? null);
     } catch (err) {
       const code = (err as { code?: string | null })?.code;
-      setError(code || (err instanceof Error ? err.message : "Failed to load audit log."));
+      setError(
+        code ||
+          (err instanceof Error ? err.message : "Failed to load audit log."),
+      );
     } finally {
       setLoading(false);
     }
@@ -166,7 +189,10 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
       setNextCursor(res.nextCursor ?? null);
     } catch (err) {
       const code = (err as { code?: string | null })?.code;
-      setError(code || (err instanceof Error ? err.message : "Failed to load next page."));
+      setError(
+        code ||
+          (err instanceof Error ? err.message : "Failed to load next page."),
+      );
     } finally {
       setLoadingMore(false);
     }
@@ -177,7 +203,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
     [items],
   );
   const historicalCount = useMemo(
-    () => items.filter((item) => Boolean(item.targetId) && !item.targetExists).length,
+    () =>
+      items.filter((item) => Boolean(item.targetId) && !item.targetExists)
+        .length,
     [items],
   );
 
@@ -187,15 +215,17 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold text-foreground">Audit Log</h1>
+            <h1 className="text-2xl font-semibold text-foreground">
+              Audit Log
+            </h1>
             <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
               <Lock className="h-3 w-3" />
               Read-only System Ledger
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Immutable administrative action trail with scoped visibility and automatic secret/PII
-            redaction.
+            Immutable administrative action trail with scoped visibility and
+            automatic secret/PII redaction.
           </p>
         </div>
         <Button
@@ -242,14 +272,19 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
-            Tenant: <span className="font-mono text-foreground">{data?.tenantId ?? "—"}</span>
+            Tenant:{" "}
+            <span className="font-mono text-foreground">
+              {data?.tenantId ?? "—"}
+            </span>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="text-xs">Loaded Events</CardDescription>
-            <CardTitle className="text-2xl font-bold text-foreground">{items.length}</CardTitle>
+            <CardTitle className="text-2xl font-bold text-foreground">
+              {items.length}
+            </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
             Ordered newest-first by UTC timestamp.
@@ -258,8 +293,12 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Redacted Entries</CardDescription>
-            <CardTitle className="text-2xl font-bold text-foreground">{redactedCount}</CardTitle>
+            <CardDescription className="text-xs">
+              Redacted Entries
+            </CardDescription>
+            <CardTitle className="text-2xl font-bold text-foreground">
+              {redactedCount}
+            </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
             Secrets, tokens, and PII stripped before response.
@@ -268,8 +307,12 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Historical Referents</CardDescription>
-            <CardTitle className="text-2xl font-bold text-foreground">{historicalCount}</CardTitle>
+            <CardDescription className="text-xs">
+              Historical Referents
+            </CardDescription>
+            <CardTitle className="text-2xl font-bold text-foreground">
+              {historicalCount}
+            </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
             Audit records preserved after target deletion.
@@ -285,13 +328,17 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
             Filter Scoped Audit History
           </CardTitle>
           <CardDescription className="text-xs">
-            Narrow entries by action classification, target entity type, actor, or identifier.
+            Narrow entries by action classification, target entity type, actor,
+            or identifier.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1">
-              <label htmlFor="audit-search-input" className="text-xs font-medium text-foreground">
+              <label
+                htmlFor="audit-search-input"
+                className="text-xs font-medium text-foreground"
+              >
                 Search
               </label>
               <Input
@@ -305,7 +352,10 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="audit-action-filter" className="text-xs font-medium text-foreground">
+              <label
+                htmlFor="audit-action-filter"
+                className="text-xs font-medium text-foreground"
+              >
                 Action
               </label>
               <NativeSelect
@@ -346,7 +396,10 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="audit-actor-filter" className="text-xs font-medium text-foreground">
+              <label
+                htmlFor="audit-actor-filter"
+                className="text-xs font-medium text-foreground"
+              >
                 Actor
               </label>
               <Input
@@ -372,7 +425,8 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
                 Audit Ledger Entries
               </CardTitle>
               <CardDescription className="text-xs">
-                Append-only administrative evidence. All sensitive metadata fields are redacted.
+                Append-only administrative evidence. All sensitive metadata
+                fields are redacted.
               </CardDescription>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
@@ -402,7 +456,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
                     <th className="py-2 px-3 font-medium">Target</th>
                     <th className="py-2 px-3 font-medium">Scope</th>
                     <th className="py-2 px-3 font-medium">Redacted Summary</th>
-                    <th className="py-2 pl-3 text-right font-medium">Details</th>
+                    <th className="py-2 pl-3 text-right font-medium">
+                      Details
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
@@ -426,7 +482,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                             {entry.targetType && (
-                              <span className="font-mono">{entry.targetType}</span>
+                              <span className="font-mono">
+                                {entry.targetType}
+                              </span>
                             )}
                             {entry.targetId && (
                               <span className="font-mono text-muted-foreground/80">
@@ -443,7 +501,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
                         <span className="rounded bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                          {entry.locationName ?? entry.locationId ?? "Portfolio"}
+                          {entry.locationName ??
+                            entry.locationId ??
+                            "Portfolio"}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 max-w-xs">
@@ -454,7 +514,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
                           <div className="mt-1 flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400">
                             <Lock className="h-2.5 w-2.5 shrink-0" />
                             <span>
-                              Redacted: {entry.redactedKeys.join(", ") || "sensitive fields"}
+                              Redacted:{" "}
+                              {entry.redactedKeys.join(", ") ||
+                                "sensitive fields"}
                             </span>
                           </div>
                         )}
@@ -486,7 +548,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
                 onClick={() => void handleLoadMore()}
                 disabled={loadingMore}
               >
-                {loadingMore && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                {loadingMore && (
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                )}
                 Load More Entries
               </Button>
             </div>
@@ -505,8 +569,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
           <DialogHeader>
             <DialogTitle>Audit Entry Evidence</DialogTitle>
             <DialogDescription>
-              Read-only record from <code className="font-mono">audit_logs</code>. Sensitive
-              fields are redacted server-side.
+              Read-only record from{" "}
+              <code className="font-mono">audit_logs</code>. Sensitive fields
+              are redacted server-side.
             </DialogDescription>
           </DialogHeader>
           {selectedEntry && (
@@ -518,28 +583,40 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
                 </div>
                 <div>
                   <span className="text-muted-foreground">Created At: </span>
-                  <span className="text-foreground">{selectedEntry.createdAt}</span>
+                  <span className="text-foreground">
+                    {selectedEntry.createdAt}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Action: </span>
-                  <span className="text-foreground">{selectedEntry.action}</span>
+                  <span className="text-foreground">
+                    {selectedEntry.action}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Actor: </span>
-                  <span className="text-foreground">{selectedEntry.actor ?? "system"}</span>
+                  <span className="text-foreground">
+                    {selectedEntry.actor ?? "system"}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Target Type: </span>
-                  <span className="text-foreground">{selectedEntry.targetType ?? "—"}</span>
+                  <span className="text-foreground">
+                    {selectedEntry.targetType ?? "—"}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Target ID: </span>
-                  <span className="text-foreground">{selectedEntry.targetId ?? "—"}</span>
+                  <span className="text-foreground">
+                    {selectedEntry.targetId ?? "—"}
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Scope: </span>
                   <span className="text-foreground">
-                    {selectedEntry.locationName ?? selectedEntry.locationId ?? "Portfolio"}
+                    {selectedEntry.locationName ??
+                      selectedEntry.locationId ??
+                      "Portfolio"}
                   </span>
                 </div>
                 <div>
@@ -552,7 +629,9 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
                 </div>
               </div>
               <div className="space-y-1">
-                <p className="font-medium text-foreground">Sanitized Metadata JSON</p>
+                <p className="font-medium text-foreground">
+                  Sanitized Metadata JSON
+                </p>
                 <pre className="max-h-60 overflow-auto rounded-md border border-border bg-muted/40 p-3 font-mono text-[11px] text-foreground">
                   {JSON.stringify(selectedEntry.metadata, null, 2)}
                 </pre>
@@ -560,7 +639,12 @@ export function AuditLogPanel({ api: externalApi }: { api?: DashboardApi }) {
             </div>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" size="sm" onClick={() => setSelectedEntry(null)}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedEntry(null)}
+            >
               Close
             </Button>
           </DialogFooter>

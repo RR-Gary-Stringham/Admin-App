@@ -1,17 +1,17 @@
 "use client";
 
-import * as React from "react";
 import { AlertCircle } from "lucide-react";
-import { NativeSelect } from "./native-select.tsx";
-import { cn } from "../../lib/utils.ts";
+import * as React from "react";
 import {
-  resolveDisplayLabel,
   isReferenceSelectableForNewWrite,
   NAME_UNAVAILABLE_LABEL,
   type ReferenceDomain,
   type ReferenceEntry,
+  resolveDisplayLabel,
   type ScopedReferenceStore,
 } from "../../lib/display-resolver.ts";
+import { cn } from "../../lib/utils.ts";
+import { NativeSelect } from "./native-select.tsx";
 
 export interface HumanSelectOption {
   readonly value: string;
@@ -42,7 +42,10 @@ export interface HumanSelectProps
  * - Underlying value retains the raw ID internally.
  * - Unresolved keys are explicitly flagged as "Name unavailable" with raw key in secondary text.
  */
-export const HumanSelect = React.forwardRef<HTMLSelectElement, HumanSelectProps>(
+export const HumanSelect = React.forwardRef<
+  HTMLSelectElement,
+  HumanSelectProps
+>(
   (
     {
       className,
@@ -71,7 +74,8 @@ export const HumanSelect = React.forwardRef<HTMLSelectElement, HumanSelectProps>
       return options.map((opt) => {
         const rawValue = typeof opt === "string" ? opt : opt.value;
         const explicitLabel = typeof opt === "string" ? undefined : opt.label;
-        const isDisabled = typeof opt === "string" ? false : Boolean(opt.disabled);
+        const isDisabled =
+          typeof opt === "string" ? false : Boolean(opt.disabled);
 
         if (explicitLabel && domain === "general" && !tenantId && !store) {
           return {
@@ -161,7 +165,11 @@ export const HumanSelect = React.forwardRef<HTMLSelectElement, HumanSelectProps>
               key={opt.value}
               value={opt.value}
               disabled={opt.disabled || opt.isUnavailable}
-              className={opt.isUnavailable ? "text-muted-foreground italic" : "text-foreground"}
+              className={
+                opt.isUnavailable
+                  ? "text-muted-foreground italic"
+                  : "text-foreground"
+              }
             >
               {opt.label}
             </option>

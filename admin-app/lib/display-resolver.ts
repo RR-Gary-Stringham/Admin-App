@@ -180,21 +180,44 @@ export function resolveDisplayLabel(
 
   // Generic UI choices are not database references. Scoped references must
   // use a verified tenant store only; dictionaries are generic UI labels.
-  const scoped = domain !== "general" || Boolean(requiredTenant || options.store);
-  const entry = options.store?.tenantId === requiredTenant
-    ? options.store?.records[domain]?.[idStr] : undefined;
-  const custom = options.customDictionary && Object.hasOwn(options.customDictionary,idStr)
-    ? options.customDictionary[idStr] : undefined;
+  const scoped =
+    domain !== "general" || Boolean(requiredTenant || options.store);
+  const entry =
+    options.store?.tenantId === requiredTenant
+      ? options.store?.records[domain]?.[idStr]
+      : undefined;
+  const custom =
+    options.customDictionary && Object.hasOwn(options.customDictionary, idStr)
+      ? options.customDictionary[idStr]
+      : undefined;
   const candidate = scoped ? entry : custom;
   const verified = scoped
-    ? Boolean(requiredTenant && candidate && typeof candidate === "object" && candidate.tenantId === requiredTenant)
+    ? Boolean(
+        requiredTenant &&
+          candidate &&
+          typeof candidate === "object" &&
+          candidate.tenantId === requiredTenant,
+      )
     : Boolean(candidate);
   if (verified && candidate) {
     const name = typeof candidate === "string" ? candidate : candidate.name;
-    if (typeof name === "string" && name.trim()) return {
-      label:name.trim(), isUnavailable:false, rawId:idStr, domain:String(domain),
-      ...(typeof candidate === "object" ? {description:candidate.description,metadata:{...candidate.metadata,rawId:idStr,tenantId:candidate.tenantId}} : {metadata:{rawId:idStr}}),
-    };
+    if (typeof name === "string" && name.trim())
+      return {
+        label: name.trim(),
+        isUnavailable: false,
+        rawId: idStr,
+        domain: String(domain),
+        ...(typeof candidate === "object"
+          ? {
+              description: candidate.description,
+              metadata: {
+                ...candidate.metadata,
+                rawId: idStr,
+                tenantId: candidate.tenantId,
+              },
+            }
+          : { metadata: { rawId: idStr } }),
+      };
   }
 
   // 3. STRICT D07: If reference cannot be verified against authoritative tenant records,
@@ -217,8 +240,14 @@ export function resolveDisplayLabel(
  * Checks whether an item is valid for a new write/publication.
  * Legacy unresolved rows remain viewable, but cannot be selected for new writes.
  */
-export function isReferenceSelectableForNewWrite(item: ResolvedDisplayItem): boolean {
-  return !item.isUnavailable && item.metadata?.active !== false && item.metadata?.active !== 0;
+export function isReferenceSelectableForNewWrite(
+  item: ResolvedDisplayItem,
+): boolean {
+  return (
+    !item.isUnavailable &&
+    item.metadata?.active !== false &&
+    item.metadata?.active !== 0
+  );
 }
 
 /**
@@ -306,7 +335,10 @@ export function auditUnresolvedReferences<T extends Record<string, unknown>>(
 
         // Check if lookup data exists for this domain in store or customDictionary
         const hasDomainLookup = Boolean(
-          options.store?.tenantId && options.store.tenantId === (options.tenantId ?? options.store.tenantId) && Object.hasOwn(options.store.records,domainName)
+          options.store?.tenantId &&
+            options.store.tenantId ===
+              (options.tenantId ?? options.store.tenantId) &&
+            Object.hasOwn(options.store.records, domainName),
         );
 
         if (!hasDomainLookup) {
@@ -352,7 +384,9 @@ export function auditUnresolvedReferences<T extends Record<string, unknown>>(
 /**
  * Formats the audit summary into a human-readable report.
  */
-export function formatAuditInventorySummary(audit: ReferenceAuditSummary): string {
+export function formatAuditInventorySummary(
+  audit: ReferenceAuditSummary,
+): string {
   if (audit.totalReferences === 0) {
     return "No reference foreign keys present in collection.";
   }

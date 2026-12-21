@@ -1,5 +1,39 @@
 "use client";
 
+import { Button } from "@components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@components/ui/card.tsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@components/ui/dialog.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@components/ui/tabs.tsx";
+import {
+  AlertCircle,
+  Check,
+  History,
+  Loader2,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  UserPlus,
+} from "lucide-react";
 /**
  * COW-163 — Users & Access administration panel.
  *
@@ -9,22 +43,7 @@
  * machine error codes. Nothing here grants access.
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, Check, History, Loader2, Plus, RefreshCw, ShieldCheck, UserPlus } from "lucide-react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { Button } from "@components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@components/ui/dialog.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@components/ui/card.tsx";
-import { NativeSelect } from "@components/ui/native-select.tsx";
-import { Input } from "@components/ui/input.tsx";
-
 
 interface DirectoryLocation {
   id: string;
@@ -74,8 +93,7 @@ interface PropertyScopeResponse {
 }
 
 const ROLE_OPTIONS = ["viewer", "editor", "admin"] as const;
-const SELECT_CLASS =
-  "w-full";
+const SELECT_CLASS = "w-full";
 
 function statusTone(status: DirectoryUser["status"]): string {
   switch (status) {
@@ -92,16 +110,22 @@ function statusTone(status: DirectoryUser["status"]): string {
 
 function formatTimestamp(value: string | null): string {
   if (!value) return "never";
-  const date = new Date(value.includes("T") ? value : `${value.replace(" ", "T")}Z`);
+  const date = new Date(
+    value.includes("T") ? value : `${value.replace(" ", "T")}Z`,
+  );
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return date.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
 function describeAudit(entry: AuditEntry): string {
   const meta = entry.metadata ?? {};
   const before = (meta.before ?? {}) as Record<string, unknown>;
   const after = (meta.after ?? {}) as Record<string, unknown>;
-  const compact = (v: unknown) => (Array.isArray(v) ? v.join(", ") || "none" : String(v ?? "—"));
+  const compact = (v: unknown) =>
+    Array.isArray(v) ? v.join(", ") || "none" : String(v ?? "—");
   switch (entry.action) {
     case "user_invited":
       return `invited as ${compact(after.role)} · locations: ${compact(after.locations)}`;
@@ -126,7 +150,9 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
   const api = useMemo(() => createAdminDashboardApi(), []);
   const [tab, setTab] = useState<"team" | "audit">("team");
   const [directory, setDirectory] = useState<DirectoryResponse | null>(null);
-  const [properties, setProperties] = useState<PropertyScopeResponse | null>(null);
+  const [properties, setProperties] = useState<PropertyScopeResponse | null>(
+    null,
+  );
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -138,15 +164,20 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
-  const [inviteRole, setInviteRole] = useState<(typeof ROLE_OPTIONS)[number]>("editor");
+  const [inviteRole, setInviteRole] =
+    useState<(typeof ROLE_OPTIONS)[number]>("editor");
   const [inviteLocations, setInviteLocations] = useState<string[]>([]);
   const [inviteReason, setInviteReason] = useState("");
 
   // Per-user edit state
   const [draftRole, setDraftRole] = useState<Record<string, string>>({});
-  const [locationsUser, setLocationsUser] = useState<DirectoryUser | null>(null);
+  const [locationsUser, setLocationsUser] = useState<DirectoryUser | null>(
+    null,
+  );
   const [locationsDraft, setLocationsDraft] = useState<string[]>([]);
-  const [locationsForeign, setLocationsForeign] = useState<DirectoryLocation[]>([]);
+  const [locationsForeign, setLocationsForeign] = useState<DirectoryLocation[]>(
+    [],
+  );
   const [changeReason, setChangeReason] = useState("");
 
   const loadAll = useCallback(async () => {
@@ -156,18 +187,26 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
     try {
       const [dir, scope, auditPage] = await Promise.all([
         api.get<DirectoryResponse>("/api/admin/users"),
-        api.get<PropertyScopeResponse>("/api/admin/property-scope").catch(() => null),
-        api.get<{ items: AuditEntry[] }>("/api/admin/users/audit", { limit: 100 }),
+        api
+          .get<PropertyScopeResponse>("/api/admin/property-scope")
+          .catch(() => null),
+        api.get<{ items: AuditEntry[] }>("/api/admin/users/audit", {
+          limit: 100,
+        }),
       ]);
       setDirectory(dir);
       setProperties(scope);
       setAudit(auditPage.items ?? []);
     } catch (err) {
-      if ((err as { code?: string | null })?.code === "user_admin_requires_admin") {
+      if (
+        (err as { code?: string | null })?.code === "user_admin_requires_admin"
+      ) {
         // Directory capability separation: editors are content admins only.
         setTierDenied(true);
       } else {
-        setError(err instanceof Error ? err.message : "Failed to load the directory.");
+        setError(
+          err instanceof Error ? err.message : "Failed to load the directory.",
+        );
       }
     } finally {
       setLoading(false);
@@ -198,7 +237,13 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
         return true;
       } catch (err) {
         const code = (err as { code?: string | null })?.code;
-        setError(code ? `${code}` : err instanceof Error ? err.message : "Request failed.");
+        setError(
+          code
+            ? `${code}`
+            : err instanceof Error
+              ? err.message
+              : "Request failed.",
+        );
         return false;
       } finally {
         setBusy(null);
@@ -233,8 +278,12 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
   const saveRole = (user: DirectoryUser) => {
     const role = draftRole[user.id];
     if (!role || role === user.role) return;
-    if (role === "admin" &&
-        !window.confirm(`Grant the admin role to ${user.email}? Admins can manage other users' access.`)) {
+    if (
+      role === "admin" &&
+      !window.confirm(
+        `Grant the admin role to ${user.email}? Admins can manage other users' access.`,
+      )
+    ) {
       return;
     }
     // Demoting a portfolio admin below admin must also drop the global flag,
@@ -246,7 +295,8 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
     if (!window.confirm(label)) return;
     const body: Record<string, unknown> = {
       role,
-      reason: changeReason || `role set to ${role} from the Users & Access panel`,
+      reason:
+        changeReason || `role set to ${role} from the Users & Access panel`,
     };
     if (dropsGlobal) body.isGlobal = false;
     void runMutation(
@@ -269,7 +319,10 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
     if (!window.confirm(`${label} ${user.email}?`)) return;
     // A dedicated reason per action: never inherit the role draft's reason,
     // which was typed for a different change.
-    const reason = window.prompt(`${label} ${user.email} — audit reason (required):`, "");
+    const reason = window.prompt(
+      `${label} ${user.email} — audit reason (required):`,
+      "",
+    );
     if (reason === null) return;
     if (!reason.trim()) {
       setError("An audit reason is required for access changes.");
@@ -277,14 +330,20 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
     }
     void runMutation(
       `status-${user.id}`,
-      () => api.patch(`/api/admin/users/${user.id}`, { status, reason: reason.trim() }),
+      () =>
+        api.patch(`/api/admin/users/${user.id}`, {
+          status,
+          reason: reason.trim(),
+        }),
       `${label} ${user.email}.`,
     );
   };
 
   const openLocations = (user: DirectoryUser) => {
     const allowed = new Set(selectableLocations.map((loc) => loc.id));
-    setLocationsDraft(user.locations.map((loc) => loc.id).filter((id) => allowed.has(id)));
+    setLocationsDraft(
+      user.locations.map((loc) => loc.id).filter((id) => allowed.has(id)),
+    );
     setLocationsForeign(user.locations.filter((loc) => !allowed.has(loc.id)));
     setLocationsUser(user);
     setChangeReason("");
@@ -293,7 +352,9 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
   const saveLocations = () => {
     if (!locationsUser) return;
     if (scopeUnavailable) {
-      setError("Location scope is unavailable; refresh before editing location grants.");
+      setError(
+        "Location scope is unavailable; refresh before editing location grants.",
+      );
       return;
     }
     const portfolio = directory?.caller.authorizedLocations === null;
@@ -304,22 +365,35 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
     const foreignPayloadIds = locationsForeign
       .filter((loc) => portfolio || authorized.has(loc.id))
       .map((loc) => loc.id);
-    const payloadIds = Array.from(new Set([...locationsDraft, ...foreignPayloadIds]));
+    const payloadIds = Array.from(
+      new Set([...locationsDraft, ...foreignPayloadIds]),
+    );
     const keptIds = locationsForeign.map((loc) => loc.id);
     const resultingIds = Array.from(new Set([...locationsDraft, ...keptIds]));
-    const previous = locationsUser.locations.map((l) => l.id).sort().join(",");
+    const previous = locationsUser.locations
+      .map((l) => l.id)
+      .sort()
+      .join(",");
     const next = resultingIds.sort().join(",");
-    if (!window.confirm(`Replace location access for ${locationsUser.email}${next ? ` with: ${next}` : " with no locations (access is removed)"}?`)) return;
+    if (
+      !window.confirm(
+        `Replace location access for ${locationsUser.email}${next ? ` with: ${next}` : " with no locations (access is removed)"}?`,
+      )
+    )
+      return;
     void runMutation(
       `locations-${locationsUser.id}`,
       () =>
         api.put(`/api/admin/users/${locationsUser.id}/locations`, {
           locationIds: payloadIds,
-          reason: changeReason || `location grants edited from the Users & Access panel`,
+          reason:
+            changeReason ||
+            `location grants edited from the Users & Access panel`,
         }),
       `Location access updated for ${locationsUser.email}.`,
     ).then((ok) => {
-      if (ok && previous === next) setSuccess("No effective change; grants re-confirmed.");
+      if (ok && previous === next)
+        setSuccess("No effective change; grants re-confirmed.");
       if (ok) setLocationsUser(null);
     });
   };
@@ -330,7 +404,8 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
     target_admin: "Only portfolio admins can manage admins.",
     outside_scope: "This user is outside your location scope.",
     target_immutable: "Archived users are managed by portfolio admins.",
-    multi_property: "This user spans properties outside your scope; portfolio authority is required.",
+    multi_property:
+      "This user spans properties outside your scope; portfolio authority is required.",
   };
 
   return (
@@ -342,13 +417,19 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
             Users &amp; Access
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Scoped directory, role tiers and location grants. Every access change is authorized by the
-            Worker and recorded with before/after evidence.
+            Scoped directory, role tiers and location grants. Every access
+            change is authorized by the Worker and recorded with before/after
+            evidence.
           </p>
         </div>
         {canManage && (
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => void loadAll()} disabled={loading}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void loadAll()}
+              disabled={loading}
+            >
               <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
               Refresh
             </Button>
@@ -370,201 +451,318 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
         </Card>
       ) : (
         <>
-      {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
-        </div>
-      )}
-      {success && (
-        <div role="status" className="flex items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/5 p-3 text-sm text-emerald-700 dark:text-emerald-400">
-          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{success}</span>
-        </div>
-      )}
-
-      <Tabs value={tab} onValueChange={(value) => setTab(value as "team" | "audit")}>
-        <TabsList className="grid w-full max-w-xs grid-cols-2">
-          <TabsTrigger value="team">Team</TabsTrigger>
-          <TabsTrigger value="audit">Access audit</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="team" className="mt-4 space-y-3">
-          {loading ? (
-            <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading directory…
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
+            >
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{error}</span>
             </div>
-          ) : !directory ? null : (
-            <>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-                  {directory.scope === "portfolio" ? "Portfolio directory" : "Location-scoped directory"}
-                </span>
-                <span>{directory.items.length} account(s)</span>
-                {!directory.caller.canGrantAdmin && (
-                  <span>Role grants above “editor” require a portfolio admin.</span>
-                )}
-              </div>
-              {directory.items.length === 0 && (
-                <Card>
-                  <CardContent className="py-8 text-center text-sm text-muted-foreground">
-                    No directory accounts yet. Invite editors and viewers, or let team members
-                    self-register on their first verified sign-in.
-                  </CardContent>
-                </Card>
-              )}
-              {directory.items.map((user) => (
-                <Card key={user.id}>
-                  <CardContent className="flex flex-col gap-3 py-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">
-                          {user.displayName || user.email}
-                          {user.isSelf && (
-                            <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">you</span>
-                          )}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className={`rounded-full px-2 py-0.5 font-medium ${statusTone(user.status)}`}>
-                          {user.status}
-                        </span>
-                        <span className="rounded-full border border-border px-2 py-0.5 font-medium uppercase tracking-wider text-muted-foreground">
-                          {user.isGlobal ? "portfolio" : user.role}
-                        </span>
-                        {(user.envListed.admin || user.envListed.portfolio || user.envListed.grants.length > 0) && (
-                          <span
-                            className="rounded-full border border-amber-500/40 px-2 py-0.5 font-medium text-amber-600 dark:text-amber-400"
-                            title="This email also appears in the server-side Access env allowlists (bootstrap). The directory row is authoritative while it exists; removing the row alone never grants access, and env grants apply only before first registration."
-                          >
-                            env allowlist
-                          </span>
-                        )}
-                      </div>
-                    </div>
+          )}
+          {success && (
+            <div
+              role="status"
+              className="flex items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/5 p-3 text-sm text-emerald-700 dark:text-emerald-400"
+            >
+              <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{success}</span>
+            </div>
+          )}
 
-                    <div className="flex flex-wrap gap-1.5">
-                      {user.locations.length === 0 ? (
-                        <span className="text-[11px] text-muted-foreground">No location grants</span>
-                      ) : (
-                        user.locations.map((loc) => (
-                          <span key={loc.id} className="rounded-md bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                            {loc.name || loc.id}
-                          </span>
-                        ))
-                      )}
-                    </div>
+          <Tabs
+            value={tab}
+            onValueChange={(value) => setTab(value as "team" | "audit")}
+          >
+            <TabsList className="grid w-full max-w-xs grid-cols-2">
+              <TabsTrigger value="team">Team</TabsTrigger>
+              <TabsTrigger value="audit">Access audit</TabsTrigger>
+            </TabsList>
 
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <p className="text-[11px] text-muted-foreground">
-                        Last sign-in: {formatTimestamp(user.lastSignInAt)} · invited/added {formatTimestamp(user.createdAt)}
-                      </p>
-                      {!canManage ? null : user.blockedReason ? (
-                        <p className="text-[11px] text-muted-foreground italic" title={blockedReasonLabel[user.blockedReason] ?? ""}>
-                          {blockedReasonLabel[user.blockedReason] ?? "Managed by a portfolio admin."}
-                        </p>
-                      ) : (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <div className="w-32">
-                            <label className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground" htmlFor={`role-${user.id}`}>
-                              Role
-                            </label>
-                            <NativeSelect
-                              id={`role-${user.id}`}
-                              className={SELECT_CLASS}
-                              value={draftRole[user.id] ?? user.role}
-                              disabled={busy === `role-${user.id}`}
-                              onChange={(event) => setDraftRole((prev) => ({ ...prev, [user.id]: event.target.value }))}
-                            >
-                              {ROLE_OPTIONS.map((role) => (
-                                <option key={role} value={role} disabled={role === "admin" && !directory.caller.canGrantAdmin}>
-                                  {role}
-                                </option>
-                              ))}
-                            </NativeSelect>
+            <TabsContent value="team" className="mt-4 space-y-3">
+              {loading ? (
+                <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />{" "}
+                  Loading directory…
+                </div>
+              ) : !directory ? null : (
+                <>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                      {directory.scope === "portfolio"
+                        ? "Portfolio directory"
+                        : "Location-scoped directory"}
+                    </span>
+                    <span>{directory.items.length} account(s)</span>
+                    {!directory.caller.canGrantAdmin && (
+                      <span>
+                        Role grants above “editor” require a portfolio admin.
+                      </span>
+                    )}
+                  </div>
+                  {directory.items.length === 0 && (
+                    <Card>
+                      <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                        No directory accounts yet. Invite editors and viewers,
+                        or let team members self-register on their first
+                        verified sign-in.
+                      </CardContent>
+                    </Card>
+                  )}
+                  {directory.items.map((user) => (
+                    <Card key={user.id}>
+                      <CardContent className="flex flex-col gap-3 py-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {user.displayName || user.email}
+                              {user.isSelf && (
+                                <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                                  you
+                                </span>
+                              )}
+                            </p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {user.email}
+                            </p>
                           </div>
-                          {(draftRole[user.id] ?? user.role) !== user.role && (
-                            <Input
-                              className="w-44"
-                              placeholder="Reason (audited)"
-                              value={changeReason}
-                              onChange={(event) => setChangeReason(event.target.value)}
-                              aria-label={`Reason for access change on ${user.email}`}
-                            />
-                          )}
-                          {(draftRole[user.id] ?? user.role) !== user.role && (
-                            <Button size="sm" onClick={() => saveRole(user)} disabled={busy !== null}>
-                              Save role
-                            </Button>
-                          )}
-                          {!user.isGlobal && (
-                            <Button variant="outline" size="sm" onClick={() => openLocations(user)} disabled={busy !== null}>
-                              Locations
-                            </Button>
-                          )}
-                          {user.status === "active" && (
-                            <Button variant="outline" size="sm" onClick={() => changeStatus(user, "suspended", "Suspend")} disabled={busy !== null}>
-                              Suspend
-                            </Button>
-                          )}
-                          {user.status === "suspended" && (
-                            <Button variant="outline" size="sm" onClick={() => changeStatus(user, "active", "Reinstate")} disabled={busy !== null}>
-                              Reinstate
-                            </Button>
-                          )}
-                          {(user.status === "invited" || user.status === "active" || user.status === "suspended") && (
-                            <Button variant="outline" size="sm" onClick={() => changeStatus(user, "archived", "Archive")} disabled={busy !== null}>
-                              Archive
-                            </Button>
+                          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                            <span
+                              className={`rounded-full px-2 py-0.5 font-medium ${statusTone(user.status)}`}
+                            >
+                              {user.status}
+                            </span>
+                            <span className="rounded-full border border-border px-2 py-0.5 font-medium uppercase tracking-wider text-muted-foreground">
+                              {user.isGlobal ? "portfolio" : user.role}
+                            </span>
+                            {(user.envListed.admin ||
+                              user.envListed.portfolio ||
+                              user.envListed.grants.length > 0) && (
+                              <span
+                                className="rounded-full border border-amber-500/40 px-2 py-0.5 font-medium text-amber-600 dark:text-amber-400"
+                                title="This email also appears in the server-side Access env allowlists (bootstrap). The directory row is authoritative while it exists; removing the row alone never grants access, and env grants apply only before first registration."
+                              >
+                                env allowlist
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {user.locations.length === 0 ? (
+                            <span className="text-[11px] text-muted-foreground">
+                              No location grants
+                            </span>
+                          ) : (
+                            user.locations.map((loc) => (
+                              <span
+                                key={loc.id}
+                                className="rounded-md bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                              >
+                                {loc.name || loc.id}
+                              </span>
+                            ))
                           )}
                         </div>
-                      )}
-                    </div>
+
+                        <div className="flex flex-wrap items-end justify-between gap-3">
+                          <p className="text-[11px] text-muted-foreground">
+                            Last sign-in: {formatTimestamp(user.lastSignInAt)} ·
+                            invited/added {formatTimestamp(user.createdAt)}
+                          </p>
+                          {!canManage ? null : user.blockedReason ? (
+                            <p
+                              className="text-[11px] text-muted-foreground italic"
+                              title={
+                                blockedReasonLabel[user.blockedReason] ?? ""
+                              }
+                            >
+                              {blockedReasonLabel[user.blockedReason] ??
+                                "Managed by a portfolio admin."}
+                            </p>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <div className="w-32">
+                                <label
+                                  className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground"
+                                  htmlFor={`role-${user.id}`}
+                                >
+                                  Role
+                                </label>
+                                <NativeSelect
+                                  id={`role-${user.id}`}
+                                  className={SELECT_CLASS}
+                                  value={draftRole[user.id] ?? user.role}
+                                  disabled={busy === `role-${user.id}`}
+                                  onChange={(event) =>
+                                    setDraftRole((prev) => ({
+                                      ...prev,
+                                      [user.id]: event.target.value,
+                                    }))
+                                  }
+                                >
+                                  {ROLE_OPTIONS.map((role) => (
+                                    <option
+                                      key={role}
+                                      value={role}
+                                      disabled={
+                                        role === "admin" &&
+                                        !directory.caller.canGrantAdmin
+                                      }
+                                    >
+                                      {role}
+                                    </option>
+                                  ))}
+                                </NativeSelect>
+                              </div>
+                              {(draftRole[user.id] ?? user.role) !==
+                                user.role && (
+                                <Input
+                                  className="w-44"
+                                  placeholder="Reason (audited)"
+                                  value={changeReason}
+                                  onChange={(event) =>
+                                    setChangeReason(event.target.value)
+                                  }
+                                  aria-label={`Reason for access change on ${user.email}`}
+                                />
+                              )}
+                              {(draftRole[user.id] ?? user.role) !==
+                                user.role && (
+                                <Button
+                                  size="sm"
+                                  onClick={() => saveRole(user)}
+                                  disabled={busy !== null}
+                                >
+                                  Save role
+                                </Button>
+                              )}
+                              {!user.isGlobal && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => openLocations(user)}
+                                  disabled={busy !== null}
+                                >
+                                  Locations
+                                </Button>
+                              )}
+                              {user.status === "active" && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    changeStatus(user, "suspended", "Suspend")
+                                  }
+                                  disabled={busy !== null}
+                                >
+                                  Suspend
+                                </Button>
+                              )}
+                              {user.status === "suspended" && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    changeStatus(user, "active", "Reinstate")
+                                  }
+                                  disabled={busy !== null}
+                                >
+                                  Reinstate
+                                </Button>
+                              )}
+                              {(user.status === "invited" ||
+                                user.status === "active" ||
+                                user.status === "suspended") && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() =>
+                                    changeStatus(user, "archived", "Archive")
+                                  }
+                                  disabled={busy !== null}
+                                >
+                                  Archive
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </>
+              )}
+            </TabsContent>
+
+            <TabsContent value="audit" className="mt-4 space-y-3">
+              {loading ? (
+                <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />{" "}
+                  Loading audit trail…
+                </div>
+              ) : audit.length === 0 ? (
+                <Card>
+                  <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                    No access changes recorded yet.
                   </CardContent>
                 </Card>
-              ))}
-            </>
-          )}
-        </TabsContent>
-
-        <TabsContent value="audit" className="mt-4 space-y-3">
-          {loading ? (
-            <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading audit trail…
-            </div>
-          ) : audit.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-sm text-muted-foreground">
-                No access changes recorded yet.
-              </CardContent>
-            </Card>
-          ) : (
-            audit.map((entry) => {
-              const target = directory?.items.find((item) => item.id === entry.targetId);
-              return (
-                <div key={entry.id} className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
-                  <History className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-foreground">{entry.action}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {target ? target.email : entry.targetId ? `user ${entry.targetId}` : "directory"}
-                      </span>
-                      <span className="ml-auto text-[11px] text-muted-foreground">{formatTimestamp(entry.createdAt)}</span>
+              ) : (
+                audit.map((entry) => {
+                  const target = directory?.items.find(
+                    (item) => item.id === entry.targetId,
+                  );
+                  return (
+                    <div
+                      key={entry.id}
+                      className="flex items-start gap-3 rounded-xl border border-border bg-card p-4"
+                    >
+                      <History
+                        className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-foreground">
+                            {entry.action}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {target
+                              ? target.email
+                              : entry.targetId
+                                ? `user ${entry.targetId}`
+                                : "directory"}
+                          </span>
+                          <span className="ml-auto text-[11px] text-muted-foreground">
+                            {formatTimestamp(entry.createdAt)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm text-foreground">
+                          {describeAudit(entry)}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          by {entry.actor ?? "system"}
+                          {typeof entry.metadata.reason === "string" &&
+                          entry.metadata.reason
+                            ? ` · ${entry.metadata.reason}`
+                            : ""}
+                        </p>
+                      </div>
                     </div>
-                    <p className="mt-1 text-sm text-foreground">{describeAudit(entry)}</p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      by {entry.actor ?? "system"}
-                      {typeof entry.metadata.reason === "string" && entry.metadata.reason ? ` · ${entry.metadata.reason}` : ""}
-                    </p>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </TabsContent>
-      </Tabs>
+                  );
+                })
+              )}
+            </TabsContent>
+          </Tabs>
         </>
       )}
 
@@ -573,16 +771,23 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Plus className="h-4 w-4" aria-hidden="true" /> Invite a team member
+              <Plus className="h-4 w-4" aria-hidden="true" /> Invite a team
+              member
             </DialogTitle>
             <DialogDescription>
-              Creates a scoped directory account. The invitee binds it on first Cloudflare Access
-              sign-in; the Access allowlist itself is managed in the Cloudflare dashboard.
+              Creates a scoped directory account. The invitee binds it on first
+              Cloudflare Access sign-in; the Access allowlist itself is managed
+              in the Cloudflare dashboard.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div>
-              <label htmlFor="invite-email" className="text-xs font-medium text-foreground">Work email</label>
+              <label
+                htmlFor="invite-email"
+                className="text-xs font-medium text-foreground"
+              >
+                Work email
+              </label>
               <Input
                 id="invite-email"
                 type="email"
@@ -593,7 +798,12 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
               />
             </div>
             <div>
-              <label htmlFor="invite-name" className="text-xs font-medium text-foreground">Display name (optional)</label>
+              <label
+                htmlFor="invite-name"
+                className="text-xs font-medium text-foreground"
+              >
+                Display name (optional)
+              </label>
               <Input
                 id="invite-name"
                 className="mt-1 w-full"
@@ -603,23 +813,42 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="invite-role" className="text-xs font-medium text-foreground">Role</label>
+                <label
+                  htmlFor="invite-role"
+                  className="text-xs font-medium text-foreground"
+                >
+                  Role
+                </label>
                 <NativeSelect
                   id="invite-role"
                   className="mt-1 w-full"
                   value={inviteRole}
-                  onChange={(event) => setInviteRole(event.target.value as (typeof ROLE_OPTIONS)[number])}
+                  onChange={(event) =>
+                    setInviteRole(
+                      event.target.value as (typeof ROLE_OPTIONS)[number],
+                    )
+                  }
                 >
                   {ROLE_OPTIONS.map((role) => (
-                    <option key={role} value={role} disabled={role === "admin" && !directory?.caller.canGrantAdmin}>
+                    <option
+                      key={role}
+                      value={role}
+                      disabled={
+                        role === "admin" && !directory?.caller.canGrantAdmin
+                      }
+                    >
                       {role}
-                      {role === "admin" && !directory?.caller.canGrantAdmin ? " (portfolio admins only)" : ""}
+                      {role === "admin" && !directory?.caller.canGrantAdmin
+                        ? " (portfolio admins only)"
+                        : ""}
                     </option>
                   ))}
                 </NativeSelect>
               </div>
               <div>
-                <span className="text-xs font-medium text-foreground">Reason (audited)</span>
+                <span className="text-xs font-medium text-foreground">
+                  Reason (audited)
+                </span>
                 <Input
                   className="mt-1 w-full"
                   value={inviteReason}
@@ -629,19 +858,28 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
               </div>
             </div>
             <div>
-              <span className="text-xs font-medium text-foreground">Locations</span>
+              <span className="text-xs font-medium text-foreground">
+                Locations
+              </span>
               <div className="mt-1 grid gap-1.5 rounded-md border border-border p-3 sm:grid-cols-2">
                 {selectableLocations.length === 0 && (
-                  <p className="text-xs text-muted-foreground">No selectable locations.</p>
+                  <p className="text-xs text-muted-foreground">
+                    No selectable locations.
+                  </p>
                 )}
                 {selectableLocations.map((loc) => (
-                  <label key={loc.id} className="flex items-center gap-2 text-xs text-foreground">
+                  <label
+                    key={loc.id}
+                    className="flex items-center gap-2 text-xs text-foreground"
+                  >
                     <input
                       type="checkbox"
                       checked={inviteLocations.includes(loc.id)}
                       onChange={(event) =>
                         setInviteLocations((prev) =>
-                          event.target.checked ? [...prev, loc.id] : prev.filter((id) => id !== loc.id),
+                          event.target.checked
+                            ? [...prev, loc.id]
+                            : prev.filter((id) => id !== loc.id),
                         )
                       }
                     />
@@ -652,15 +890,26 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setInviteOpen(false)}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setInviteOpen(false)}
+            >
               Cancel
             </Button>
             <Button
               size="sm"
               onClick={() => void submitInvite()}
-              disabled={busy === "invite" || !inviteEmail.trim() || !inviteReason.trim()}
+              disabled={
+                busy === "invite" || !inviteEmail.trim() || !inviteReason.trim()
+              }
             >
-              {busy === "invite" ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+              {busy === "invite" ? (
+                <Loader2
+                  className="mr-1.5 h-3.5 w-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : null}
               Send invite
             </Button>
           </DialogFooter>
@@ -668,15 +917,18 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
       </Dialog>
 
       {/* Locations editor dialog */}
-      <Dialog open={locationsUser !== null} onOpenChange={(open) => !open && setLocationsUser(null)}>
+      <Dialog
+        open={locationsUser !== null}
+        onOpenChange={(open) => !open && setLocationsUser(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Location access — {locationsUser?.email}</DialogTitle>
             <DialogDescription>
-              Replaces this account's selectable location grants. Grants
-              outside your selectable scope are kept unchanged; removing every
-              in-scope grant strips your side of their access. The change is
-              audited with before/after values.
+              Replaces this account's selectable location grants. Grants outside
+              your selectable scope are kept unchanged; removing every in-scope
+              grant strips your side of their access. The change is audited with
+              before/after values.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
@@ -688,16 +940,23 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
             )}
             <div className="grid gap-1.5 rounded-md border border-border p-3 sm:grid-cols-2">
               {selectableLocations.length === 0 && (
-                <p className="text-xs text-muted-foreground">No selectable locations.</p>
+                <p className="text-xs text-muted-foreground">
+                  No selectable locations.
+                </p>
               )}
               {selectableLocations.map((loc) => (
-                <label key={loc.id} className="flex items-center gap-2 text-xs text-foreground">
+                <label
+                  key={loc.id}
+                  className="flex items-center gap-2 text-xs text-foreground"
+                >
                   <input
                     type="checkbox"
                     checked={locationsDraft.includes(loc.id)}
                     onChange={(event) =>
                       setLocationsDraft((prev) =>
-                        event.target.checked ? [...prev, loc.id] : prev.filter((id) => id !== loc.id),
+                        event.target.checked
+                          ? [...prev, loc.id]
+                          : prev.filter((id) => id !== loc.id),
                       )
                     }
                   />
@@ -712,7 +971,12 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
               </p>
             )}
             <div>
-              <label htmlFor="loc-reason" className="text-xs font-medium text-foreground">Reason (audited)</label>
+              <label
+                htmlFor="loc-reason"
+                className="text-xs font-medium text-foreground"
+              >
+                Reason (audited)
+              </label>
               <Input
                 id="loc-reason"
                 className="mt-1 w-full"
@@ -722,11 +986,24 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setLocationsUser(null)}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setLocationsUser(null)}
+            >
               Cancel
             </Button>
-            <Button size="sm" onClick={saveLocations} disabled={busy !== null || scopeUnavailable}>
-              {busy === `locations-${locationsUser?.id}` ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+            <Button
+              size="sm"
+              onClick={saveLocations}
+              disabled={busy !== null || scopeUnavailable}
+            >
+              {busy === `locations-${locationsUser?.id}` ? (
+                <Loader2
+                  className="mr-1.5 h-3.5 w-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : null}
               Replace grants
             </Button>
           </DialogFooter>

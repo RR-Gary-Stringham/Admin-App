@@ -1,10 +1,10 @@
 "use client";
 
+import { Button } from "@components/ui/button";
+import { Input } from "@components/ui/input.tsx";
 import React, { useCallback, useEffect, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Button } from "@components/ui/button";
-import { Input } from "@components/ui/input.tsx";
 
 interface PolicyCopyFieldSpec {
   readonly key: string;
@@ -133,7 +133,8 @@ interface WordsmithEntry {
 export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
   const { canEdit = true, currentProperty } = useAdminProperty();
   const [values, setValues] = useState<Record<string, string>>(buildDefaultMap);
-  const [defaults, setDefaults] = useState<Record<string, string>>(buildDefaultMap);
+  const [defaults, setDefaults] =
+    useState<Record<string, string>>(buildDefaultMap);
   const [cardStatus, setCardStatus] = useState<Record<string, string>>({});
   const [savingCard, setSavingCard] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -141,9 +142,9 @@ export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const payload = await api.get<{ items?: WordsmithEntry[] } | WordsmithEntry[]>(
-        "/api/admin/wordsmith",
-      );
+      const payload = await api.get<
+        { items?: WordsmithEntry[] } | WordsmithEntry[]
+      >("/api/admin/wordsmith");
       const items = Array.isArray(payload) ? payload : (payload?.items ?? []);
       const nextDefaults = buildDefaultMap();
       const nextValues = buildDefaultMap();
@@ -151,7 +152,10 @@ export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
       for (const entry of items) {
         const key = entry.copy_key ?? entry.key ?? "";
         if (!key || !(key in nextValues)) continue;
-        if (typeof entry.default_text === "string" && entry.default_text.trim()) {
+        if (
+          typeof entry.default_text === "string" &&
+          entry.default_text.trim()
+        ) {
           nextDefaults[key] = entry.default_text;
         }
         const resolved = entry.custom_text ?? entry.value ?? entry.default_text;
@@ -179,7 +183,9 @@ export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
 
     const nextEntries = card.fields.map((field) => ({
       key: field.key,
-      value: useDefault ? (defaults[field.key] ?? field.defaultText) : (values[field.key] ?? ""),
+      value: useDefault
+        ? (defaults[field.key] ?? field.defaultText)
+        : (values[field.key] ?? ""),
       reset: useDefault,
     }));
 
@@ -199,12 +205,16 @@ export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
       });
       setCardStatus((prev) => ({
         ...prev,
-        [card.id]: useDefault ? "Default policy language restored." : "Policy saved.",
+        [card.id]: useDefault
+          ? "Default policy language restored."
+          : "Policy saved.",
       }));
     } catch {
       setCardStatus((prev) => ({
         ...prev,
-        [card.id]: useDefault ? "Default language restored locally." : "Unable to save policy.",
+        [card.id]: useDefault
+          ? "Default language restored locally."
+          : "Unable to save policy.",
       }));
     } finally {
       setSavingCard(null);
@@ -307,7 +317,8 @@ export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
             Policy Timeline
           </h2>
           <p className="text-sm text-muted-foreground">
-            Guest-facing deposit schedule copy shown during checkout and confirmation.
+            Guest-facing deposit schedule copy shown during checkout and
+            confirmation.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-6">
@@ -316,7 +327,10 @@ export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
       </section>
 
       {/* Milestones — Cancellation Windows */}
-      <section aria-labelledby="policy-milestones-heading" className="space-y-4">
+      <section
+        aria-labelledby="policy-milestones-heading"
+        className="space-y-4"
+      >
         <div className="space-y-1">
           <h2
             id="policy-milestones-heading"
@@ -325,7 +339,8 @@ export function PolicyLanguagePanel({ api }: { api: DashboardApi }) {
             Milestones
           </h2>
           <p className="text-sm text-muted-foreground">
-            Cancellation milestone labels and explanations displayed across the policy timeline.
+            Cancellation milestone labels and explanations displayed across the
+            policy timeline.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-6">

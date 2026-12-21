@@ -1,10 +1,5 @@
 "use client";
 
-import * as React from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
-import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { useAdminProperty } from "../../lib/property-context.tsx";
-import { AdminResourcePanel } from "../AdminResourcePanel.tsx";
 import { Button } from "@components/ui/button";
 import {
   Card,
@@ -17,10 +12,13 @@ import {
 import { Input } from "@components/ui/input.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
 import { Textarea } from "@components/ui/textarea.tsx";
+import * as React from "react";
+import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
+import { AdminResourcePanel } from "../AdminResourcePanel.tsx";
 
-
-const INPUT_CLASS =
-  "w-full";
+const INPUT_CLASS = "w-full";
 
 const WEEKDAY_LABELS = [
   { value: 0, label: "Sun" },
@@ -32,12 +30,18 @@ const WEEKDAY_LABELS = [
   { value: 6, label: "Sat" },
 ] as const;
 
-export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
+export function OutletsAdminPanel({
+  api: externalApi,
+}: {
+  api?: DashboardApi;
+}) {
   const { currentProperty } = useAdminProperty();
   const defaultApi = React.useMemo(
     () =>
       createAdminDashboardApi({
-        locationId: currentProperty.isPortfolio ? undefined : currentProperty.id,
+        locationId: currentProperty.isPortfolio
+          ? undefined
+          : currentProperty.id,
       }),
     [currentProperty.id, currentProperty.isPortfolio],
   );
@@ -57,7 +61,9 @@ export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) 
   const [postalCode, setPostalCode] = React.useState("");
   const [latitude, setLatitude] = React.useState("");
   const [longitude, setLongitude] = React.useState("");
-  const [status, setStatus] = React.useState<"draft" | "published" | "archived">("published");
+  const [status, setStatus] = React.useState<
+    "draft" | "published" | "archived"
+  >("published");
   const [message, setMessage] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -83,15 +89,21 @@ export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) 
     setName(String(record.name ?? ""));
     setSlug(String(record.slug ?? ""));
     setOutletTypeId(String(record.outlet_type_id ?? record.outletTypeId ?? ""));
-    setShortDescription(String(record.short_description ?? record.shortDescription ?? ""));
-    setHoursOfOperation(String(record.hours_of_operation ?? record.hoursOfOperation ?? ""));
+    setShortDescription(
+      String(record.short_description ?? record.shortDescription ?? ""),
+    );
+    setHoursOfOperation(
+      String(record.hours_of_operation ?? record.hoursOfOperation ?? ""),
+    );
     setAddressLine1(String(record.address_line_1 ?? record.addressLine1 ?? ""));
     setCity(String(record.city ?? ""));
     setState(String(record.state ?? ""));
     setPostalCode(String(record.postal_code ?? record.postalCode ?? ""));
     setLatitude(record.latitude != null ? String(record.latitude) : "");
     setLongitude(record.longitude != null ? String(record.longitude) : "");
-    setStatus((record.status as "draft" | "published" | "archived") ?? "published");
+    setStatus(
+      (record.status as "draft" | "published" | "archived") ?? "published",
+    );
     setMessage(null);
     setError(null);
   };
@@ -102,7 +114,9 @@ export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) 
     setError(null);
     try {
       const payload = {
-        locationId: currentProperty.isPortfolio ? "loc-catskills" : currentProperty.id,
+        locationId: currentProperty.isPortfolio
+          ? "loc-catskills"
+          : currentProperty.id,
         name,
         slug,
         outletTypeId: outletTypeId || null,
@@ -117,7 +131,10 @@ export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) 
         status,
       };
       const res = selectedId
-        ? await api.put<{ outlet?: any }>(`/api/admin/outlets/${selectedId}`, payload)
+        ? await api.put<{ outlet?: any }>(
+            `/api/admin/outlets/${selectedId}`,
+            payload,
+          )
         : await api.post<{ outlet?: any }>("/api/admin/outlets", payload);
       if (res?.outlet) {
         selectOutlet(res.outlet);
@@ -133,9 +150,12 @@ export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) 
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Outlets Editor</CardTitle>
+          <CardTitle className="text-base font-semibold">
+            Outlets Editor
+          </CardTitle>
           <CardDescription className="text-xs">
-            Create or edit property outlets, operating hours, addresses, and geographic coordinates.
+            Create or edit property outlets, operating hours, addresses, and
+            geographic coordinates.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -178,7 +198,10 @@ export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) 
               </Button>
             </div>
           )}
-          <form onSubmit={(e) => void handleSave(e)} className="grid gap-3 sm:grid-cols-2">
+          <form
+            onSubmit={(e) => void handleSave(e)}
+            className="grid gap-3 sm:grid-cols-2"
+          >
             <label className="grid gap-1 text-xs">
               <span className="font-medium">Outlet Name</span>
               <Input
@@ -288,7 +311,11 @@ export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) 
                 aria-label="Outlet Status"
                 className={INPUT_CLASS}
                 value={status}
-                onChange={(e) => setStatus(e.target.value as "draft" | "published" | "archived")}
+                onChange={(e) =>
+                  setStatus(
+                    e.target.value as "draft" | "published" | "archived",
+                  )
+                }
               >
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
@@ -308,8 +335,16 @@ export function OutletsAdminPanel({ api: externalApi }: { api?: DashboardApi }) 
               <Button type="submit" size="sm">
                 {selectedId ? "Save Outlet" : "Create Outlet"}
               </Button>
-              {message && <span role="status" className="text-xs text-emerald-600">{message}</span>}
-              {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
+              {message && (
+                <span role="status" className="text-xs text-emerald-600">
+                  {message}
+                </span>
+              )}
+              {error && (
+                <span role="alert" className="text-xs text-destructive">
+                  {error}
+                </span>
+              )}
             </div>
           </form>
         </CardContent>
@@ -324,7 +359,9 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
   const defaultApi = React.useMemo(
     () =>
       createAdminDashboardApi({
-        locationId: currentProperty.isPortfolio ? undefined : currentProperty.id,
+        locationId: currentProperty.isPortfolio
+          ? undefined
+          : currentProperty.id,
       }),
     [currentProperty.id, currentProperty.isPortfolio],
   );
@@ -334,13 +371,19 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
   const [selectedId, setSelectedId] = React.useState<string>("");
   const [title, setTitle] = React.useState("");
   const [slug, setSlug] = React.useState("");
-  const [venueType, setVenueType] = React.useState<"onsite" | "offsite" | "custom" | "unknown">("custom");
+  const [venueType, setVenueType] = React.useState<
+    "onsite" | "offsite" | "custom" | "unknown"
+  >("custom");
   const [venueName, setVenueName] = React.useState("");
   const [venueAddress, setVenueAddress] = React.useState("");
   const [startsAt, setStartsAt] = React.useState("2026-07-01T19:00:00");
-  const [recurrenceType, setRecurrenceType] = React.useState<"one_time" | "daily" | "weekly" | "monthly">("one_time");
+  const [recurrenceType, setRecurrenceType] = React.useState<
+    "one_time" | "daily" | "weekly" | "monthly"
+  >("one_time");
   const [weekdays, setWeekdays] = React.useState<number[]>([]);
-  const [status, setStatus] = React.useState<"draft" | "published" | "archived">("published");
+  const [status, setStatus] = React.useState<
+    "draft" | "published" | "archived"
+  >("published");
   const [message, setMessage] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -361,20 +404,36 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
     setSelectedId(String(evt.id ?? ""));
     setTitle(String(evt.title ?? ""));
     setSlug(String(evt.slug ?? ""));
-    setVenueType((evt.venue_type ?? evt.venueType ?? "custom") as "onsite" | "offsite" | "custom" | "unknown");
+    setVenueType(
+      (evt.venue_type ?? evt.venueType ?? "custom") as
+        | "onsite"
+        | "offsite"
+        | "custom"
+        | "unknown",
+    );
     setVenueName(String(evt.venue_name ?? evt.venueName ?? ""));
     setVenueAddress(String(evt.venue_address ?? evt.venueAddress ?? ""));
     setStartsAt(String(evt.starts_at ?? evt.startsAt ?? "2026-07-01T19:00:00"));
-    setRecurrenceType((evt.recurrence_type ?? evt.recurrenceType ?? "one_time") as "one_time" | "daily" | "weekly" | "monthly");
+    setRecurrenceType(
+      (evt.recurrence_type ?? evt.recurrenceType ?? "one_time") as
+        | "one_time"
+        | "daily"
+        | "weekly"
+        | "monthly",
+    );
     setWeekdays(Array.isArray(evt.weekdays) ? evt.weekdays.map(Number) : []);
-    setStatus((evt.status ?? "published") as "draft" | "published" | "archived");
+    setStatus(
+      (evt.status ?? "published") as "draft" | "published" | "archived",
+    );
     setMessage(null);
     setError(null);
   };
 
   const toggleWeekday = (day: number) => {
     setWeekdays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort((a, b) => a - b),
+      prev.includes(day)
+        ? prev.filter((d) => d !== day)
+        : [...prev, day].sort((a, b) => a - b),
     );
   };
 
@@ -384,7 +443,9 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
     setError(null);
     try {
       const payload = {
-        locationId: currentProperty.isPortfolio ? "loc-catskills" : currentProperty.id,
+        locationId: currentProperty.isPortfolio
+          ? "loc-catskills"
+          : currentProperty.id,
         title,
         slug: slug || null,
         venueType,
@@ -396,7 +457,10 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
         status,
       };
       const res = selectedId
-        ? await api.put<{ event?: any }>(`/api/admin/events/${selectedId}`, payload)
+        ? await api.put<{ event?: any }>(
+            `/api/admin/events/${selectedId}`,
+            payload,
+          )
         : await api.post<{ event?: any }>("/api/admin/events", payload);
       if (res?.event) {
         selectEvent(res.event);
@@ -413,7 +477,8 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
       <CardHeader>
         <CardTitle className="text-base font-semibold">Events Editor</CardTitle>
         <CardDescription className="text-xs">
-          Create or update property events, typed venues, venue addresses, and weekday recurrence schedules.
+          Create or update property events, typed venues, venue addresses, and
+          weekday recurrence schedules.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -453,7 +518,10 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
             </Button>
           </div>
         )}
-        <form onSubmit={(e) => void handleSave(e)} className="grid gap-3 sm:grid-cols-2">
+        <form
+          onSubmit={(e) => void handleSave(e)}
+          className="grid gap-3 sm:grid-cols-2"
+        >
           <label className="grid gap-1 text-xs">
             <span className="font-medium">Event Title</span>
             <Input
@@ -479,7 +547,11 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
               aria-label="Venue Type"
               className={INPUT_CLASS}
               value={venueType}
-              onChange={(e) => setVenueType(e.target.value as "onsite" | "offsite" | "custom" | "unknown")}
+              onChange={(e) =>
+                setVenueType(
+                  e.target.value as "onsite" | "offsite" | "custom" | "unknown",
+                )
+              }
             >
               <option value="onsite">Onsite</option>
               <option value="offsite">Offsite</option>
@@ -521,7 +593,11 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
               aria-label="Recurrence Type"
               className={INPUT_CLASS}
               value={recurrenceType}
-              onChange={(e) => setRecurrenceType(e.target.value as "one_time" | "daily" | "weekly" | "monthly")}
+              onChange={(e) =>
+                setRecurrenceType(
+                  e.target.value as "one_time" | "daily" | "weekly" | "monthly",
+                )
+              }
             >
               <option value="one_time">One time</option>
               <option value="daily">Daily</option>
@@ -533,7 +609,10 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
             <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-xs">
               <span className="font-medium">Recurrence Weekdays:</span>
               {WEEKDAY_LABELS.map((day) => (
-                <label key={day.value} className="inline-flex items-center gap-1">
+                <label
+                  key={day.value}
+                  className="inline-flex items-center gap-1"
+                >
                   <input
                     type="checkbox"
                     aria-label={`Weekday ${day.label}`}
@@ -549,8 +628,16 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
             <Button type="submit" size="sm">
               {selectedId ? "Save Event" : "Create Event"}
             </Button>
-            {message && <span role="status" className="text-xs text-emerald-600">{message}</span>}
-            {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
+            {message && (
+              <span role="status" className="text-xs text-emerald-600">
+                {message}
+              </span>
+            )}
+            {error && (
+              <span role="alert" className="text-xs text-destructive">
+                {error}
+              </span>
+            )}
           </div>
         </form>
       </CardContent>
@@ -558,12 +645,18 @@ export function EventsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
   );
 }
 
-export function LocalInsightsAdminPanel({ api: externalApi }: { api?: DashboardApi }) {
+export function LocalInsightsAdminPanel({
+  api: externalApi,
+}: {
+  api?: DashboardApi;
+}) {
   const { currentProperty } = useAdminProperty();
   const defaultApi = React.useMemo(
     () =>
       createAdminDashboardApi({
-        locationId: currentProperty.isPortfolio ? undefined : currentProperty.id,
+        locationId: currentProperty.isPortfolio
+          ? undefined
+          : currentProperty.id,
       }),
     [currentProperty.id, currentProperty.isPortfolio],
   );
@@ -621,14 +714,21 @@ export function LocalInsightsAdminPanel({ api: externalApi }: { api?: DashboardA
     }
   };
 
-  const handleToggleLocationAssignment = async (activityId: string, locationId: string, enabled: boolean) => {
+  const handleToggleLocationAssignment = async (
+    activityId: string,
+    locationId: string,
+    enabled: boolean,
+  ) => {
     setMessage(null);
     setError(null);
     try {
-      await api.put(`/api/admin/activities/${activityId}/locations/${locationId}`, {
-        enabled,
-        overrides: {},
-      });
+      await api.put(
+        `/api/admin/activities/${activityId}/locations/${locationId}`,
+        {
+          enabled,
+          overrides: {},
+        },
+      );
       setMessage(`Updated assignment for ${locationId}.`);
       await loadData();
     } catch (err) {
@@ -640,14 +740,20 @@ export function LocalInsightsAdminPanel({ api: externalApi }: { api?: DashboardA
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Local Insights & Property Assignments</CardTitle>
+          <CardTitle className="text-base font-semibold">
+            Local Insights & Property Assignments
+          </CardTitle>
           <CardDescription className="text-xs">
-            Manage shared local insight activities and configure per-property availability assignments.
+            Manage shared local insight activities and configure per-property
+            availability assignments.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {currentProperty.isPortfolio && (
-            <form onSubmit={(e) => void handleCreateActivity(e)} className="grid gap-3 sm:grid-cols-3">
+            <form
+              onSubmit={(e) => void handleCreateActivity(e)}
+              className="grid gap-3 sm:grid-cols-3"
+            >
               <label className="grid gap-1 text-xs">
                 <span className="font-medium">Activity Name</span>
                 <Input
@@ -681,8 +787,16 @@ export function LocalInsightsAdminPanel({ api: externalApi }: { api?: DashboardA
                 <Button type="submit" size="sm">
                   Create Activity
                 </Button>
-                {message && <span role="status" className="text-xs text-emerald-600">{message}</span>}
-                {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
+                {message && (
+                  <span role="status" className="text-xs text-emerald-600">
+                    {message}
+                  </span>
+                )}
+                {error && (
+                  <span role="alert" className="text-xs text-destructive">
+                    {error}
+                  </span>
+                )}
               </div>
             </form>
           )}
@@ -694,7 +808,9 @@ export function LocalInsightsAdminPanel({ api: externalApi }: { api?: DashboardA
                   Array.isArray(act.locationIds)
                     ? act.locationIds
                     : (act.locations ?? [])
-                        .filter((l: any) => l.enabled === 1 || l.enabled === true)
+                        .filter(
+                          (l: any) => l.enabled === 1 || l.enabled === true,
+                        )
                         .map((l: any) => String(l.location_id)),
                 );
                 const candidateLocations =
@@ -710,8 +826,14 @@ export function LocalInsightsAdminPanel({ api: externalApi }: { api?: DashboardA
                     className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3 text-xs"
                   >
                     <div>
-                      <p className="font-semibold text-foreground">{act.name}</p>
-                      <p className="text-muted-foreground">{act.short_description ?? act.shortDescription ?? act.slug}</p>
+                      <p className="font-semibold text-foreground">
+                        {act.name}
+                      </p>
+                      <p className="text-muted-foreground">
+                        {act.short_description ??
+                          act.shortDescription ??
+                          act.slug}
+                      </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {candidateLocations.map((loc: any) => {
@@ -723,9 +845,16 @@ export function LocalInsightsAdminPanel({ api: externalApi }: { api?: DashboardA
                             size="sm"
                             variant={isEnabled ? "default" : "outline"}
                             aria-label={`Assign ${act.name} to ${loc.id}`}
-                            onClick={() => void handleToggleLocationAssignment(act.id, loc.id, !isEnabled)}
+                            onClick={() =>
+                              void handleToggleLocationAssignment(
+                                act.id,
+                                loc.id,
+                                !isEnabled,
+                              )
+                            }
                           >
-                            {loc.name || loc.id}: {isEnabled ? "Assigned" : "Unassigned"}
+                            {loc.name || loc.id}:{" "}
+                            {isEnabled ? "Assigned" : "Unassigned"}
                           </Button>
                         );
                       })}

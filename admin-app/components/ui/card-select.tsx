@@ -1,16 +1,16 @@
 "use client";
 
+import { AlertCircle, Check, HelpCircle } from "lucide-react";
 import * as React from "react";
-import { Check, AlertCircle, HelpCircle } from "lucide-react";
-import { cn } from "../../lib/utils.ts";
 import {
-  resolveDisplayLabel,
   isReferenceSelectableForNewWrite,
   NAME_UNAVAILABLE_LABEL,
   type ReferenceDomain,
   type ReferenceEntry,
+  resolveDisplayLabel,
   type ScopedReferenceStore,
 } from "../../lib/display-resolver.ts";
+import { cn } from "../../lib/utils.ts";
 
 export interface CardSelectOption {
   readonly id: string;
@@ -67,15 +67,17 @@ export function CardSelect({
 }: CardSelectProps) {
   const groupId = React.useId();
   const hasError = Boolean(error);
-  const cardRefs = React.useRef<(HTMLDivElement | null)[]>([]);
+  const cardRefs = React.useRef<(HTMLLabelElement | null)[]>([]);
 
   const resolvedCards = React.useMemo(() => {
     return options.map((opt) => {
       const rawId = typeof opt === "string" ? opt : opt.id;
       const explicitTitle = typeof opt === "string" ? undefined : opt.title;
-      const explicitDesc = typeof opt === "string" ? undefined : opt.description;
+      const explicitDesc =
+        typeof opt === "string" ? undefined : opt.description;
       const explicitBadge = typeof opt === "string" ? undefined : opt.badge;
-      const isDisabled = typeof opt === "string" ? false : Boolean(opt.disabled);
+      const isDisabled =
+        typeof opt === "string" ? false : Boolean(opt.disabled);
       const extraMetadata = typeof opt === "string" ? undefined : opt.metadata;
 
       if (explicitTitle && domain === "general" && !tenantId && !store) {
@@ -98,21 +100,20 @@ export function CardSelect({
 
       // Per D07: Unresolved references remain viewable for reconciliation,
       // but cannot be selected for writes (always disabled).
-      const itemDisabled = isDisabled || !isReferenceSelectableForNewWrite(resolved);
+      const itemDisabled =
+        isDisabled || !isReferenceSelectableForNewWrite(resolved);
 
       return {
         id: rawId,
         title: resolved.label,
         description: explicitDesc ?? resolved.description,
-        badge: resolved.isUnavailable
-          ? `Raw key: ${rawId}`
-          : explicitBadge,
+        badge: resolved.isUnavailable ? `Raw key: ${rawId}` : explicitBadge,
         isUnavailable: resolved.isUnavailable,
         disabled: itemDisabled,
         metadata: { ...resolved.metadata, ...extraMetadata },
       };
     });
-  }, [options, domain, customDictionary, store, tenantId, value]);
+  }, [options, domain, customDictionary, store, tenantId]);
 
   // Indices of all enabled options
   const enabledIndices = React.useMemo(() => {
@@ -130,9 +131,7 @@ export function CardSelect({
 
   // Roving tabIndex target: selected option if enabled, else first enabled option, else -1
   const activeTabIndex =
-    selectedIndex !== -1
-      ? selectedIndex
-      : (enabledIndices[0] ?? -1);
+    selectedIndex !== -1 ? selectedIndex : (enabledIndices[0] ?? -1);
 
   const focusAndSelectIndex = (targetIdx: number) => {
     const targetCard = resolvedCards[targetIdx];
@@ -143,7 +142,7 @@ export function CardSelect({
   };
 
   const handleKeyDown = (
-    e: React.KeyboardEvent<HTMLDivElement>,
+    e: React.KeyboardEvent<HTMLLabelElement>,
     currentIndex: number,
   ) => {
     if (disabled || enabledIndices.length === 0) return;
@@ -155,7 +154,8 @@ export function CardSelect({
       case "ArrowRight": {
         e.preventDefault();
         const nextPos =
-          currentPosInEnabled === -1 || currentPosInEnabled === enabledIndices.length - 1
+          currentPosInEnabled === -1 ||
+          currentPosInEnabled === enabledIndices.length - 1
             ? 0
             : currentPosInEnabled + 1;
         focusAndSelectIndex(enabledIndices[nextPos]);
@@ -208,9 +208,9 @@ export function CardSelect({
         className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 animate-pulse"
       >
         <span className="sr-only">Loading selection cards...</span>
-        {Array.from({ length: 3 }).map((_, i) => (
+        {["card-skel-1", "card-skel-2", "card-skel-3"].map((skelKey) => (
           <div
-            key={i}
+            key={skelKey}
             className="h-24 rounded-lg border border-border/50 bg-muted/30 p-3"
           />
         ))}
@@ -232,7 +232,10 @@ export function CardSelect({
   return (
     <div className={cn("space-y-2", className)}>
       {label ? (
-        <span id={`${groupId}-label`} className="text-sm font-medium text-foreground">
+        <span
+          id={`${groupId}-label`}
+          className="text-sm font-medium text-foreground"
+        >
           {label}
         </span>
       ) : null}
@@ -242,7 +245,11 @@ export function CardSelect({
         aria-labelledby={label ? `${groupId}-label` : undefined}
         aria-invalid={hasError ? "true" : undefined}
         aria-describedby={
-          error ? `${groupId}-error` : helperText ? `${groupId}-helper` : undefined
+          error
+            ? `${groupId}-error`
+            : helperText
+              ? `${groupId}-helper`
+              : undefined
         }
         className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
       >
@@ -250,23 +257,20 @@ export function CardSelect({
           const isSelected = value === card.id;
           const isItemDisabled = disabled || card.disabled;
           // Roving tabindex: exactly one item has tabIndex=0 when options exist
-          const tabIndex = isItemDisabled ? -1 : index === activeTabIndex ? 0 : -1;
+          const tabIndex = isItemDisabled
+            ? -1
+            : index === activeTabIndex
+              ? 0
+              : -1;
 
           return (
-            <div
+            <label
               key={card.id}
               ref={(el) => {
                 cardRefs.current[index] = el;
               }}
-              role="radio"
-              aria-checked={isSelected}
               aria-disabled={isItemDisabled ? "true" : undefined}
               tabIndex={tabIndex}
-              onClick={() => {
-                if (!isItemDisabled && onChange) {
-                  onChange(card.id);
-                }
-              }}
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={cn(
                 "group relative flex flex-col justify-between rounded-lg border p-3.5 text-left transition-all outline-none cursor-pointer",
@@ -275,10 +279,25 @@ export function CardSelect({
                 isSelected
                   ? "border-primary bg-primary/5 shadow-xs"
                   : "border-border bg-card",
-                isItemDisabled && "cursor-not-allowed opacity-50 hover:border-border hover:bg-card",
-                card.isUnavailable && "border-dashed border-amber-500/40 bg-amber-500/5",
+                isItemDisabled &&
+                  "cursor-not-allowed opacity-50 hover:border-border hover:bg-card",
+                card.isUnavailable &&
+                  "border-dashed border-amber-500/40 bg-amber-500/5",
               )}
             >
+              <input
+                type="radio"
+                name={name ?? groupId}
+                value={card.id}
+                checked={isSelected}
+                disabled={isItemDisabled}
+                onChange={() => {
+                  if (!isItemDisabled && onChange) {
+                    onChange(card.id);
+                  }
+                }}
+                className="sr-only"
+              />
               <div className="space-y-1">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-1.5">
@@ -308,7 +327,9 @@ export function CardSelect({
                         : "border-muted-foreground/30",
                     )}
                   >
-                    {isSelected ? <Check className="h-2.5 w-2.5 stroke-[3]" /> : null}
+                    {isSelected ? (
+                      <Check className="h-2.5 w-2.5 stroke-[3]" />
+                    ) : null}
                   </div>
                 </div>
 
@@ -333,7 +354,7 @@ export function CardSelect({
                   </span>
                 </div>
               ) : null}
-            </div>
+            </label>
           );
         })}
       </div>

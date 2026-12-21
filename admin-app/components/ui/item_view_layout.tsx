@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { Inbox, Plus, RotateCcw, Search, X } from "lucide-react";
+import * as React from "react";
 import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 import { Input } from "./input.tsx";
@@ -271,6 +271,7 @@ export function ItemViewLayout<
                   {itemLabel}
                 </h2>
                 <span
+                  role="status"
                   aria-label={`${filteredItems.length} ${itemLabel.toLowerCase()}`}
                   className="inline-flex items-center justify-center rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-semibold tabular-nums text-secondary-foreground"
                 >
@@ -304,7 +305,7 @@ export function ItemViewLayout<
                     aria-label={`Filter ${itemLabel.toLowerCase()}`}
                     className={cn(
                       "min-h-(--ap-control-height) w-full pl-9",
-                      searchQuery && "pr-9"
+                      searchQuery && "pr-9",
                     )}
                   />
                   {searchQuery ? (
@@ -324,7 +325,7 @@ export function ItemViewLayout<
             </div>
 
             {/* Desktop Scrollable List Region (constrained to Column 2 height) */}
-            
+
             <div
               role="listbox"
               aria-label={`Selectable ${itemLabel.toLowerCase()}`}
@@ -350,14 +351,14 @@ export function ItemViewLayout<
                         "flex w-full flex-col gap-0.5 rounded-(--ap-button-radius) border border-transparent px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isSelected
                           ? "border-border bg-secondary text-foreground"
-                          : "bg-transparent text-foreground hover:bg-secondary/60"
+                          : "bg-transparent text-foreground hover:bg-secondary/60",
                       )}
                     >
                       <div className="flex w-full min-w-0 items-center justify-between gap-2">
                         <span
                           className={cn(
                             "truncate text-sm",
-                            isSelected ? "font-semibold" : "font-medium"
+                            isSelected ? "font-semibold" : "font-medium",
                           )}
                         >
                           {item.title}
@@ -414,23 +415,25 @@ export function ItemViewLayout<
           data-slot="item-view-slot"
           className="flex min-h-[480px] min-w-0 flex-col rounded-(--ap-card-radius) border border-border bg-card p-(--ap-card-padding) @max-[680px]/item-view:min-h-[360px] @max-[680px]/item-view:p-(--ap-card-padding-compact)"
         >
-          {filteredItems.length === 0
-            ? renderEmptyState
-              ? renderEmptyState(slotContext)
-              : (
-                <DefaultEmptyState
-                  itemLabel={itemLabel}
-                  newItemLabel={newItemLabel}
-                  searchQuery={searchQuery}
-                  onClearSearch={slotContext.clearSearch}
-                  onNewItem={onNewItem}
-                />
-              )
-            : typeof renderForm === "function"
-              ? renderForm(slotContext)
-              : typeof children === "function"
-                ? children(slotContext)
-                : children}
+          {filteredItems.length === 0 ? (
+            renderEmptyState ? (
+              renderEmptyState(slotContext)
+            ) : (
+              <DefaultEmptyState
+                itemLabel={itemLabel}
+                newItemLabel={newItemLabel}
+                searchQuery={searchQuery}
+                onClearSearch={slotContext.clearSearch}
+                onNewItem={onNewItem}
+              />
+            )
+          ) : typeof renderForm === "function" ? (
+            renderForm(slotContext)
+          ) : typeof children === "function" ? (
+            children(slotContext)
+          ) : (
+            children
+          )}
         </main>
       </div>
     </section>

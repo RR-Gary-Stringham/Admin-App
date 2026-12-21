@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { Minus, Plus } from "lucide-react";
+import * as React from "react";
 import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 
@@ -47,14 +47,13 @@ export function NumberStepper({
       : String(value);
 
   return (
-    <div
+    <fieldset
       id={id}
       data-slot="number-stepper"
-      role="group"
       aria-label={ariaLabelledBy ? undefined : ariaLabel}
       aria-labelledby={ariaLabelledBy}
       className={cn(
-        "inline-flex h-10 w-max items-center justify-center gap-3",
+        "m-0 border-0 p-0 inline-flex h-10 w-max items-center justify-center gap-3",
         className,
       )}
     >
@@ -89,6 +88,6 @@ export function NumberStepper({
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
       </Button>
-    </div>
+    </fieldset>
   );
 }

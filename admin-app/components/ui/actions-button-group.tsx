@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { X } from "lucide-react";
+import * as React from "react";
 import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 
@@ -36,11 +36,13 @@ export function ActionsButtonGroup({
   className,
 }: ActionsButtonGroupProps) {
   return (
-    <div
+    <fieldset
       data-slot="actions-button-group"
-      role="group"
       aria-label="Card actions"
-      className={cn("inline-flex items-center gap-2", className)}
+      className={cn(
+        "m-0 border-0 p-0 inline-flex items-center gap-2",
+        className,
+      )}
     >
       <Button
         type="button"
@@ -62,7 +64,7 @@ export function ActionsButtonGroup({
       >
         {saveLabel}
       </Button>
-    </div>
+    </fieldset>
   );
 }
 
@@ -143,12 +145,14 @@ export function ActionsRowButtonGroup({
   const busy = disabled || isSaving || isPublishing || isDeleting;
 
   return (
-    <div
+    <fieldset
       data-slot="actions-row-button-group"
       data-row-state={state}
-      role="group"
       aria-label="Item actions"
-      className={cn("inline-flex flex-wrap items-center gap-2", className)}
+      className={cn(
+        "m-0 border-0 p-0 inline-flex flex-wrap items-center gap-2",
+        className,
+      )}
     >
       {state === "existing-clean" ? (
         <>
@@ -161,7 +165,12 @@ export function ActionsRowButtonGroup({
           >
             Delete
           </Button>
-          <Button type="button" variant="outline" disabled={busy} onClick={onPreview}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={onPreview}
+          >
             Preview
           </Button>
         </>
@@ -169,10 +178,20 @@ export function ActionsRowButtonGroup({
 
       {state === "existing-dirty" || state === "new-item" ? (
         <>
-          <Button type="button" variant="outline" disabled={busy} onClick={onPreview}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={onPreview}
+          >
             Preview
           </Button>
-          <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={onCancel}
+          >
             Cancel
           </Button>
           <Button
@@ -207,7 +226,12 @@ export function ActionsRowButtonGroup({
           >
             Delete
           </Button>
-          <Button type="button" variant="outline" disabled={busy} onClick={onPreview}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={onPreview}
+          >
             Preview
           </Button>
           <Button
@@ -240,7 +264,12 @@ export function ActionsRowButtonGroup({
           >
             Cancel Draft
           </Button>
-          <Button type="button" variant="outline" disabled={busy} onClick={onPreview}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={onPreview}
+          >
             Preview
           </Button>
           <Button
@@ -263,6 +292,6 @@ export function ActionsRowButtonGroup({
           </Button>
         </>
       ) : null}
-    </div>
+    </fieldset>
   );
 }

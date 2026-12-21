@@ -4,17 +4,17 @@
  * roles, property scope, and capabilities derive from verified claims and the
  * booking Worker's authoritative verified directory scope.
  */
-import { PORTFOLIO_PROPERTIES, type PropertyScope } from "./blueprint-nav.ts";
+
 import type { AccessClaims } from "../../worker/access.ts";
-import { principalFromClaims, type Principal, type Role } from "../../worker/auth.ts";
+import {
+  type Principal,
+  principalFromClaims,
+  type Role,
+} from "../../worker/auth.ts";
+import { PORTFOLIO_PROPERTIES, type PropertyScope } from "./blueprint-nav.ts";
 
 export type AdminCapability =
-  | "read"
-  | "edit"
-  | "publish"
-  | "settings"
-  | "recovery"
-  | "destructiveMedia";
+  "read" | "edit" | "publish" | "settings" | "recovery" | "destructiveMedia";
 
 /** Every capability is checked on the server; UI visibility is never the gate. */
 export const CAPABILITY_ROLES: Readonly<Record<AdminCapability, Role>> = {
@@ -60,11 +60,17 @@ export function authEnvFromProcess(): AdminAuthEnv {
   };
 }
 
-export function sessionFromClaims(claims: AccessClaims, env: AdminAuthEnv): AdminSession {
+export function sessionFromClaims(
+  claims: AccessClaims,
+  env: AdminAuthEnv,
+): AdminSession {
   const principal = principalFromClaims(claims, env);
   return {
     ...principal,
-    expiresAt: typeof claims.exp === "number" && Number.isFinite(claims.exp) ? claims.exp : null,
+    expiresAt:
+      typeof claims.exp === "number" && Number.isFinite(claims.exp)
+        ? claims.exp
+        : null,
   };
 }
 
@@ -73,56 +79,138 @@ export function sessionFromClaims(claims: AccessClaims, env: AdminAuthEnv): Admi
  * Deploy the booking Worker before the Admin Worker so required scope fields
  * are present on all responses.
  */
-export function sessionFromVerifiedScope(session: AdminSession, data: unknown): AdminSession {
+export function sessionFromVerifiedScope(
+  session: AdminSession,
+  data: unknown,
+): AdminSession {
   const denied: AdminSession = {
-    ...session, roles: [], authorizedProperties: [], directoryRole: null,
-    canManageUsers: false, canGrantAdmin: false, propertyOptions: [], systemRole:null, systemPermissions:[],
+    ...session,
+    roles: [],
+    authorizedProperties: [],
+    directoryRole: null,
+    canManageUsers: false,
+    canGrantAdmin: false,
+    propertyOptions: [],
+    systemRole: null,
+    systemPermissions: [],
   };
   if (!data || typeof data !== "object") return denied;
   const scope = data as Record<string, unknown>;
-  if (!session.tenantId || scope.tenantId !== session.tenantId ||
-      typeof scope.portfolio !== "boolean" || !Array.isArray(scope.items) ||
-      !Array.isArray(scope.roles) || !scope.roles.includes("viewer") ||
-      scope.roles.some(role => role !== "viewer" && role !== "admin")) return denied;
+  if (
+    !session.tenantId ||
+    scope.tenantId !== session.tenantId ||
+    typeof scope.portfolio !== "boolean" ||
+    !Array.isArray(scope.items) ||
+    !Array.isArray(scope.roles) ||
+    !scope.roles.includes("viewer") ||
+    scope.roles.some((role) => role !== "viewer" && role !== "admin")
+  )
+    return denied;
   // Fail closed on malformed directoryRole or capability fields rather than normalizing.
-  if (scope.directoryRole !== undefined && scope.directoryRole !== null &&
-      scope.directoryRole !== "admin" && scope.directoryRole !== "editor" && scope.directoryRole !== "viewer") {
+  if (
+    scope.directoryRole !== undefined &&
+    scope.directoryRole !== null &&
+    scope.directoryRole !== "admin" &&
+    scope.directoryRole !== "editor" &&
+    scope.directoryRole !== "viewer"
+  ) {
     return denied;
   }
-  if (scope.canManageUsers !== undefined && typeof scope.canManageUsers !== "boolean") return denied;
-  if (scope.canGrantAdmin !== undefined && typeof scope.canGrantAdmin !== "boolean") return denied;
-  if (scope.systemRole !== undefined && scope.systemRole !== null &&
-      scope.systemRole !== "system_admin" && scope.systemRole !== "system_support") return denied;
-  if (scope.systemPermissions !== undefined && !Array.isArray(scope.systemPermissions)) return denied;
+  if (
+    scope.canManageUsers !== undefined &&
+    typeof scope.canManageUsers !== "boolean"
+  )
+    return denied;
+  if (
+    scope.canGrantAdmin !== undefined &&
+    typeof scope.canGrantAdmin !== "boolean"
+  )
+    return denied;
+  if (
+    scope.systemRole !== undefined &&
+    scope.systemRole !== null &&
+    scope.systemRole !== "system_admin" &&
+    scope.systemRole !== "system_support"
+  )
+    return denied;
+  if (
+    scope.systemPermissions !== undefined &&
+    !Array.isArray(scope.systemPermissions)
+  )
+    return denied;
   const locations: PropertyScope[] = [];
   const ids = new Set<string>();
   for (const row of scope.items) {
-    if (!row || typeof row.id !== "string" || !row.id || row.id === "all" ||
-        ids.has(row.id) || typeof row.name !== "string" || typeof row.slug !== "string") return denied;
+    if (
+      !row ||
+      typeof row.id !== "string" ||
+      !row.id ||
+      row.id === "all" ||
+      ids.has(row.id) ||
+      typeof row.name !== "string" ||
+      typeof row.slug !== "string"
+    )
+      return denied;
     ids.add(row.id);
-    locations.push({ id: row.id, name: row.name, shortName: row.name, location: row.slug });
+    locations.push({
+      id: row.id,
+      name: row.name,
+      shortName: row.name,
+      location: row.slug,
+    });
   }
   if (!scope.portfolio && !locations.length) return denied;
-  const roles: Role[] = scope.roles.includes("admin") ? ["viewer", "admin"] : ["viewer"];
-  const directoryRole = scope.directoryRole === "admin" || scope.directoryRole === "editor" ||
-    scope.directoryRole === "viewer" ? scope.directoryRole : null;
+  const roles: Role[] = scope.roles.includes("admin")
+    ? ["viewer", "admin"]
+    : ["viewer"];
+  const directoryRole =
+    scope.directoryRole === "admin" ||
+    scope.directoryRole === "editor" ||
+    scope.directoryRole === "viewer"
+      ? scope.directoryRole
+      : null;
   return {
-    ...session, roles, directoryRole,
+    ...session,
+    roles,
+    directoryRole,
     authorizedProperties: scope.portfolio ? "all" : [...ids],
-    canManageUsers: roles.includes("admin") && directoryRole !== "editor" && scope.canManageUsers === true,
-    canGrantAdmin: roles.includes("admin") && directoryRole !== "editor" && scope.portfolio && scope.canGrantAdmin === true,
-    systemRole: scope.systemRole === "system_admin" || scope.systemRole === "system_support" ? scope.systemRole : null,
-    systemPermissions: Array.isArray(scope.systemPermissions) ? scope.systemPermissions.filter((p):p is string=>typeof p==="string") : [],
-    propertyOptions: [...(scope.portfolio ? [PORTFOLIO_PROPERTIES[0]] : []), ...locations],
+    canManageUsers:
+      roles.includes("admin") &&
+      directoryRole !== "editor" &&
+      scope.canManageUsers === true,
+    canGrantAdmin:
+      roles.includes("admin") &&
+      directoryRole !== "editor" &&
+      scope.portfolio &&
+      scope.canGrantAdmin === true,
+    systemRole:
+      scope.systemRole === "system_admin" ||
+      scope.systemRole === "system_support"
+        ? scope.systemRole
+        : null,
+    systemPermissions: Array.isArray(scope.systemPermissions)
+      ? scope.systemPermissions.filter(
+          (p): p is string => typeof p === "string",
+        )
+      : [],
+    propertyOptions: [
+      ...(scope.portfolio ? [PORTFOLIO_PROPERTIES[0]] : []),
+      ...locations,
+    ],
   };
 }
 
-export function can(session: AdminSession | null, capability: AdminCapability): boolean {
+export function can(
+  session: AdminSession | null,
+  capability: AdminCapability,
+): boolean {
   if (!session) return false;
   if (!session.roles.includes(CAPABILITY_ROLES[capability])) return false;
   // Editors are content-only: keep admin-only capabilities (settings, recovery, destructive media) admin-gated.
   if (session.directoryRole === "editor") {
-    return capability === "read" || capability === "edit" || capability === "publish";
+    return (
+      capability === "read" || capability === "edit" || capability === "publish"
+    );
   }
   if (session.directoryRole === "viewer") {
     return capability === "read";
@@ -153,7 +241,10 @@ export function isSameOriginMutation(request: Request): boolean {
   try {
     const parsedOrigin = new URL(origin);
     if (parsedOrigin.origin === new URL(request.url).origin) return true;
-    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const forwardedHost = request.headers
+      .get("x-forwarded-host")
+      ?.split(",")[0]
+      ?.trim();
     const host = request.headers.get("host")?.trim();
     const expectedHost = forwardedHost || host;
     if (!expectedHost) return false;

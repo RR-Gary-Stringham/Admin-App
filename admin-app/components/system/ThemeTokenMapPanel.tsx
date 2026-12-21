@@ -1,14 +1,19 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { Check, Copy, Search } from "lucide-react";
-import type { ThemeTokenMapDocument } from "../../lib/theme-token-map.ts";
 import { Button } from "@components/ui/button";
 import { ButtonGroup, ButtonGroupItem } from "@components/ui/button-group.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card.tsx";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@components/ui/card.tsx";
 import { Input } from "@components/ui/input.tsx";
 import { StatusBadge } from "@components/ui/status-badge.tsx";
 import { InfoTooltip } from "@components/ui/tooltip.tsx";
+import { Check, Copy, Search } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import type { ThemeTokenMapDocument } from "../../lib/theme-token-map.ts";
 
 export interface ThemeTokenMapPanelProps {
   doc?: ThemeTokenMapDocument | null;
@@ -26,11 +31,14 @@ function extractCssVarName(cell: string): string | null {
  */
 function renderInlineMarkdown(text: string): React.ReactNode {
   const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
-  return tokens.map((part, idx) => {
+  let offset = 0;
+  return tokens.map((part) => {
+    const key = `${offset}:${part}`;
+    offset += part.length;
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
       return (
         <code
-          key={idx}
+          key={key}
           className="rounded-sm bg-muted/60 px-1 py-0.5 font-mono text-[12px] text-foreground"
         >
           {part.slice(1, -1)}
@@ -39,12 +47,12 @@ function renderInlineMarkdown(text: string): React.ReactNode {
     }
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-foreground">
+        <strong key={key} className="font-semibold text-foreground">
           {part.slice(2, -2)}
         </strong>
       );
     }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
+    return <React.Fragment key={key}>{part}</React.Fragment>;
   });
 }
 
@@ -106,8 +114,12 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Could not load <code className="font-mono text-xs">docs/APP-THEME-TOKEN-MAP.md</code>.
-            Confirm the file exists in the repository <code className="font-mono text-xs">docs/</code> folder.
+            Could not load{" "}
+            <code className="font-mono text-xs">
+              docs/APP-THEME-TOKEN-MAP.md
+            </code>
+            . Confirm the file exists in the repository{" "}
+            <code className="font-mono text-xs">docs/</code> folder.
           </p>
         </CardContent>
       </Card>
@@ -163,7 +175,6 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
           </div>
         </CardHeader>
         <CardContent className="grid gap-4">
-
           <div className="flex flex-col gap-3 pt-1 md:flex-row md:items-center md:justify-between">
             <div className="relative min-w-0 flex-1">
               <Search
@@ -214,143 +225,158 @@ export function ThemeTokenMapPanel({ doc }: ThemeTokenMapPanelProps) {
             section.id !== "legacy-migration-only-tokens",
         )
         .map((section) => {
-        const isAppTokenTable = section.id === "current-blueprint-application-tokens";
-        const isSemanticSource = section.id === "semantic-color-source-tokens";
-        const showLiveColumn = isAppTokenTable || isSemanticSource;
+          const isAppTokenTable =
+            section.id === "current-blueprint-application-tokens";
+          const isSemanticSource =
+            section.id === "semantic-color-source-tokens";
+          const showLiveColumn = isAppTokenTable || isSemanticSource;
 
-        const filteredRows = (section.table?.rows ?? []).filter((row) => {
-          if (normalizedQuery) {
-            const haystack = row.join(" ").toLowerCase();
-            if (!haystack.includes(normalizedQuery)) return false;
-          }
-          if (isAppTokenTable && liveFilter !== "all") {
-            const varName = extractCssVarName(row[0] ?? "");
-            const isSet = Boolean(varName && liveValues[varName]);
-            if (liveFilter === "active" && !isSet) return false;
-            if (liveFilter === "unset" && isSet) return false;
-          }
-          return true;
-        });
+          const filteredRows = (section.table?.rows ?? []).filter((row) => {
+            if (normalizedQuery) {
+              const haystack = row.join(" ").toLowerCase();
+              if (!haystack.includes(normalizedQuery)) return false;
+            }
+            if (isAppTokenTable && liveFilter !== "all") {
+              const varName = extractCssVarName(row[0] ?? "");
+              const isSet = Boolean(varName && liveValues[varName]);
+              if (liveFilter === "active" && !isSet) return false;
+              if (liveFilter === "unset" && isSet) return false;
+            }
+            return true;
+          });
 
-        const tableContent = section.table ? (
-          <div className="overflow-x-auto rounded-(--ap-card-radius) border border-border">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground">
-                  {section.table.headers.map((header) => (
-                    <th key={header} className="px-4 py-3">
-                      {header}
-                    </th>
-                  ))}
-                  {showLiveColumn && <th className="px-4 py-3">Live value</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRows.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={section.table.headers.length + (showLiveColumn ? 1 : 0)}
-                      className="px-4 py-6 text-center text-sm text-muted-foreground"
-                    >
-                      No tokens match the current filter.
-                    </td>
+          const tableContent = section.table ? (
+            <div className="overflow-x-auto rounded-(--ap-card-radius) border border-border">
+              <table className="w-full min-w-[720px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground">
+                    {section.table.headers.map((header) => (
+                      <th key={header} className="px-4 py-3">
+                        {header}
+                      </th>
+                    ))}
+                    {showLiveColumn && (
+                      <th className="px-4 py-3">Live value</th>
+                    )}
                   </tr>
-                ) : (
-                  filteredRows.map((row, rowIdx) => {
-                    const firstVar = extractCssVarName(row[0] ?? "");
-                    const liveVal = firstVar ? liveValues[firstVar] : "";
-                    const isColorValue =
-                      Boolean(liveVal) &&
-                      /^(oklch|hsl|rgb|#|color-mix)/i.test(liveVal);
-
-                    return (
-                      <tr
-                        key={`${section.id}-${rowIdx}`}
-                        className="border-b border-border/60 transition-colors last:border-b-0 hover:bg-foreground/[0.04]"
+                </thead>
+                <tbody>
+                  {filteredRows.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={
+                          section.table.headers.length +
+                          (showLiveColumn ? 1 : 0)
+                        }
+                        className="px-4 py-6 text-center text-sm text-muted-foreground"
                       >
-                        {row.map((cell, cellIdx) => (
-                          <td
-                            key={cellIdx}
-                            className={
-                              cellIdx === 0
-                                ? "px-4 py-3 align-top font-mono text-xs text-foreground"
-                                : cellIdx === 1 && !isSemanticSource
-                                  ? "px-4 py-3 align-top text-xs text-foreground"
-                                  : "px-4 py-3 align-top text-sm text-muted-foreground"
-                            }
-                          >
-                            {renderInlineMarkdown(cell)}
-                          </td>
-                        ))}
-                        {showLiveColumn && (
-                          <td className="px-4 py-3 align-top">
-                            {liveVal ? (
-                              <div className="flex items-center gap-2">
-                                {isColorValue && (
-                                  <span
-                                    className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-border/60"
-                                    style={{ backgroundColor: liveVal }}
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <code className="max-w-[200px] truncate font-mono text-[11px] text-foreground" title={liveVal}>
-                                  {liveVal}
-                                </code>
-                              </div>
-                            ) : (
-                              <StatusBadge label="Unset" tone="inactive" />
-                            )}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        ) : null;
+                        No tokens match the current filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRows.map((row, rowIdx) => {
+                      const firstVar = extractCssVarName(row[0] ?? "");
+                      const liveVal = firstVar ? liveValues[firstVar] : "";
+                      const isColorValue =
+                        Boolean(liveVal) &&
+                        /^(oklch|hsl|rgb|#|color-mix)/i.test(liveVal);
 
-        return (
-          <Card key={section.id}>
-            <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <CardTitle>{section.heading}</CardTitle>
+                      return (
+                        <tr
+                          key={`${section.id}-${row[0] ?? "row"}-${firstVar ?? ""}`}
+                          className="border-b border-border/60 transition-colors last:border-b-0 hover:bg-foreground/[0.04]"
+                        >
+                          {row.map((cell, cellIdx) => (
+                            <td
+                              key={`${section.table?.headers[cellIdx] ?? "col"}-${cell}`}
+                              className={
+                                cellIdx === 0
+                                  ? "px-4 py-3 align-top font-mono text-xs text-foreground"
+                                  : cellIdx === 1 && !isSemanticSource
+                                    ? "px-4 py-3 align-top text-xs text-foreground"
+                                    : "px-4 py-3 align-top text-sm text-muted-foreground"
+                              }
+                            >
+                              {renderInlineMarkdown(cell)}
+                            </td>
+                          ))}
+                          {showLiveColumn && (
+                            <td className="px-4 py-3 align-top">
+                              {liveVal ? (
+                                <div className="flex items-center gap-2">
+                                  {isColorValue && (
+                                    <span
+                                      className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-border/60"
+                                      style={{ backgroundColor: liveVal }}
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  <code
+                                    className="max-w-[200px] truncate font-mono text-[11px] text-foreground"
+                                    title={liveVal}
+                                  >
+                                    {liveVal}
+                                  </code>
+                                </div>
+                              ) : (
+                                <StatusBadge label="Unset" tone="inactive" />
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          ) : null;
+
+          return (
+            <Card key={section.id}>
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <CardTitle>{section.heading}</CardTitle>
+                    {section.table && (
+                      <InfoTooltip
+                        label={section.heading}
+                        content={`${filteredRows.length} of ${section.table.rows.length} documented rows shown from ${doc.sourcePath}.`}
+                      />
+                    )}
+                  </div>
                   {section.table && (
-                    <InfoTooltip
-                      label={section.heading}
-                      content={`${filteredRows.length} of ${section.table.rows.length} documented rows shown from ${doc.sourcePath}.`}
-                    />
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {filteredRows.length} / {section.table.rows.length}
+                    </span>
                   )}
                 </div>
-                {section.table && (
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {filteredRows.length} / {section.table.rows.length}
-                  </span>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                {section.paragraphs.map((paragraph) => (
+                  <p
+                    key={`${section.id}-p-${paragraph.slice(0, 40)}`}
+                    className="w-full text-sm leading-relaxed text-muted-foreground"
+                  >
+                    {renderInlineMarkdown(paragraph)}
+                  </p>
+                ))}
+
+                {section.bullets.length > 0 && (
+                  <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+                    {section.bullets.map((item) => (
+                      <li key={`${section.id}-bullet-${item.slice(0, 40)}`}>
+                        {renderInlineMarkdown(item)}
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </div>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-              {section.paragraphs.map((paragraph, idx) => (
-                <p key={idx} className="w-full text-sm leading-relaxed text-muted-foreground">
-                  {renderInlineMarkdown(paragraph)}
-                </p>
-              ))}
 
-              {section.bullets.length > 0 && (
-                <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-                  {section.bullets.map((item, idx) => (
-                    <li key={idx}>{renderInlineMarkdown(item)}</li>
-                  ))}
-                </ul>
-              )}
-
-              {tableContent}
-            </CardContent>
-          </Card>
-        );
-      })}
+                {tableContent}
+              </CardContent>
+            </Card>
+          );
+        })}
 
       {/* Raw Markdown source */}
       <Card>

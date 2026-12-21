@@ -1,11 +1,7 @@
 import type { DashboardRouteId } from "../../src/dashboard/navigation.ts";
 
 export type BlueprintClassification =
-  | "editable"
-  | "read-only"
-  | "inherited"
-  | "system"
-  | "backend-only";
+  "editable" | "read-only" | "inherited" | "system" | "backend-only";
 
 export type BlueprintGroup =
   | "The Collection"
@@ -31,7 +27,13 @@ export interface BlueprintPage {
   readonly description: string;
   readonly isDelivered: boolean;
   readonly deliveredRouteId?: DashboardRouteId;
-  readonly deliveredBlueprintRouteId?: "locations" | "buildings" | "users-access" | "social-feed" | "data-sync" | "audit-log";
+  readonly deliveredBlueprintRouteId?:
+    | "locations"
+    | "buildings"
+    | "users-access"
+    | "social-feed"
+    | "data-sync"
+    | "audit-log";
   readonly filterCategories?: readonly string[];
   readonly featureFlag?: string;
   readonly integrationIssue?: string;
@@ -62,7 +64,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/locations",
     issue: "COW-150",
     iconName: "MapPin",
-    description: "Property profiles, public contact details, legal links, editorial content, and canonical media placements.",
+    description:
+      "Property profiles, public contact details, legal links, editorial content, and canonical media placements.",
     isDelivered: true,
     deliveredBlueprintRouteId: "locations",
   },
@@ -76,7 +79,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/buildings",
     issue: "COW-150",
     iconName: "Building2",
-    description: "Property-scoped building names, editorial descriptions, display order, and media placements.",
+    description:
+      "Property-scoped building names, editorial descriptions, display order, and media placements.",
     isDelivered: true,
     deliveredBlueprintRouteId: "buildings",
   },
@@ -90,7 +94,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/amenities",
     issue: "COW-151",
     iconName: "Sparkles",
-    description: "Location-level feature highlights, grounds attractions, and signature estate amenities.",
+    description:
+      "Location-level feature highlights, grounds attractions, and signature estate amenities.",
     isDelivered: true,
     deliveredRouteId: "amenities",
     filterCategories: ["Property", "Outlet", "Location", "Other"],
@@ -107,7 +112,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/rooms",
     issue: "COW-152",
     iconName: "BedDouble",
-    description: "Room inventory, visual galleries, max occupancy, bed configs, and room type specifications.",
+    description:
+      "Room inventory, visual galleries, max occupancy, bed configs, and room type specifications.",
     isDelivered: true,
     deliveredRouteId: "rooms",
   },
@@ -121,7 +127,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/hotspots",
     issue: "COW-153",
     iconName: "Focus",
-    description: "Interactive visual photo hotspots, amenity coordinates, and desktop/mobile medallion tags.",
+    description:
+      "Interactive visual photo hotspots, amenity coordinates, and desktop/mobile medallion tags.",
     isDelivered: true,
     deliveredRouteId: "hotspots",
   },
@@ -135,7 +142,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/amenities",
     issue: "COW-151",
     iconName: "CheckCircle2",
-    description: "Room and property amenities, category groupings, and D1 icon registry links.",
+    description:
+      "Room and property amenities, category groupings, and D1 icon registry links.",
     isDelivered: true,
     deliveredRouteId: "amenities",
     filterCategories: ["Rooms"],
@@ -152,7 +160,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: null,
     issue: "COW-161",
     iconName: "UtensilsCrossed",
-    description: "Dining spaces, cocktail lounges, dining bars, and operating hour schedules.",
+    description:
+      "Dining spaces, cocktail lounges, dining bars, and operating hour schedules.",
     isDelivered: false,
   },
   {
@@ -165,7 +174,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: null,
     issue: "COW-162",
     iconName: "BookOpen",
-    description: "Food and drink menus, dietary tags, seasonal provisions, and bar specials.",
+    description:
+      "Food and drink menus, dietary tags, seasonal provisions, and bar specials.",
     isDelivered: false,
   },
 
@@ -180,7 +190,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/events",
     issue: "COW-161",
     iconName: "CalendarDays",
-    description: "Live music sessions, communal dinners, seasonal gatherings, and residency programming.",
+    description:
+      "Live music sessions, communal dinners, seasonal gatherings, and residency programming.",
     isDelivered: true,
     deliveredRouteId: "events",
   },
@@ -194,7 +205,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: null,
     issue: "COW-161",
     iconName: "Compass",
-    description: "Neighborhood guides, swimming holes, trailheads, and hidden local recommendations.",
+    description:
+      "Neighborhood guides, swimming holes, trailheads, and hidden local recommendations.",
     isDelivered: false,
   },
 
@@ -209,7 +221,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/rates",
     issue: "COW-155",
     iconName: "DollarSign",
-    description: "Direct rate plans, seasonal promotions, minimum night restrictions, and member packaging.",
+    description:
+      "Direct rate plans, seasonal promotions, minimum night restrictions, and member packaging.",
     isDelivered: true,
     deliveredRouteId: "rates",
   },
@@ -223,7 +236,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/add-ons",
     issue: "COW-158",
     iconName: "PlusCircle",
-    description: "In-room provisions, welcome beverage packages, firewood bundles, and experiential additions.",
+    description:
+      "In-room provisions, welcome beverage packages, firewood bundles, and experiential additions.",
     isDelivered: true,
     deliveredRouteId: "add-ons",
   },
@@ -237,7 +251,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/upgrades",
     issue: "COW-158",
     iconName: "ArrowUpRight",
-    description: "Post-booking room type upgrade offers, premium suites, and guest upsell journeys.",
+    description:
+      "Post-booking room type upgrade offers, premium suites, and guest upsell journeys.",
     isDelivered: true,
     deliveredRouteId: "upgrades",
   },
@@ -251,7 +266,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/policies",
     issue: "COW-157",
     iconName: "ShieldAlert",
-    description: "Cancellation terms, deposit schedules, pet policies, age requirements, and check-in windows.",
+    description:
+      "Cancellation terms, deposit schedules, pet policies, age requirements, and check-in windows.",
     isDelivered: true,
     deliveredRouteId: "policies",
   },
@@ -265,7 +281,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: null,
     issue: "COW-157",
     iconName: "Target",
-    description: "Guest segmentation, geographic targeting, returning guest parameters, and loyalty rules.",
+    description:
+      "Guest segmentation, geographic targeting, returning guest parameters, and loyalty rules.",
     isDelivered: false,
   },
   {
@@ -278,7 +295,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/recovery",
     issue: "COW-164",
     iconName: "RotateCcw",
-    description: "Abandoned checkout sessions, recovery notification queues, and reservation salvage flows.",
+    description:
+      "Abandoned checkout sessions, recovery notification queues, and reservation salvage flows.",
     isDelivered: true,
     deliveredRouteId: "recovery",
   },
@@ -294,7 +312,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/media",
     issue: "COW-147",
     iconName: "Image",
-    description: "Cloudflare Images / R2 asset library, focal crop points, and architectural photography.",
+    description:
+      "Cloudflare Images / R2 asset library, focal crop points, and architectural photography.",
     isDelivered: true,
     deliveredRouteId: "media",
   },
@@ -308,7 +327,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/icons",
     issue: "COW-148",
     iconName: "Shapes",
-    description: "Validated SVG icon registry, symbol keys, and amenity badge associations.",
+    description:
+      "Validated SVG icon registry, symbol keys, and amenity badge associations.",
     isDelivered: true,
     deliveredRouteId: "icons",
   },
@@ -322,7 +342,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/wordsmith",
     issue: "COW-159",
     iconName: "FileText",
-    description: "System copy definitions with inherited tenant and property overrides.",
+    description:
+      "System copy definitions with inherited tenant and property overrides.",
     isDelivered: true,
     deliveredRouteId: "wordsmith",
   },
@@ -336,7 +357,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/social-feed",
     issue: "COW-160",
     iconName: "Share2",
-    description: "Property-scoped Instagram post curation with classification, captions, media and publication.",
+    description:
+      "Property-scoped Instagram post curation with classification, captions, media and publication.",
     isDelivered: true,
     deliveredBlueprintRouteId: "social-feed",
   },
@@ -350,7 +372,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: null,
     issue: "COW-164",
     iconName: "Mail",
-    description: "Pre-arrival SMS sequences, email confirmation templates, and departure dispatches.",
+    description:
+      "Pre-arrival SMS sequences, email confirmation templates, and departure dispatches.",
     isDelivered: false,
   },
   {
@@ -363,7 +386,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: null,
     issue: "COW-156",
     iconName: "Palette",
-    description: "Layout templates, rate card visual treatments, typography, and hospitality design tokens.",
+    description:
+      "Layout templates, rate card visual treatments, typography, and hospitality design tokens.",
     isDelivered: false,
   },
   {
@@ -377,7 +401,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: null,
     issue: "COW-155",
     iconName: "LayoutGrid",
-    description: "Rate card presentation blueprints, badge arrangements, and price breakdown styles.",
+    description:
+      "Rate card presentation blueprints, badge arrangements, and price breakdown styles.",
     isDelivered: false,
     featureFlag: "configurable-rate-cards",
     integrationIssue: "COW-146",
@@ -393,7 +418,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/themes",
     issue: "COW-156",
     iconName: "Layers",
-    description: "Property color themes, dark/light contrast pairs, and cowboy typographic scale.",
+    description:
+      "Property color themes, dark/light contrast pairs, and cowboy typographic scale.",
     isDelivered: true,
     deliveredRouteId: "themes",
     featureFlag: "configurable-rate-cards",
@@ -411,7 +437,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/analytics",
     issue: "COW-165",
     iconName: "BarChart3",
-    description: "Conversion funnels, lookup velocity, direct booking yield, and ADR tracking.",
+    description:
+      "Conversion funnels, lookup velocity, direct booking yield, and ADR tracking.",
     isDelivered: true,
     deliveredRouteId: "analytics",
   },
@@ -425,7 +452,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: null,
     issue: "COW-165",
     iconName: "LineChart",
-    description: "Room viewer heatmaps, photo hotspot dwell analytics, and booking path milestones.",
+    description:
+      "Room viewer heatmaps, photo hotspot dwell analytics, and booking path milestones.",
     isDelivered: false,
   },
 
@@ -440,7 +468,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/settings",
     issue: "COW-146",
     iconName: "Settings",
-    description: "Global booking engine parameters, deposit requirements, currency, and debug flags.",
+    description:
+      "Global booking engine parameters, deposit requirements, currency, and debug flags.",
     isDelivered: true,
     deliveredRouteId: "settings",
   },
@@ -454,7 +483,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/users-access",
     issue: "COW-163",
     iconName: "Users",
-    description: "Cloudflare Access session roles, team permission tiers, and invited editor accounts.",
+    description:
+      "Cloudflare Access session roles, team permission tiers, and invited editor accounts.",
     isDelivered: true,
     deliveredBlueprintRouteId: "users-access",
   },
@@ -468,7 +498,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/data-sync",
     issue: "COW-166",
     iconName: "RefreshCw",
-    description: "PMS sync health, D1 migration states, Webflow CMS webhooks, and cache invalidation.",
+    description:
+      "PMS sync health, D1 migration states, Webflow CMS webhooks, and cache invalidation.",
     isDelivered: true,
     deliveredBlueprintRouteId: "data-sync",
   },
@@ -482,7 +513,8 @@ export const BLUEPRINT_PAGES: readonly BlueprintPage[] = [
     repoRoute: "/audit-log",
     issue: "COW-166",
     iconName: "History",
-    description: "Immutable administrative ledger, policy alterations, user sessions, and D1 write logs.",
+    description:
+      "Immutable administrative ledger, policy alterations, user sessions, and D1 write logs.",
     isDelivered: true,
     deliveredBlueprintRouteId: "audit-log",
   },
@@ -493,7 +525,8 @@ export const BLUEPRINT_GROUPS: readonly BlueprintGroupDefinition[] = [
     id: "the-collection",
     title: "The Collection",
     iconName: "Building2",
-    description: "Estate properties, grounds, buildings, and flagship attractions.",
+    description:
+      "Estate properties, grounds, buildings, and flagship attractions.",
     pages: BLUEPRINT_PAGES.filter(
       (p) => p.group === "The Collection" && !p.subgroup,
     ),
@@ -527,7 +560,8 @@ export const BLUEPRINT_GROUPS: readonly BlueprintGroupDefinition[] = [
     id: "commercial-engine",
     title: "Commercial Engine",
     iconName: "DollarSign",
-    description: "Rate packages, policies, add-ons, upgrades, and recovery flows.",
+    description:
+      "Rate packages, policies, add-ons, upgrades, and recovery flows.",
     pages: BLUEPRINT_PAGES.filter(
       (p) => p.group === "Commercial Engine" && !p.subgroup,
     ),
@@ -545,7 +579,8 @@ export const BLUEPRINT_GROUPS: readonly BlueprintGroupDefinition[] = [
         title: "Design + Layout",
         iconName: "Layers",
         pages: BLUEPRINT_PAGES.filter(
-          (p) => p.group === "Content Studio" && p.subgroup === "Design + Layout",
+          (p) =>
+            p.group === "Content Studio" && p.subgroup === "Design + Layout",
         ),
       },
     ],
@@ -554,25 +589,31 @@ export const BLUEPRINT_GROUPS: readonly BlueprintGroupDefinition[] = [
     id: "signals",
     title: "Signals",
     iconName: "BarChart3",
-    description: "Commercial performance metrics, conversion signals, and dwell telemetry.",
+    description:
+      "Commercial performance metrics, conversion signals, and dwell telemetry.",
     pages: BLUEPRINT_PAGES.filter((p) => p.group === "Signals" && !p.subgroup),
   },
   {
     id: "controls",
     title: "Controls",
     iconName: "Settings",
-    description: "Engine options, user access controls, PMS sync, and audit ledger.",
+    description:
+      "Engine options, user access controls, PMS sync, and audit ledger.",
     pages: BLUEPRINT_PAGES.filter((p) => p.group === "Controls" && !p.subgroup),
   },
 ];
 
 export type BlueprintSlug = (typeof BLUEPRINT_PAGES)[number]["slug"];
 
-export function getBlueprintPageBySlug(slug: string): BlueprintPage | undefined {
+export function getBlueprintPageBySlug(
+  slug: string,
+): BlueprintPage | undefined {
   return BLUEPRINT_PAGES.find((p) => p.slug === slug);
 }
 
-export function getBlueprintPageByName(name: string): BlueprintPage | undefined {
+export function getBlueprintPageByName(
+  name: string,
+): BlueprintPage | undefined {
   return BLUEPRINT_PAGES.find((p) => p.name === name);
 }
 

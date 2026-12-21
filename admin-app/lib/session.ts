@@ -6,16 +6,29 @@
  * Never import this module from a client component.
  */
 import { cache } from "react";
+
 async function requestHeaders(): Promise<Headers> {
   const { headers } = await import("next/headers");
   return headers();
 }
+
 import { verifyAccessJwt } from "../../worker/access.ts";
-import { assertionFromHeaders, authEnvFromProcess, sessionFromClaims, sessionFromVerifiedScope, type AdminSession } from "./auth.ts";
-import { isLocalPreviewEnabled, previewAdminSession } from "./preview-auth.ts";
 import { proxyDashboardRequest } from "./api-proxy.ts";
+import {
+  type AdminSession,
+  assertionFromHeaders,
+  authEnvFromProcess,
+  sessionFromClaims,
+  sessionFromVerifiedScope,
+} from "./auth.ts";
 import { PORTFOLIO_PROPERTIES, type PropertyScope } from "./blueprint-nav.ts";
-import { getD1PreviewUserProfile, getD1PropertyOptions, getD1Tenants, type TenantSummary } from "./d1-preview.ts";
+import {
+  getD1PreviewUserProfile,
+  getD1PropertyOptions,
+  getD1Tenants,
+  type TenantSummary,
+} from "./d1-preview.ts";
+import { isLocalPreviewEnabled, previewAdminSession } from "./preview-auth.ts";
 
 export * from "./auth.ts";
 export type { TenantSummary };
@@ -34,7 +47,10 @@ export function clearSessionCache(): void {
   inFlightScopeRequests.clear();
 }
 
-async function fetchVerifiedScope(session: AdminSession, assertion: string): Promise<AdminSession> {
+async function fetchVerifiedScope(
+  session: AdminSession,
+  assertion: string,
+): Promise<AdminSession> {
   const now = Date.now();
   const cached = verifiedScopeCache.get(assertion);
   if (cached && cached.expiresAt > now) {
@@ -50,7 +66,10 @@ async function fetchVerifiedScope(session: AdminSession, assertion: string): Pro
         new Request("https://admin.invalid/api/admin/property-scope"),
         assertion,
       );
-      const hydrated = sessionFromVerifiedScope(session, response.ok ? await response.json() : null);
+      const hydrated = sessionFromVerifiedScope(
+        session,
+        response.ok ? await response.json() : null,
+      );
       verifiedScopeCache.set(assertion, {
         session: hydrated,
         expiresAt: Date.now() + SCOPE_CACHE_TTL_MS,
@@ -72,7 +91,9 @@ async function fetchVerifiedScope(session: AdminSession, assertion: string): Pro
   return fetchPromise;
 }
 
-async function resolveAdminSession(headerList?: Headers): Promise<AdminSession | null> {
+async function resolveAdminSession(
+  headerList?: Headers,
+): Promise<AdminSession | null> {
   if (isLocalPreviewEnabled()) return previewAdminSession();
   const env = authEnvFromProcess();
   const resolvedHeaders = headerList ?? (await requestHeaders());
@@ -90,7 +111,9 @@ async function resolveAdminSession(headerList?: Headers): Promise<AdminSession |
 export const getAdminSession = cache(resolveAdminSession);
 
 /** Production choices come from the Worker, not from display slugs. */
-export async function getAdminPropertyOptions(session: AdminSession): Promise<readonly PropertyScope[]> {
+export async function getAdminPropertyOptions(
+  session: AdminSession,
+): Promise<readonly PropertyScope[]> {
   // Explicit local UI preview only: synthetic fixtures never grant production access.
   if (isLocalPreviewEnabled()) {
     return (await getD1PropertyOptions()) ?? PORTFOLIO_PROPERTIES;
@@ -99,8 +122,13 @@ export async function getAdminPropertyOptions(session: AdminSession): Promise<re
 }
 
 /** Load tenants for the top-nav switcher (only displayed for system roles when >1 tenant exists). */
-export async function getAdminTenants(session: AdminSession): Promise<readonly TenantSummary[]> {
-  if (session.systemRole !== "system_admin" && session.systemRole !== "system_support") {
+export async function getAdminTenants(
+  session: AdminSession,
+): Promise<readonly TenantSummary[]> {
+  if (
+    session.systemRole !== "system_admin" &&
+    session.systemRole !== "system_support"
+  ) {
     return [];
   }
   if (isLocalPreviewEnabled()) {

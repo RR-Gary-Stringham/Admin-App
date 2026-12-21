@@ -1,9 +1,9 @@
 "use client";
 
-import * as React from "react";
 import * as LabelPrimitive from "@radix-ui/react-label";
 import { Slot } from "@radix-ui/react-slot";
 import { AlertCircle, AlertTriangle, RefreshCw } from "lucide-react";
+import * as React from "react";
 import { cn } from "../../lib/utils.ts";
 import { SchemaHelpTooltip } from "./schema-help.tsx";
 
@@ -182,7 +182,8 @@ export const FormControl = React.forwardRef<
   React.ElementRef<typeof Slot>,
   React.ComponentPropsWithoutRef<typeof Slot>
 >(({ ...props }, ref) => {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+  const { error, formItemId, formDescriptionId, formMessageId } =
+    useFormField();
 
   const describedBy = error
     ? `${formDescriptionId} ${formMessageId}`
@@ -273,13 +274,15 @@ export function FormSkeleton({
       className={cn("space-y-4 animate-pulse", className)}
     >
       <span className="sr-only">{label}</span>
-      {Array.from({ length: fields }).map((_, i) => (
-        <div key={i} className="space-y-2">
-          <div className="h-4 w-28 rounded bg-muted/80" />
-          <div className="h-10 w-full rounded-md border border-border/40 bg-muted/40" />
-          <div className="h-3 w-44 rounded bg-muted/50" />
-        </div>
-      ))}
+      {Array.from({ length: fields }, (_, i) => `field-skel-${i + 1}`).map(
+        (fieldKey) => (
+          <div key={fieldKey} className="space-y-2">
+            <div className="h-4 w-28 rounded bg-muted/80" />
+            <div className="h-10 w-full rounded-md border border-border/40 bg-muted/40" />
+            <div className="h-3 w-44 rounded bg-muted/50" />
+          </div>
+        ),
+      )}
     </div>
   );
 }
@@ -310,7 +313,10 @@ export function FormEmptyState({
         className,
       )}
     >
-      <AlertTriangle className="h-8 w-8 text-muted-foreground/70 mb-2" aria-hidden="true" />
+      <AlertTriangle
+        className="h-8 w-8 text-muted-foreground/70 mb-2"
+        aria-hidden="true"
+      />
       <h4 className="text-sm font-medium text-foreground">{title}</h4>
       <p className="mt-1 text-xs text-muted-foreground max-w-sm">{message}</p>
       {actionLabel && onAction ? (

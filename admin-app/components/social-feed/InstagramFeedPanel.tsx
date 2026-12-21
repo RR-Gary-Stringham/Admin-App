@@ -1,5 +1,17 @@
 "use client";
 
+import { MediaAssetPicker } from "@components/conten/media-asset-picker.tsx";
+import { Button } from "@components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@components/ui/card.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
 /**
  * COW-160 — Social Feed (Instagram posts) editor.
  *
@@ -14,26 +26,10 @@ import {
   classifyInstagramUrl,
   type InstagramMediaType,
 } from "../../../src/lib/instagram.ts";
-import { useAdminProperty } from "../../lib/property-context.tsx";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { Button } from "@components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@components/ui/card.tsx";
-import {
-  MediaAssetPicker,
-} from "../media/media-asset-picker.tsx";
-import { NativeSelect } from "@components/ui/native-select.tsx";
-import { Input } from "@components/ui/input.tsx";
-import { Textarea } from "@components/ui/textarea.tsx";
+import { useAdminProperty } from "../../lib/property-context.tsx";
 
-
-const INPUT_CLASS =
-  "w-full";
+const INPUT_CLASS = "w-full";
 
 type PostStatus = "draft" | "published" | "archived";
 type StatusFilter = PostStatus | "all";
@@ -75,8 +71,11 @@ const EMPTY_FORM: FeedPost = {
   publishedAt: null,
 };
 
-const pick = (row: Record<string, unknown> | undefined, camel: string, snake: string): unknown =>
-  row?.[camel] ?? row?.[snake];
+const pick = (
+  row: Record<string, unknown> | undefined,
+  camel: string,
+  snake: string,
+): unknown => row?.[camel] ?? row?.[snake];
 
 function normalizePost(row: Record<string, unknown>): FeedPost {
   const rawType = String(pick(row, "mediaType", "media_type") ?? "unknown");
@@ -86,39 +85,58 @@ function normalizePost(row: Record<string, unknown>): FeedPost {
     locationId: String(pick(row, "locationId", "location_id") ?? ""),
     name: String(pick(row, "name", "name") ?? ""),
     slug: String(pick(row, "slug", "slug") ?? ""),
-    mediaType: (["post", "reel", "unknown"].includes(rawType) ? rawType : "unknown") as InstagramMediaType,
+    mediaType: (["post", "reel", "unknown"].includes(rawType)
+      ? rawType
+      : "unknown") as InstagramMediaType,
     caption: (pick(row, "caption", "caption") as string | null) ?? null,
-    captionRichText: (pick(row, "captionRichText", "caption_rich_text") as string | null) ?? null,
+    captionRichText:
+      (pick(row, "captionRichText", "caption_rich_text") as string | null) ??
+      null,
     instagramUrl: String(pick(row, "instagramUrl", "instagram_url") ?? ""),
     shortcode: String(pick(row, "shortcode", "shortcode") ?? ""),
-    instagramUsername: String(pick(row, "instagramUsername", "instagram_username") ?? ""),
-    imageAssetId: (pick(row, "imageAssetId", "image_asset_id") as string | null) ?? null,
+    instagramUsername: String(
+      pick(row, "instagramUsername", "instagram_username") ?? "",
+    ),
+    imageAssetId:
+      (pick(row, "imageAssetId", "image_asset_id") as string | null) ?? null,
     imageUrl: (pick(row, "imageUrl", "image_url") as string | null) ?? null,
     sortOrder: Number(pick(row, "sortOrder", "sort_order") ?? 0),
-    status: (["draft", "published", "archived"].includes(rawStatus) ? rawStatus : "draft") as PostStatus,
-    publishedAt: (pick(row, "publishedAt", "published_at") as string | null) ?? null,
+    status: (["draft", "published", "archived"].includes(rawStatus)
+      ? rawStatus
+      : "draft") as PostStatus,
+    publishedAt:
+      (pick(row, "publishedAt", "published_at") as string | null) ?? null,
   };
 }
 
 function StatusBadge({ status }: { status: PostStatus }) {
-  const tone = status === "published"
-    ? "bg-emerald-500/15 text-emerald-700"
-    : status === "archived"
-      ? "bg-muted text-muted-foreground"
-      : "bg-amber-500/15 text-amber-700";
+  const tone =
+    status === "published"
+      ? "bg-emerald-500/15 text-emerald-700"
+      : status === "archived"
+        ? "bg-muted text-muted-foreground"
+        : "bg-amber-500/15 text-amber-700";
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${tone}`}>
+    <span
+      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${tone}`}
+    >
       {status}
     </span>
   );
 }
 
-export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi }) {
+export function InstagramFeedPanel({
+  api: externalApi,
+}: {
+  api?: DashboardApi;
+}) {
   const { currentProperty, properties } = useAdminProperty();
   const defaultApi = React.useMemo(
     () =>
       createAdminDashboardApi({
-        locationId: currentProperty.isPortfolio ? undefined : currentProperty.id,
+        locationId: currentProperty.isPortfolio
+          ? undefined
+          : currentProperty.id,
       }),
     [currentProperty.id, currentProperty.isPortfolio],
   );
@@ -127,7 +145,9 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
     () => properties.filter((property) => !property.isPortfolio && property.id),
     [properties],
   );
-  const scopedPropertyId = currentProperty.isPortfolio ? "" : currentProperty.id;
+  const scopedPropertyId = currentProperty.isPortfolio
+    ? ""
+    : currentProperty.id;
 
   const [posts, setPosts] = React.useState<FeedPost[]>([]);
   const [filterLocation, setFilterLocation] = React.useState(scopedPropertyId);
@@ -183,7 +203,8 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
   const clearSelection = () => {
     setForm({
       ...EMPTY_FORM,
-      locationId: filterLocation || scopedPropertyId || propertyOptions[0]?.id || "",
+      locationId:
+        filterLocation || scopedPropertyId || propertyOptions[0]?.id || "",
     });
     setMessage(null);
     setError(null);
@@ -195,7 +216,8 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
       ...current,
       instagramUrl: value,
       shortcode: current.shortcode || derived.shortcode || "",
-      mediaType: current.mediaType !== "unknown" ? current.mediaType : derived.mediaType,
+      mediaType:
+        current.mediaType !== "unknown" ? current.mediaType : derived.mediaType,
     }));
   };
 
@@ -220,8 +242,14 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
         sortOrder: form.sortOrder,
       };
       const result = form.id
-        ? await api.put<{ post?: Record<string, unknown> }>(`/api/admin/instagram-posts/${form.id}`, payload)
-        : await api.post<{ post?: Record<string, unknown> }>("/api/admin/instagram-posts", payload);
+        ? await api.put<{ post?: Record<string, unknown> }>(
+            `/api/admin/instagram-posts/${form.id}`,
+            payload,
+          )
+        : await api.post<{ post?: Record<string, unknown> }>(
+            "/api/admin/instagram-posts",
+            payload,
+          );
       if (result?.post) selectPost(normalizePost(result.post));
       setMessage(form.id ? "Post updated." : "Post created.");
       await load();
@@ -292,7 +320,9 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
               >
                 <option value="">All properties</option>
                 {propertyOptions.map((property) => (
-                  <option key={property.id} value={property.id}>{property.name}</option>
+                  <option key={property.id} value={property.id}>
+                    {property.name}
+                  </option>
                 ))}
               </NativeSelect>
             </label>
@@ -302,7 +332,9 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                 aria-label="Filter by media type"
                 className={INPUT_CLASS}
                 value={filterMedia}
-                onChange={(event) => setFilterMedia(event.target.value as MediaFilter)}
+                onChange={(event) =>
+                  setFilterMedia(event.target.value as MediaFilter)
+                }
               >
                 <option value="all">All types</option>
                 <option value="post">Post</option>
@@ -316,7 +348,9 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                 aria-label="Filter by status"
                 className={INPUT_CLASS}
                 value={filterStatus}
-                onChange={(event) => setFilterStatus(event.target.value as StatusFilter)}
+                onChange={(event) =>
+                  setFilterStatus(event.target.value as StatusFilter)
+                }
               >
                 <option value="all">All statuses</option>
                 <option value="draft">Draft</option>
@@ -337,7 +371,10 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
           </div>
 
           {posts.length === 0 ? (
-            <p role="status" className="rounded-md bg-muted/40 p-3 text-xs text-muted-foreground">
+            <p
+              role="status"
+              className="rounded-md bg-muted/40 p-3 text-xs text-muted-foreground"
+            >
               No posts match these filters.
             </p>
           ) : (
@@ -349,20 +386,30 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                     onClick={() => selectPost(post)}
                     aria-pressed={form.id === post.id}
                     className={`flex w-full flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors ${
-                      form.id === post.id ? "border-primary bg-primary/5" : "border-border hover:bg-muted/40"
+                      form.id === post.id
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:bg-muted/40"
                     }`}
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-semibold">{post.name}</span>
+                      <span className="truncate text-xs font-semibold">
+                        {post.name}
+                      </span>
                       <StatusBadge status={post.status} />
                     </span>
                     <span className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
-                      <span className="rounded bg-muted px-1.5 py-0.5 font-mono">{post.shortcode}</span>
-                      <span className="rounded bg-muted px-1.5 py-0.5 uppercase">{post.mediaType}</span>
+                      <span className="rounded bg-muted px-1.5 py-0.5 font-mono">
+                        {post.shortcode}
+                      </span>
+                      <span className="rounded bg-muted px-1.5 py-0.5 uppercase">
+                        {post.mediaType}
+                      </span>
                       <span className="font-mono">#{post.sortOrder}</span>
                     </span>
                     <span className="truncate text-[11px] text-muted-foreground">
-                      {post.caption || post.captionRichText || post.instagramUrl}
+                      {post.caption ||
+                        post.captionRichText ||
+                        post.instagramUrl}
                     </span>
                   </button>
                 </li>
@@ -378,12 +425,15 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
             {form.id ? "Edit post" : "New post"}
           </CardTitle>
           <CardDescription className="text-xs">
-            The shortcode and media classification are derived from the permalink
-            unless you set them explicitly.
+            The shortcode and media classification are derived from the
+            permalink unless you set them explicitly.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(event) => void handleSave(event)} className="grid gap-3 sm:grid-cols-2">
+          <form
+            onSubmit={(event) => void handleSave(event)}
+            className="grid gap-3 sm:grid-cols-2"
+          >
             <label className="grid gap-1 text-xs">
               <span className="font-medium">Property</span>
               <NativeSelect
@@ -396,7 +446,9 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
               >
                 <option value="">Select a property</option>
                 {propertyOptions.map((property) => (
-                  <option key={property.id} value={property.id}>{property.name}</option>
+                  <option key={property.id} value={property.id}>
+                    {property.name}
+                  </option>
                 ))}
               </NativeSelect>
             </label>
@@ -447,7 +499,9 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                 aria-label="Media type"
                 className={INPUT_CLASS}
                 value={form.mediaType}
-                onChange={(event) => update("mediaType", event.target.value as InstagramMediaType)}
+                onChange={(event) =>
+                  update("mediaType", event.target.value as InstagramMediaType)
+                }
               >
                 <option value="unknown">Unknown</option>
                 <option value="post">Post</option>
@@ -460,7 +514,9 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                 aria-label="Instagram username"
                 className={INPUT_CLASS}
                 value={form.instagramUsername}
-                onChange={(event) => update("instagramUsername", event.target.value)}
+                onChange={(event) =>
+                  update("instagramUsername", event.target.value)
+                }
                 required
               />
             </label>
@@ -472,7 +528,9 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                 min={0}
                 className={INPUT_CLASS}
                 value={form.sortOrder}
-                onChange={(event) => update("sortOrder", Number(event.target.value))}
+                onChange={(event) =>
+                  update("sortOrder", Number(event.target.value))
+                }
               />
             </label>
             <label className="grid gap-1 text-xs sm:col-span-2">
@@ -492,12 +550,16 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                 className={INPUT_CLASS}
                 rows={3}
                 value={form.captionRichText ?? ""}
-                onChange={(event) => update("captionRichText", event.target.value)}
+                onChange={(event) =>
+                  update("captionRichText", event.target.value)
+                }
                 placeholder="<p>Sanitized on save and again on guest output.</p>"
               />
             </label>
             <div className="grid gap-1 text-xs sm:col-span-2">
-              <span className="font-medium">Hosted image (same-tenant media asset)</span>
+              <span className="font-medium">
+                Hosted image (same-tenant media asset)
+              </span>
               <div className="flex flex-wrap items-center gap-2">
                 <MediaAssetPicker
                   api={api}
@@ -506,31 +568,48 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                   kind="image"
                   title="Select hosted image"
                   showPlacementOverrides={false}
-                  trigger={<Button type="button" size="sm" variant="outline">Choose media</Button>}
+                  trigger={
+                    <Button type="button" size="sm" variant="outline">
+                      Choose media
+                    </Button>
+                  }
                   onSelect={(asset) => update("imageAssetId", asset.id)}
                 />
                 <span className="truncate font-mono text-[11px] text-muted-foreground">
                   {form.imageAssetId || "No media asset selected"}
                 </span>
                 {form.imageAssetId && (
-                  <Button type="button" size="sm" variant="ghost" onClick={() => update("imageAssetId", null)}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => update("imageAssetId", null)}
+                  >
                     Clear
                   </Button>
                 )}
               </div>
             </div>
             <label className="grid gap-1 text-xs sm:col-span-2">
-              <span className="font-medium">Original Instagram image URL (source reference)</span>
+              <span className="font-medium">
+                Original Instagram image URL (source reference)
+              </span>
               <Input
                 aria-label="Original Instagram image URL"
                 className={INPUT_CLASS}
                 value={form.imageUrl ?? ""}
-                onChange={(event) => update("imageUrl", event.target.value || null)}
+                onChange={(event) =>
+                  update("imageUrl", event.target.value || null)
+                }
                 placeholder="https://... (kept separate from the hosted asset)"
               />
             </label>
             <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-              <Button type="submit" size="sm" disabled={busy || !form.locationId}>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={busy || !form.locationId}
+              >
                 {form.id ? "Save post" : "Create post"}
               </Button>
               {form.id && (
@@ -562,16 +641,35 @@ export function InstagramFeedPanel({ api: externalApi }: { api?: DashboardApi })
                   >
                     Archive
                   </Button>
-                  <Button type="button" size="sm" variant="destructive" disabled={busy} onClick={() => void handleDelete()}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    disabled={busy}
+                    onClick={() => void handleDelete()}
+                  >
                     Delete
                   </Button>
                 </>
               )}
-              <Button type="button" size="sm" variant="ghost" onClick={clearSelection}>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={clearSelection}
+              >
                 Clear form
               </Button>
-              {message && <span role="status" className="text-xs text-emerald-600">{message}</span>}
-              {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
+              {message && (
+                <span role="status" className="text-xs text-emerald-600">
+                  {message}
+                </span>
+              )}
+              {error && (
+                <span role="alert" className="text-xs text-destructive">
+                  {error}
+                </span>
+              )}
             </div>
           </form>
         </CardContent>

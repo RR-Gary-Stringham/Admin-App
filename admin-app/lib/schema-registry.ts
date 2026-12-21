@@ -31,14 +31,39 @@ export interface TableSchemaInfo {
 }
 
 export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
-  "amenities_features": {
+  amenities_features: {
     tableName: "amenities_features",
     displayName: "Amenities Features",
-    description: "Unified physical feature, shared amenity and associated marketing content.",
+    description:
+      "Unified physical feature, shared amenity and associated marketing content.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id", "tenant_id", "name", "short_name", "short_description", "long_description", "benefit_headline", "benefit_body", "slug", "type_id", "category_id", "image_name", "image_path", "active", "sort_order", "created_at", "updated_at", "is_global", "icon_id", "full_name", "marketing_headline", "marketing_subheadline", "auto_include_in_rooms"],
+    columns: [
+      "id",
+      "tenant_id",
+      "name",
+      "short_name",
+      "short_description",
+      "long_description",
+      "benefit_headline",
+      "benefit_body",
+      "slug",
+      "type_id",
+      "category_id",
+      "image_name",
+      "image_path",
+      "active",
+      "sort_order",
+      "created_at",
+      "updated_at",
+      "is_global",
+      "icon_id",
+      "full_name",
+      "marketing_headline",
+      "marketing_subheadline",
+      "auto_include_in_rooms",
+    ],
     fields: [
       {
         column: "id",
@@ -51,7 +76,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "icons",
@@ -87,21 +113,24 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "benefit_headline",
         uiLabel: "Benefit Headline",
-        description: "Benefit headline \u2014 Unified physical feature, shared amenity and associated marketing content.",
+        description:
+          "Benefit headline \u2014 Unified physical feature, shared amenity and associated marketing content.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "benefit_body",
         uiLabel: "Benefit Body",
-        description: "Benefit body \u2014 Unified physical feature, shared amenity and associated marketing content.",
+        description:
+          "Benefit body \u2014 Unified physical feature, shared amenity and associated marketing content.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: false,
       },
@@ -131,14 +160,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "image_path",
         uiLabel: "Image Path",
-        description: "Item-specific legacy path or renderer reference; not an asset identity.",
+        description:
+          "Item-specific legacy path or renderer reference; not an asset identity.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "active",
         uiLabel: "Active",
-        description: "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
+        description:
+          "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
@@ -170,7 +201,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_global",
         uiLabel: "Is Global",
-        description: "Tenant-wide scope; distinct from automatic room inclusion.",
+        description:
+          "Tenant-wide scope; distinct from automatic room inclusion.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
@@ -193,39 +225,51 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "marketing_headline",
         uiLabel: "Marketing Headline",
-        description: "Marketing headline \u2014 Unified physical feature, shared amenity and associated marketing content.",
+        description:
+          "Marketing headline \u2014 Unified physical feature, shared amenity and associated marketing content.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "marketing_subheadline",
         uiLabel: "Marketing Subheadline",
-        description: "Marketing subheadline \u2014 Unified physical feature, shared amenity and associated marketing content.",
+        description:
+          "Marketing subheadline \u2014 Unified physical feature, shared amenity and associated marketing content.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "auto_include_in_rooms",
         uiLabel: "Auto Include In Rooms",
-        description: "Auto include in rooms \u2014 Unified physical feature, shared amenity and associated marketing content.",
+        description:
+          "Auto include in rooms \u2014 Unified physical feature, shared amenity and associated marketing content.",
         sqlType: "INTEGER",
         required: false,
       },
     ],
   },
-  "activity_locations": {
+  activity_locations: {
     tableName: "activity_locations",
     displayName: "Activity Locations",
-    description: "Association between activities and participating hotel properties.",
+    description:
+      "Association between activities and participating hotel properties.",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["tenant_id", "activity_id", "location_id", "enabled", "overrides_json", "updated_at"],
+    columns: [
+      "tenant_id",
+      "activity_id",
+      "location_id",
+      "enabled",
+      "overrides_json",
+      "updated_at",
+    ],
     fields: [
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -234,7 +278,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "activity_id",
         uiLabel: "Activity Id",
-        description: "Reference to activities.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to activities.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -243,7 +288,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 3,
@@ -260,7 +306,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "overrides_json",
         uiLabel: "Overrides Json",
-        description: "Property override object; absent keys inherit base content. Explicit clearing contract must be approved.",
+        description:
+          "Property override object; absent keys inherit base content. Explicit clearing contract must be approved.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'{}'",
@@ -268,21 +315,41 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Property availability and override for experiences.",
+        description:
+          "Updated at for Property availability and override for experiences.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
       },
     ],
   },
-  "activities": {
+  activities: {
     tableName: "activities",
     displayName: "Activities",
     description: "Experience, activity and local attraction editorial records.",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["id", "tenant_id", "name", "slug", "full_name", "short_name", "short_description", "long_description", "benefit_headline", "benefit_body", "marketing_headline", "marketing_subheadline", "image_name", "image_path", "active", "sort_order", "created_at", "updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "name",
+      "slug",
+      "full_name",
+      "short_name",
+      "short_description",
+      "long_description",
+      "benefit_headline",
+      "benefit_body",
+      "marketing_headline",
+      "marketing_subheadline",
+      "image_name",
+      "image_path",
+      "active",
+      "sort_order",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -295,7 +362,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "tenants",
@@ -310,7 +378,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: true,
       },
@@ -345,28 +414,32 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "benefit_headline",
         uiLabel: "Benefit Headline",
-        description: "Benefit headline \u2014 Experience/activity editorial record, distinct from facilities and policies.",
+        description:
+          "Benefit headline \u2014 Experience/activity editorial record, distinct from facilities and policies.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "benefit_body",
         uiLabel: "Benefit Body",
-        description: "Benefit body \u2014 Experience/activity editorial record, distinct from facilities and policies.",
+        description:
+          "Benefit body \u2014 Experience/activity editorial record, distinct from facilities and policies.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "marketing_headline",
         uiLabel: "Marketing Headline",
-        description: "Marketing headline \u2014 Experience/activity editorial record, distinct from facilities and policies.",
+        description:
+          "Marketing headline \u2014 Experience/activity editorial record, distinct from facilities and policies.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "marketing_subheadline",
         uiLabel: "Marketing Subheadline",
-        description: "Marketing subheadline \u2014 Experience/activity editorial record, distinct from facilities and policies.",
+        description:
+          "Marketing subheadline \u2014 Experience/activity editorial record, distinct from facilities and policies.",
         sqlType: "TEXT",
         required: false,
       },
@@ -380,14 +453,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "image_path",
         uiLabel: "Image Path",
-        description: "Item-specific legacy path or renderer reference; not an asset identity.",
+        description:
+          "Item-specific legacy path or renderer reference; not an asset identity.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "active",
         uiLabel: "Active",
-        description: "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
+        description:
+          "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
@@ -418,19 +493,30 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "ref_colors": {
+  ref_colors: {
     tableName: "ref_colors",
     displayName: "Colors",
-    description: "Tenant-owned reusable color palette with validated uppercase hexadecimal values.",
+    description:
+      "Tenant-owned reusable color palette with validated uppercase hexadecimal values.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["updated_at", "is_system_owned", "tenant_id", "code", "name", "hex_value", "active", "sort_order"],
+    columns: [
+      "updated_at",
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "hex_value",
+      "active",
+      "sort_order",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Tenant-owned reusable palette with validated hexadecimal values.",
+        description:
+          "Updated at for Tenant-owned reusable palette with validated hexadecimal values.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -438,7 +524,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -455,7 +542,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -463,21 +551,24 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "name",
         uiLabel: "Name",
-        description: "Name for Tenant-owned reusable palette with validated hexadecimal values.",
+        description:
+          "Name for Tenant-owned reusable palette with validated hexadecimal values.",
         sqlType: "TEXT",
         required: true,
       },
       {
         column: "hex_value",
         uiLabel: "Hex Value",
-        description: "Canonical uppercase six-digit RGB hex color with leading #. Reject lowercase, invalid digits, embedded NUL, binary data and alpha values. Normalize valid input before writing.",
+        description:
+          "Canonical uppercase six-digit RGB hex color with leading #. Reject lowercase, invalid digits, embedded NUL, binary data and alpha values. Normalize valid input before writing.",
         sqlType: "TEXT",
         required: true,
       },
       {
         column: "active",
         uiLabel: "Active",
-        description: "Active for Tenant-owned reusable palette with validated hexadecimal values.",
+        description:
+          "Active for Tenant-owned reusable palette with validated hexadecimal values.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
@@ -485,26 +576,43 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "sort_order",
         uiLabel: "Sort Order",
-        description: "Sort order for Tenant-owned reusable palette with validated hexadecimal values.",
+        description:
+          "Sort order for Tenant-owned reusable palette with validated hexadecimal values.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
       },
     ],
   },
-  "ref_themes": {
+  ref_themes: {
     tableName: "ref_themes",
     displayName: "Themes",
-    description: "Rate card, card fill and typography theme styling specifications.",
+    description:
+      "Rate card, card fill and typography theme styling specifications.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["is_system_owned", "created_at", "updated_at", "code", "tenant_id", "name", "button_color_code", "text_color_code", "font_pair_code", "accent_color_code", "card_fill_color_code", "button_style_code", "border_style_code"],
+    columns: [
+      "is_system_owned",
+      "created_at",
+      "updated_at",
+      "code",
+      "tenant_id",
+      "name",
+      "button_color_code",
+      "text_color_code",
+      "font_pair_code",
+      "accent_color_code",
+      "card_fill_color_code",
+      "button_style_code",
+      "border_style_code",
+    ],
     fields: [
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -520,7 +628,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Reusable rate presentation and typography defaults.",
+        description:
+          "Updated at for Reusable rate presentation and typography defaults.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -528,7 +637,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -536,7 +646,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -552,7 +663,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "button_color_code",
         uiLabel: "Button Color Code",
-        description: "Stable reference code; resolve display value from ref_colors.",
+        description:
+          "Stable reference code; resolve display value from ref_colors.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_colors",
@@ -560,7 +672,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "text_color_code",
         uiLabel: "Text Color Code",
-        description: "Stable reference code; resolve display value from ref_colors.",
+        description:
+          "Stable reference code; resolve display value from ref_colors.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_colors",
@@ -568,7 +681,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "font_pair_code",
         uiLabel: "Font Pair Code",
-        description: "Stable reference code; resolve display value from ref_font_pairs.",
+        description:
+          "Stable reference code; resolve display value from ref_font_pairs.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_font_pairs",
@@ -576,7 +690,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "accent_color_code",
         uiLabel: "Accent Color Code",
-        description: "Stable reference code; resolve display value from ref_colors.",
+        description:
+          "Stable reference code; resolve display value from ref_colors.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_colors",
@@ -584,7 +699,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "card_fill_color_code",
         uiLabel: "Card Fill Color Code",
-        description: "Stable reference code; resolve display value from ref_colors.",
+        description:
+          "Stable reference code; resolve display value from ref_colors.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_colors",
@@ -592,7 +708,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "button_style_code",
         uiLabel: "Button Style Code",
-        description: "Stable reference code; resolve display value from sys_button_styles.",
+        description:
+          "Stable reference code; resolve display value from sys_button_styles.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'filled'",
@@ -601,7 +718,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "border_style_code",
         uiLabel: "Border Style Code",
-        description: "Stable reference code; resolve display value from sys_border_styles.",
+        description:
+          "Stable reference code; resolve display value from sys_border_styles.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'none'",
@@ -609,19 +727,32 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "ref_fonts": {
+  ref_fonts: {
     tableName: "ref_fonts",
     displayName: "Fonts",
-    description: "Typography catalog with validated font file paths and styles.",
+    description:
+      "Typography catalog with validated font file paths and styles.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["updated_at", "is_system_owned", "tenant_id", "code", "name", "css_family", "source_uri", "file_path", "fallback_font_code", "active"],
+    columns: [
+      "updated_at",
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "css_family",
+      "source_uri",
+      "file_path",
+      "fallback_font_code",
+      "active",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Reusable individual font definitions and CSS family references.",
+        description:
+          "Updated at for Reusable individual font definitions and CSS family references.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -629,7 +760,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -646,7 +778,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -668,21 +801,24 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "source_uri",
         uiLabel: "Source Uri",
-        description: "External HTTPS font URL or bundled font asset path; uploaded font object keys belong in file_path.",
+        description:
+          "External HTTPS font URL or bundled font asset path; uploaded font object keys belong in file_path.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "file_path",
         uiLabel: "File Path",
-        description: "Nullable stable managed upload object key: fonts/{tenant_id}/{file_id}.{ext}. The application resolves delivery and verifies tenant ownership.",
+        description:
+          "Nullable stable managed upload object key: fonts/{tenant_id}/{file_id}.{ext}. The application resolves delivery and verifies tenant ownership.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "fallback_font_code",
         uiLabel: "Fallback Font Code",
-        description: "Stable reference code; resolve display value from sys_websafe_fonts.",
+        description:
+          "Stable reference code; resolve display value from sys_websafe_fonts.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'sans_serif'",
@@ -691,26 +827,36 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "active",
         uiLabel: "Active",
-        description: "Active for Reusable individual font definitions and CSS family references.",
+        description:
+          "Active for Reusable individual font definitions and CSS family references.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
       },
     ],
   },
-  "ref_font_pairs": {
+  ref_font_pairs: {
     tableName: "ref_font_pairs",
     displayName: "Font Pairs",
     description: "Curated typography pairings combining header and body fonts.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["updated_at", "is_system_owned", "tenant_id", "code", "name", "primary_font_code", "secondary_font_code"],
+    columns: [
+      "updated_at",
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "primary_font_code",
+      "secondary_font_code",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Reusable named typography pair linking individual fonts.",
+        description:
+          "Updated at for Reusable named typography pair linking individual fonts.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -718,7 +864,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -726,7 +873,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Reference to ref_fonts(tenant_id;code), ref_fonts(tenant_id;code)",
+        description:
+          "Reference to ref_fonts(tenant_id;code), ref_fonts(tenant_id;code)",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -735,7 +883,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -743,14 +892,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "name",
         uiLabel: "Name",
-        description: "Name for Reusable named typography pair linking individual fonts.",
+        description:
+          "Name for Reusable named typography pair linking individual fonts.",
         sqlType: "TEXT",
         required: true,
       },
       {
         column: "primary_font_code",
         uiLabel: "Primary Font Code",
-        description: "Stable reference code; resolve display value from ref_fonts.",
+        description:
+          "Stable reference code; resolve display value from ref_fonts.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "ref_fonts",
@@ -758,26 +909,40 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "secondary_font_code",
         uiLabel: "Secondary Font Code",
-        description: "Stable reference code; resolve display value from ref_fonts.",
+        description:
+          "Stable reference code; resolve display value from ref_fonts.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "ref_fonts",
       },
     ],
   },
-  "rooms": {
+  rooms: {
     tableName: "rooms",
     displayName: "Rooms",
-    description: "Individual physical or virtual lodging inventory reference, not live availability.",
+    description:
+      "Individual physical or virtual lodging inventory reference, not live availability.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["created_at", "updated_at", "bed_configuration_id", "tenant_id", "location_id", "id", "room_type_id", "name", "inventory_kind", "mews_resource_id"],
+    columns: [
+      "created_at",
+      "updated_at",
+      "bed_configuration_id",
+      "tenant_id",
+      "location_id",
+      "id",
+      "room_type_id",
+      "name",
+      "inventory_kind",
+      "mews_resource_id",
+    ],
     fields: [
       {
         column: "created_at",
         uiLabel: "Created At",
-        description: "Created at for Individual physical or virtual lodging inventory reference, not live availability.",
+        description:
+          "Created at for Individual physical or virtual lodging inventory reference, not live availability.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -785,7 +950,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Individual physical or virtual lodging inventory reference, not live availability.",
+        description:
+          "Updated at for Individual physical or virtual lodging inventory reference, not live availability.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -801,7 +967,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -810,7 +977,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -827,7 +995,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "room_type_id",
         uiLabel: "Room Type Id",
-        description: "Reference to room_types.tenant_id;location_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to room_types.tenant_id;location_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "room_types",
@@ -855,19 +1024,57 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "locations": {
+  locations: {
     tableName: "locations",
     displayName: "Locations",
-    description: "Property identity, public profile, contact and legal presentation.",
+    description:
+      "Property identity, public profile, contact and legal presentation.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["updated_at", "country_code", "status", "id", "tenant_id", "slug", "name", "time_zone", "mews_hotel_id", "created_at", "full_name", "short_name", "address_line_1", "address_line_2", "city", "state", "postal_code", "primary_phone", "front_desk_operations_emails", "reservations_email", "sales_email", "general_email", "website", "instagram", "facebook", "tripadvisor_url", "short_description", "long_description", "location_details", "google_maps_url", "instagram_handle", "privacy_policy", "terms_conditions", "accessibility", "youtube"],
+    columns: [
+      "updated_at",
+      "country_code",
+      "status",
+      "id",
+      "tenant_id",
+      "slug",
+      "name",
+      "time_zone",
+      "mews_hotel_id",
+      "created_at",
+      "full_name",
+      "short_name",
+      "address_line_1",
+      "address_line_2",
+      "city",
+      "state",
+      "postal_code",
+      "primary_phone",
+      "front_desk_operations_emails",
+      "reservations_email",
+      "sales_email",
+      "general_email",
+      "website",
+      "instagram",
+      "facebook",
+      "tripadvisor_url",
+      "short_description",
+      "long_description",
+      "location_details",
+      "google_maps_url",
+      "instagram_handle",
+      "privacy_policy",
+      "terms_conditions",
+      "accessibility",
+      "youtube",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Property identity, public profile, contact and legal presentation.",
+        description:
+          "Updated at for Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -882,7 +1089,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'draft'",
@@ -890,7 +1098,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "id",
         uiLabel: "Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -898,7 +1107,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "tenants",
@@ -906,7 +1116,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: true,
       },
@@ -920,14 +1131,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "time_zone",
         uiLabel: "Time Zone",
-        description: "IANA time zone used for local time/calendar interpretation.",
+        description:
+          "IANA time zone used for local time/calendar interpretation.",
         sqlType: "TEXT",
         required: true,
       },
       {
         column: "mews_hotel_id",
         uiLabel: "Mews Hotel Id",
-        description: "Stable external hotel reference, never selects live Mews config.",
+        description:
+          "Stable external hotel reference, never selects live Mews config.",
         sqlType: "TEXT",
         required: false,
       },
@@ -956,35 +1169,40 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "address_line_1",
         uiLabel: "Address Line 1",
-        description: "Address line 1 \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "Address line 1 \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "address_line_2",
         uiLabel: "Address Line 2",
-        description: "Address line 2 \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "Address line 2 \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "city",
         uiLabel: "City",
-        description: "City \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "City \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "state",
         uiLabel: "State",
-        description: "State \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "State \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "postal_code",
         uiLabel: "Postal Code",
-        description: "Postal code for public address or geographic center, as table context specifies.",
+        description:
+          "Postal code for public address or geographic center, as table context specifies.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1005,14 +1223,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "primary_phone",
         uiLabel: "Primary Phone",
-        description: "Primary phone \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "Primary phone \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "front_desk_operations_emails",
         uiLabel: "Front Desk Operations Emails",
-        description: "Public front-desk operation contact(s); review structured multi-address requirement.",
+        description:
+          "Public front-desk operation contact(s); review structured multi-address requirement.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1040,21 +1260,24 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "website",
         uiLabel: "Website",
-        description: "Website \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "Website \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "instagram",
         uiLabel: "Instagram",
-        description: "Instagram \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "Instagram \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "facebook",
         uiLabel: "Facebook",
-        description: "Facebook \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "Facebook \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1082,7 +1305,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_details",
         uiLabel: "Location Details",
-        description: "Location details \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "Location details \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1103,14 +1327,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "privacy_policy",
         uiLabel: "Privacy Policy",
-        description: "Public property privacy notice or reference; review legal-document versioning.",
+        description:
+          "Public property privacy notice or reference; review legal-document versioning.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "terms_conditions",
         uiLabel: "Terms Conditions",
-        description: "Public property terms or reference; review legal-document versioning.",
+        description:
+          "Public property terms or reference; review legal-document versioning.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1124,25 +1350,37 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "youtube",
         uiLabel: "Youtube",
-        description: "Youtube \u2014 Property identity, public profile, contact and legal presentation.",
+        description:
+          "Youtube \u2014 Property identity, public profile, contact and legal presentation.",
         sqlType: "TEXT",
         required: false,
       },
     ],
   },
-  "ref_bed_types": {
+  ref_bed_types: {
     tableName: "ref_bed_types",
     displayName: "Bed Types",
-    description: "Canonical bed type classifications and sleeping accommodations.",
+    description:
+      "Canonical bed type classifications and sleeping accommodations.",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["updated_at", "is_system_owned", "tenant_id", "code", "name", "description", "active", "sort_order"],
+    columns: [
+      "updated_at",
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "description",
+      "active",
+      "sort_order",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Reusable individual bed categories, independent of named sleeping configurations.",
+        description:
+          "Updated at for Reusable individual bed categories, independent of named sleeping configurations.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -1150,7 +1388,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1167,7 +1406,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -1175,21 +1415,24 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "name",
         uiLabel: "Name",
-        description: "Name for Reusable individual bed categories, independent of named sleeping configurations.",
+        description:
+          "Name for Reusable individual bed categories, independent of named sleeping configurations.",
         sqlType: "TEXT",
         required: true,
       },
       {
         column: "description",
         uiLabel: "Description",
-        description: "Description for Reusable individual bed categories, independent of named sleeping configurations.",
+        description:
+          "Description for Reusable individual bed categories, independent of named sleeping configurations.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "active",
         uiLabel: "Active",
-        description: "Active for Reusable individual bed categories, independent of named sleeping configurations.",
+        description:
+          "Active for Reusable individual bed categories, independent of named sleeping configurations.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
@@ -1197,26 +1440,40 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "sort_order",
         uiLabel: "Sort Order",
-        description: "Sort order for Reusable individual bed categories, independent of named sleeping configurations.",
+        description:
+          "Sort order for Reusable individual bed categories, independent of named sleeping configurations.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
       },
     ],
   },
-  "ref_bed_configurations": {
+  ref_bed_configurations: {
     tableName: "ref_bed_configurations",
     displayName: "Bed Configurations",
     description: "Configured bed arrangements per room type or lodging unit.",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["is_system_owned", "tenant_id", "code", "name", "description", "source_system", "source_id", "active", "sort_order", "created_at", "updated_at"],
+    columns: [
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "description",
+      "source_system",
+      "source_id",
+      "active",
+      "sort_order",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1224,7 +1481,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -1233,7 +1491,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -1269,7 +1528,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "active",
         uiLabel: "Active",
-        description: "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
+        description:
+          "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
@@ -1300,19 +1560,30 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "ref_amenity_feature_categories": {
+  ref_amenity_feature_categories: {
     tableName: "ref_amenity_feature_categories",
     displayName: "Amenity Feature Categories",
-    description: "Categorical grouping vocabulary for hotel amenities and features.",
+    description:
+      "Categorical grouping vocabulary for hotel amenities and features.",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["updated_at", "is_system_owned", "tenant_id", "code", "name", "description", "sort_order", "active"],
+    columns: [
+      "updated_at",
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "description",
+      "sort_order",
+      "active",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Tenant categorization vocabulary for filtering and editor help.",
+        description:
+          "Updated at for Tenant categorization vocabulary for filtering and editor help.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -1320,7 +1591,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1328,7 +1600,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -1337,7 +1610,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -1367,26 +1641,39 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "active",
         uiLabel: "Active",
-        description: "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
+        description:
+          "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
       },
     ],
   },
-  "ref_amenity_feature_types": {
+  ref_amenity_feature_types: {
     tableName: "ref_amenity_feature_types",
     displayName: "Amenity Feature Types",
-    description: "Feature classification tiers (standard, premium, signature, seasonal).",
+    description:
+      "Feature classification tiers (standard, premium, signature, seasonal).",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["updated_at", "is_system_owned", "tenant_id", "code", "name", "help_description", "examples", "sort_order", "active"],
+    columns: [
+      "updated_at",
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "help_description",
+      "examples",
+      "sort_order",
+      "active",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Tenant taxonomy distinguishing physical features, amenities, accessibility, wellness and environment.",
+        description:
+          "Updated at for Tenant taxonomy distinguishing physical features, amenities, accessibility, wellness and environment.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -1394,7 +1681,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1402,7 +1690,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -1411,7 +1700,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -1426,14 +1716,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "help_description",
         uiLabel: "Help Description",
-        description: "Help description \u2014 Tenant taxonomy distinguishing physical features, amenities, accessibility, wellness and environment.",
+        description:
+          "Help description \u2014 Tenant taxonomy distinguishing physical features, amenities, accessibility, wellness and environment.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "examples",
         uiLabel: "Examples",
-        description: "Examples \u2014 Tenant taxonomy distinguishing physical features, amenities, accessibility, wellness and environment.",
+        description:
+          "Examples \u2014 Tenant taxonomy distinguishing physical features, amenities, accessibility, wellness and environment.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1448,21 +1740,32 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "active",
         uiLabel: "Active",
-        description: "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
+        description:
+          "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
       },
     ],
   },
-  "ref_outlet_types": {
+  ref_outlet_types: {
     tableName: "ref_outlet_types",
     displayName: "Outlet Types",
-    description: "On-property food, beverage, wellness and retail outlet classifications.",
+    description:
+      "On-property food, beverage, wellness and retail outlet classifications.",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["updated_at", "is_system_owned", "tenant_id", "code", "name", "help_description", "sort_order", "active"],
+    columns: [
+      "updated_at",
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "help_description",
+      "sort_order",
+      "active",
+    ],
     fields: [
       {
         column: "updated_at",
@@ -1475,7 +1778,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1483,7 +1787,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -1492,7 +1797,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -1507,7 +1813,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "help_description",
         uiLabel: "Help Description",
-        description: "Help description \u2014 Tenant outlet classification vocabulary.",
+        description:
+          "Help description \u2014 Tenant outlet classification vocabulary.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1522,21 +1829,30 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "active",
         uiLabel: "Active",
-        description: "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
+        description:
+          "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
       },
     ],
   },
-  "ref_room_classes": {
+  ref_room_classes: {
     tableName: "ref_room_classes",
     displayName: "Room Classes",
-    description: "Architectural lodging classifications (suite, cabin, lodge room).",
+    description:
+      "Architectural lodging classifications (suite, cabin, lodge room).",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["updated_at", "is_system_owned", "tenant_id", "code", "name", "sort_order"],
+    columns: [
+      "updated_at",
+      "is_system_owned",
+      "tenant_id",
+      "code",
+      "name",
+      "sort_order",
+    ],
     fields: [
       {
         column: "updated_at",
@@ -1549,7 +1865,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_system_owned",
         uiLabel: "Is System Owned",
-        description: "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
+        description:
+          "Row ownership marker: 1 identifies an application-managed seed record; 0 identifies a non-system-managed record whose authorized management follows the table scope. Only trusted seed/bootstrap operations may set or change this field.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1557,7 +1874,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -1566,7 +1884,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "code",
         uiLabel: "Code",
-        description: "Stable reusable reference code, independent of display label.",
+        description:
+          "Stable reusable reference code, independent of display label.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -1587,14 +1906,41 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "policies": {
+  policies: {
     tableName: "policies",
     displayName: "Policies",
-    description: "Reusable typed policy definitions with cancellation windows and time units.",
+    description:
+      "Reusable typed policy definitions with cancellation windows and time units.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id", "tenant_id", "type_id", "name", "slug", "full_name", "short_name", "short_description", "long_description", "benefit_headline", "benefit_body", "marketing_headline", "marketing_subheadline", "image_name", "image_path", "icon_id", "active", "sort_order", "availability_scope", "cancellation_penalty_window", "cancellation_penalty_timeline_id", "cancellation_full_forfeit_window", "cancellation_full_forfeit_timeline_id", "created_at", "updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "type_id",
+      "name",
+      "slug",
+      "full_name",
+      "short_name",
+      "short_description",
+      "long_description",
+      "benefit_headline",
+      "benefit_body",
+      "marketing_headline",
+      "marketing_subheadline",
+      "image_name",
+      "image_path",
+      "icon_id",
+      "active",
+      "sort_order",
+      "availability_scope",
+      "cancellation_penalty_window",
+      "cancellation_penalty_timeline_id",
+      "cancellation_full_forfeit_window",
+      "cancellation_full_forfeit_timeline_id",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -1607,7 +1953,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "icons",
@@ -1630,7 +1977,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: true,
       },
@@ -1665,28 +2013,32 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "benefit_headline",
         uiLabel: "Benefit Headline",
-        description: "Benefit headline \u2014 Reusable typed policy definition and editorial thresholds, never live Mews booking authority.",
+        description:
+          "Benefit headline \u2014 Reusable typed policy definition and editorial thresholds, never live Mews booking authority.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "benefit_body",
         uiLabel: "Benefit Body",
-        description: "Benefit body \u2014 Reusable typed policy definition and editorial thresholds, never live Mews booking authority.",
+        description:
+          "Benefit body \u2014 Reusable typed policy definition and editorial thresholds, never live Mews booking authority.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "marketing_headline",
         uiLabel: "Marketing Headline",
-        description: "Marketing headline \u2014 Reusable typed policy definition and editorial thresholds, never live Mews booking authority.",
+        description:
+          "Marketing headline \u2014 Reusable typed policy definition and editorial thresholds, never live Mews booking authority.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "marketing_subheadline",
         uiLabel: "Marketing Subheadline",
-        description: "Marketing subheadline \u2014 Reusable typed policy definition and editorial thresholds, never live Mews booking authority.",
+        description:
+          "Marketing subheadline \u2014 Reusable typed policy definition and editorial thresholds, never live Mews booking authority.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1700,7 +2052,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "image_path",
         uiLabel: "Image Path",
-        description: "Item-specific legacy path or renderer reference; not an asset identity.",
+        description:
+          "Item-specific legacy path or renderer reference; not an asset identity.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1715,7 +2068,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "active",
         uiLabel: "Active",
-        description: "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
+        description:
+          "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
@@ -1731,7 +2085,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "availability_scope",
         uiLabel: "Availability Scope",
-        description: "Reusable definition availability: unknown, tenant or selected locations.",
+        description:
+          "Reusable definition availability: unknown, tenant or selected locations.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'unknown'",
@@ -1739,14 +2094,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "cancellation_penalty_window",
         uiLabel: "Cancellation Penalty Window",
-        description: "Editorial partial-forfeit threshold magnitude, in referenced unit. Mews remains authoritative.",
+        description:
+          "Editorial partial-forfeit threshold magnitude, in referenced unit. Mews remains authoritative.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "cancellation_penalty_timeline_id",
         uiLabel: "Cancellation Penalty Timeline Id",
-        description: "Reference to sys_time_units.code; enforced by listed relationship(s).",
+        description:
+          "Reference to sys_time_units.code; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "sys_time_units",
@@ -1754,14 +2111,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "cancellation_full_forfeit_window",
         uiLabel: "Cancellation Full Forfeit Window",
-        description: "Editorial full-forfeit threshold magnitude, in referenced unit. Mews remains authoritative.",
+        description:
+          "Editorial full-forfeit threshold magnitude, in referenced unit. Mews remains authoritative.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "cancellation_full_forfeit_timeline_id",
         uiLabel: "Cancellation Full Forfeit Timeline Id",
-        description: "Reference to sys_time_units.code; enforced by listed relationship(s).",
+        description:
+          "Reference to sys_time_units.code; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "sys_time_units",
@@ -1784,14 +2143,38 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "policy_assignments": {
+  policy_assignments: {
     tableName: "policy_assignments",
     displayName: "Policy Assignments",
-    description: "Policy application rules scoped by property, room type, or booking window.",
+    description:
+      "Policy application rules scoped by property, room type, or booking window.",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["id", "tenant_id", "policy_id", "policy_type_id", "location_id", "room_type_id", "rate_id", "is_global", "enabled", "member_only", "display_order", "override_priority", "booking_start_date", "booking_start_time", "booking_end_date", "booking_end_time", "stay_start_date", "stay_start_time", "stay_end_date", "stay_end_time", "created_at", "updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "policy_id",
+      "policy_type_id",
+      "location_id",
+      "room_type_id",
+      "rate_id",
+      "is_global",
+      "enabled",
+      "member_only",
+      "display_order",
+      "override_priority",
+      "booking_start_date",
+      "booking_start_time",
+      "booking_end_date",
+      "booking_end_time",
+      "stay_start_date",
+      "stay_start_time",
+      "stay_end_date",
+      "stay_end_time",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -1804,7 +2187,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "rates",
@@ -1812,7 +2196,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "policy_id",
         uiLabel: "Policy Id",
-        description: "Reference to policies.tenant_id;id;type_id; enforced by listed relationship(s).",
+        description:
+          "Reference to policies.tenant_id;id;type_id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "policies",
@@ -1820,7 +2205,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "policy_type_id",
         uiLabel: "Policy Type Id",
-        description: "Type copied into composite FK to enforce matching definition level.",
+        description:
+          "Type copied into composite FK to enforce matching definition level.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "policies",
@@ -1828,7 +2214,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "locations",
@@ -1836,7 +2223,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "room_type_id",
         uiLabel: "Room Type Id",
-        description: "Reference to room_types.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to room_types.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "room_types",
@@ -1844,7 +2232,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "rate_id",
         uiLabel: "Rate Id",
-        description: "Reference to rates.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to rates.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "rates",
@@ -1852,7 +2241,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_global",
         uiLabel: "Is Global",
-        description: "Tenant-wide scope; distinct from automatic room inclusion.",
+        description:
+          "Tenant-wide scope; distinct from automatic room inclusion.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1868,7 +2258,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "member_only",
         uiLabel: "Member Only",
-        description: "Member-only editorial visibility/assignment; not a live Mews restriction.",
+        description:
+          "Member-only editorial visibility/assignment; not a live Mews restriction.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1884,7 +2275,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "override_priority",
         uiLabel: "Override Priority",
-        description: "Deterministic precedence of applicable policy assignments.",
+        description:
+          "Deterministic precedence of applicable policy assignments.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -1892,7 +2284,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "booking_start_date",
         uiLabel: "Booking Start Date",
-        description: "Inclusive start calendar date of booking-window applicability.",
+        description:
+          "Inclusive start calendar date of booking-window applicability.",
         sqlType: "TEXT",
         required: false,
       },
@@ -1963,14 +2356,33 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "rate_cards": {
+  rate_cards: {
     tableName: "rate_cards",
     displayName: "Rate Cards",
-    description: "Tenant-owned reusable rate card identity, badges and marketing layouts.",
+    description:
+      "Tenant-owned reusable rate card identity, badges and marketing layouts.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["tenant_id", "id", "name", "eyebrow", "headline", "description", "cta_label", "full_card_path", "compact_card_path", "horizontal_card_path", "theme_id", "desktop_overlay_position_code", "mobile_overlay_position_code", "is_default_theme", "default_card", "created_at", "updated_at"],
+    columns: [
+      "tenant_id",
+      "id",
+      "name",
+      "eyebrow",
+      "headline",
+      "description",
+      "cta_label",
+      "full_card_path",
+      "compact_card_path",
+      "horizontal_card_path",
+      "theme_id",
+      "desktop_overlay_position_code",
+      "mobile_overlay_position_code",
+      "is_default_theme",
+      "default_card",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "tenant_id",
@@ -1984,7 +2396,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "id",
         uiLabel: "Card Id",
-        description: "Unique identifier for the rate card in the merchandising catalog.",
+        description:
+          "Unique identifier for the rate card in the merchandising catalog.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -1999,14 +2412,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "eyebrow",
         uiLabel: "Eyebrow",
-        description: "Eyebrow \u2014 Editorial rate overlay and stable Mews reference, member flag and ordering.",
+        description:
+          "Eyebrow \u2014 Editorial rate overlay and stable Mews reference, member flag and ordering.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "headline",
         uiLabel: "Headline",
-        description: "Headline \u2014 Editorial rate overlay and stable Mews reference, member flag and ordering.",
+        description:
+          "Headline \u2014 Editorial rate overlay and stable Mews reference, member flag and ordering.",
         sqlType: "TEXT",
         required: false,
       },
@@ -2020,35 +2435,40 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "cta_label",
         uiLabel: "Cta Label",
-        description: "Cta label \u2014 Editorial rate overlay and stable Mews reference, member flag and ordering.",
+        description:
+          "Cta label \u2014 Editorial rate overlay and stable Mews reference, member flag and ordering.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "full_card_path",
         uiLabel: "Full Card Path",
-        description: "Canonical optional uploaded artwork object key for the full card variant; resolve via the tenant-scoped upload storage.",
+        description:
+          "Canonical optional uploaded artwork object key for the full card variant; resolve via the tenant-scoped upload storage.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "compact_card_path",
         uiLabel: "Compact Card Path",
-        description: "Canonical optional uploaded artwork object key for the compact card variant; resolve via the tenant-scoped upload storage.",
+        description:
+          "Canonical optional uploaded artwork object key for the compact card variant; resolve via the tenant-scoped upload storage.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "horizontal_card_path",
         uiLabel: "Horizontal Card Path",
-        description: "Canonical optional uploaded artwork object key for the horizontal card variant; resolve via the tenant-scoped upload storage.",
+        description:
+          "Canonical optional uploaded artwork object key for the horizontal card variant; resolve via the tenant-scoped upload storage.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "theme_id",
         uiLabel: "Theme Id",
-        description: "Explicit theme for this rate card; when NULL, resolve to the tenant-wide default-theme source.",
+        description:
+          "Explicit theme for this rate card; when NULL, resolve to the tenant-wide default-theme source.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_themes",
@@ -2056,7 +2476,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "desktop_overlay_position_code",
         uiLabel: "Desktop Overlay Position Code",
-        description: "Stable reference code; resolve display value from sys_overlay_positions.",
+        description:
+          "Stable reference code; resolve display value from sys_overlay_positions.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'normal'",
@@ -2065,7 +2486,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "mobile_overlay_position_code",
         uiLabel: "Mobile Overlay Position Code",
-        description: "Stable reference code; resolve display value from sys_overlay_positions.",
+        description:
+          "Stable reference code; resolve display value from sys_overlay_positions.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'normal'",
@@ -2074,7 +2496,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_default_theme",
         uiLabel: "Is Default Theme",
-        description: "Marks this card row as the tenant-wide default-theme source; its theme_id is inherited by cards with no explicit theme.",
+        description:
+          "Marks this card row as the tenant-wide default-theme source; its theme_id is inherited by cards with no explicit theme.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -2082,14 +2505,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "default_card",
         uiLabel: "Default Card",
-        description: "Whether this card is the default card for its rate property; independent of which theme it uses.",
+        description:
+          "Whether this card is the default card for its rate property; independent of which theme it uses.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "created_at",
         uiLabel: "Created At",
-        description: "Created at for Optional one-to-one configurable presentation record for a rate; owns card copy, theme selection, overlay positions, defaults and card artwork.",
+        description:
+          "Created at for Optional one-to-one configurable presentation record for a rate; owns card copy, theme selection, overlay positions, defaults and card artwork.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -2097,17 +2522,19 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Optional one-to-one configurable presentation record for a rate; owns card copy, theme selection, overlay positions, defaults and card artwork.",
+        description:
+          "Updated at for Optional one-to-one configurable presentation record for a rate; owns card copy, theme selection, overlay positions, defaults and card artwork.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
       },
     ],
   },
-  "rate_card_assignments": {
+  rate_card_assignments: {
     tableName: "rate_card_assignments",
     displayName: "Rate Card Assignments",
-    description: "Merchandising rate card catalog assignments to commercial rates.",
+    description:
+      "Merchandising rate card catalog assignments to commercial rates.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
@@ -2156,26 +2583,48 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "rates": {
+  rates: {
     tableName: "rates",
     displayName: "Rates",
-    description: "Mews-connected booking rate products, restrictions and pricing references.",
+    description:
+      "Mews-connected booking rate products, restrictions and pricing references.",
     evidence: "exact_candidate_ddl",
     isLiveTable: false,
     storageTier: "blueprint",
-    columns: ["miles_from_center", "postal_code", "id", "tenant_id", "location_id", "name", "rate_product_id", "starts_at", "ends_at", "member_only", "status", "created_at", "updated_at", "long_description", "promo_code", "rate_access_code", "slug", "sort_order"],
+    columns: [
+      "miles_from_center",
+      "postal_code",
+      "id",
+      "tenant_id",
+      "location_id",
+      "name",
+      "rate_product_id",
+      "starts_at",
+      "ends_at",
+      "member_only",
+      "status",
+      "created_at",
+      "updated_at",
+      "long_description",
+      "promo_code",
+      "rate_access_code",
+      "slug",
+      "sort_order",
+    ],
     fields: [
       {
         column: "miles_from_center",
         uiLabel: "Miles From Center",
-        description: "Editorial distance setting, active only under configured rate-card switch.",
+        description:
+          "Editorial distance setting, active only under configured rate-card switch.",
         sqlType: "REAL",
         required: false,
       },
       {
         column: "postal_code",
         uiLabel: "Postal Code",
-        description: "Postal code for public address or geographic center, as table context specifies.",
+        description:
+          "Postal code for public address or geographic center, as table context specifies.",
         sqlType: "TEXT",
         required: false,
       },
@@ -2196,7 +2645,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "id",
         uiLabel: "Id",
-        description: "Reference to rates.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to rates.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -2204,7 +2654,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "locations",
@@ -2212,7 +2663,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "locations",
@@ -2227,28 +2679,32 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "rate_product_id",
         uiLabel: "Rate Product Id",
-        description: "Optional stable Mews rate reference for editorial overlay.",
+        description:
+          "Optional stable Mews rate reference for editorial overlay.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "starts_at",
         uiLabel: "Starts At",
-        description: "UTC start instant; for recurring events this anchors local wall time.",
+        description:
+          "UTC start instant; for recurring events this anchors local wall time.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "ends_at",
         uiLabel: "Ends At",
-        description: "UTC end instant of individual event/rate applicability when known.",
+        description:
+          "UTC end instant of individual event/rate applicability when known.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "member_only",
         uiLabel: "Member Only",
-        description: "Member-only editorial visibility/assignment; not a live Mews restriction.",
+        description:
+          "Member-only editorial visibility/assignment; not a live Mews restriction.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -2256,7 +2712,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'draft'",
@@ -2287,21 +2744,24 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "promo_code",
         uiLabel: "Promo Code",
-        description: "Editorial promo-code reference, validated by Mews when used.",
+        description:
+          "Editorial promo-code reference, validated by Mews when used.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "rate_access_code",
         uiLabel: "Rate Access Code",
-        description: "Editorial rate-access reference; confirm whether this must be secret rather than stored.",
+        description:
+          "Editorial rate-access reference; confirm whether this must be secret rather than stored.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: false,
       },
@@ -2314,14 +2774,30 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "media_assets": {
+  media_assets: {
     tableName: "media_assets",
     displayName: "Media Assets",
-    description: "Digital asset catalog with immutable versioning and provenance.",
+    description:
+      "Digital asset catalog with immutable versioning and provenance.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id", "tenant_id", "location_id", "kind", "original_filename", "alt_text", "description", "caption", "tags", "attribution", "status", "current_version_id", "created_at", "updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "location_id",
+      "kind",
+      "original_filename",
+      "alt_text",
+      "description",
+      "caption",
+      "tags",
+      "attribution",
+      "status",
+      "current_version_id",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -2335,7 +2811,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "media_versions",
@@ -2343,7 +2820,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Optional asset library ownership; placement target supplies actual usage scope.",
+        description:
+          "Optional asset library ownership; placement target supplies actual usage scope.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "locations",
@@ -2351,7 +2829,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "kind",
         uiLabel: "Kind",
-        description: "Domain discriminator or asset/content classification as constrained by DDL.",
+        description:
+          "Domain discriminator or asset/content classification as constrained by DDL.",
         sqlType: "TEXT",
         required: true,
       },
@@ -2365,7 +2844,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "alt_text",
         uiLabel: "Alt Text",
-        description: "Alt text \u2014 Permanent logical asset identity, editorial metadata and selected current version.",
+        description:
+          "Alt text \u2014 Permanent logical asset identity, editorial metadata and selected current version.",
         sqlType: "TEXT",
         required: false,
       },
@@ -2379,7 +2859,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "caption",
         uiLabel: "Caption",
-        description: "Caption \u2014 Permanent logical asset identity, editorial metadata and selected current version.",
+        description:
+          "Caption \u2014 Permanent logical asset identity, editorial metadata and selected current version.",
         sqlType: "TEXT",
         required: false,
       },
@@ -2393,14 +2874,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "attribution",
         uiLabel: "Attribution",
-        description: "Attribution \u2014 Permanent logical asset identity, editorial metadata and selected current version.",
+        description:
+          "Attribution \u2014 Permanent logical asset identity, editorial metadata and selected current version.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'active'",
@@ -2408,7 +2891,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "current_version_id",
         uiLabel: "Current Version Id",
-        description: "Selected immutable version belonging to the same media asset.",
+        description:
+          "Selected immutable version belonging to the same media asset.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "media_versions",
@@ -2431,19 +2915,50 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "media_placements": {
+  media_placements: {
     tableName: "media_placements",
     displayName: "Media Placements",
-    description: "Typed media placements linking assets to rooms, rates, and amenities.",
+    description:
+      "Typed media placements linking assets to rooms, rates, and amenities.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["target_scope_id", "room_type_group_id", "group_location_id", "id", "tenant_id", "media_asset_id", "room_type_id", "extra_id", "building_id", "location_id", "rate_card_id", "amenity_id", "outlet_id", "event_id", "policy_id", "activity_id", "content_item_id", "upgrade_id", "target_table", "target_id", "placement_type", "alt_text_override", "caption_override", "description_override", "display_order", "created_at", "updated_at", "excluded"],
+    columns: [
+      "target_scope_id",
+      "room_type_group_id",
+      "group_location_id",
+      "id",
+      "tenant_id",
+      "media_asset_id",
+      "room_type_id",
+      "extra_id",
+      "building_id",
+      "location_id",
+      "rate_card_id",
+      "amenity_id",
+      "outlet_id",
+      "event_id",
+      "policy_id",
+      "activity_id",
+      "content_item_id",
+      "upgrade_id",
+      "target_table",
+      "target_id",
+      "placement_type",
+      "alt_text_override",
+      "caption_override",
+      "description_override",
+      "display_order",
+      "created_at",
+      "updated_at",
+      "excluded",
+    ],
     fields: [
       {
         column: "target_scope_id",
         uiLabel: "Target Scope Id",
-        description: "Generated property scope for property-scoped group placements; empty for globally unique owner IDs.",
+        description:
+          "Generated property scope for property-scoped group placements; empty for globally unique owner IDs.",
         sqlType: "TEXT",
         required: false,
       },
@@ -2474,7 +2989,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "room_type_groups",
@@ -2490,7 +3006,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "room_type_id",
         uiLabel: "Room Type Id",
-        description: "Reference to room_types.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to room_types.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "room_types",
@@ -2498,7 +3015,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "extra_id",
         uiLabel: "Extra Id",
-        description: "Reference to extras.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to extras.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "extras",
@@ -2506,7 +3024,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "building_id",
         uiLabel: "Building Id",
-        description: "Reference to buildings.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to buildings.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "buildings",
@@ -2514,7 +3033,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "locations",
@@ -2522,7 +3042,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "rate_card_id",
         uiLabel: "Rate Card Id",
-        description: "Optional owner of additional card media; the three named artwork variants are stored directly on rate_cards.",
+        description:
+          "Optional owner of additional card media; the three named artwork variants are stored directly on rate_cards.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "rate_cards",
@@ -2530,7 +3051,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "amenity_id",
         uiLabel: "Amenity Id",
-        description: "Reference to amenities_features.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to amenities_features.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "amenities_features",
@@ -2538,7 +3060,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "outlet_id",
         uiLabel: "Outlet Id",
-        description: "Reference to outlets.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to outlets.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "outlets",
@@ -2546,7 +3069,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "event_id",
         uiLabel: "Event Id",
-        description: "Reference to events.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to events.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "events",
@@ -2554,7 +3078,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "policy_id",
         uiLabel: "Policy Id",
-        description: "Reference to policies.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to policies.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "policies",
@@ -2562,7 +3087,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "activity_id",
         uiLabel: "Activity Id",
-        description: "Reference to activities.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to activities.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "activities",
@@ -2570,7 +3096,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "content_item_id",
         uiLabel: "Content Item Id",
-        description: "Reference to content_items.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to content_items.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "content_items",
@@ -2578,7 +3105,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "upgrade_id",
         uiLabel: "Upgrade Id",
-        description: "Reference to upgrades.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to upgrades.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "upgrades",
@@ -2586,42 +3114,48 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "target_table",
         uiLabel: "Target Table",
-        description: "Generated target type from the one non-null typed owner column.",
+        description:
+          "Generated target type from the one non-null typed owner column.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "target_id",
         uiLabel: "Target Id",
-        description: "Generated target ID from the one non-null typed owner column.",
+        description:
+          "Generated target ID from the one non-null typed owner column.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "placement_type",
         uiLabel: "Placement Type",
-        description: "Semantic usage role (e.g. room gallery, rate artwork, hero).",
+        description:
+          "Semantic usage role (e.g. room gallery, rate artwork, hero).",
         sqlType: "TEXT",
         required: true,
       },
       {
         column: "alt_text_override",
         uiLabel: "Alt Text Override",
-        description: "Placement-level override of alt text; NULL inherits asset-level value.",
+        description:
+          "Placement-level override of alt text; NULL inherits asset-level value.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "caption_override",
         uiLabel: "Caption Override",
-        description: "Placement-level override of caption; NULL inherits asset-level value.",
+        description:
+          "Placement-level override of caption; NULL inherits asset-level value.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "description_override",
         uiLabel: "Description Override",
-        description: "Placement-level override of description; NULL inherits asset-level value.",
+        description:
+          "Placement-level override of description; NULL inherits asset-level value.",
         sqlType: "TEXT",
         required: false,
       },
@@ -2659,19 +3193,52 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "room_types": {
+  room_types: {
     tableName: "room_types",
     displayName: "Room Types",
-    description: "Sellable room category, Mews identifier, editorial copy and static specifications.",
+    description:
+      "Sellable room category, Mews identifier, editorial copy and static specifications.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["updated_at","status","room_type_group_id","room_class_id","bed_configuration_id","id","tenant_id","location_id","mews_room_category_id","name","slug","sort_order","created_at","full_name","short_name","name_split_2","short_description","long_description","benefit_statement","building_id","square_feet","number_of_bedrooms","number_of_beds","is_suite","is_room","number_of_units","component_room","active","square_feet_min","square_feet_max"],
+    columns: [
+      "updated_at",
+      "status",
+      "room_type_group_id",
+      "room_class_id",
+      "bed_configuration_id",
+      "id",
+      "tenant_id",
+      "location_id",
+      "mews_room_category_id",
+      "name",
+      "slug",
+      "sort_order",
+      "created_at",
+      "full_name",
+      "short_name",
+      "name_split_2",
+      "short_description",
+      "long_description",
+      "benefit_statement",
+      "building_id",
+      "square_feet",
+      "number_of_bedrooms",
+      "number_of_beds",
+      "is_suite",
+      "is_room",
+      "number_of_units",
+      "component_room",
+      "active",
+      "square_feet_min",
+      "square_feet_max",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Sellable room category, Mews identifier, editorial copy and static specifications.",
+        description:
+          "Updated at for Sellable room category, Mews identifier, editorial copy and static specifications.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -2679,7 +3246,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'draft'",
@@ -2687,7 +3255,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "room_type_group_id",
         uiLabel: "Room Type Group Id",
-        description: "Reference to room_type_groups.tenant_id;location_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to room_type_groups.tenant_id;location_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "room_type_groups",
@@ -2695,7 +3264,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "room_class_id",
         uiLabel: "Room Class Id",
-        description: "Reference to room_classes.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to room_classes.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_room_classes",
@@ -2703,7 +3273,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "bed_configuration_id",
         uiLabel: "Bed Configuration Id",
-        description: "Named sleeping configuration, not a count of physical beds.",
+        description:
+          "Named sleeping configuration, not a count of physical beds.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_bed_configurations",
@@ -2711,7 +3282,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "id",
         uiLabel: "Id",
-        description: "Reference to room_types.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to room_types.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -2719,7 +3291,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "ref_bed_configurations",
@@ -2727,7 +3300,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "room_type_groups",
@@ -2735,7 +3309,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "mews_room_category_id",
         uiLabel: "Mews Room Category Id",
-        description: "Stable Mews RoomCategoryId; not a sellability or availability assertion.",
+        description:
+          "Stable Mews RoomCategoryId; not a sellability or availability assertion.",
         sqlType: "TEXT",
         required: true,
       },
@@ -2749,7 +3324,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: false,
       },
@@ -2807,14 +3383,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "benefit_statement",
         uiLabel: "Benefit Statement",
-        description: "Benefit statement — Sellable room category, Mews identifier, editorial copy and static specifications.",
+        description:
+          "Benefit statement — Sellable room category, Mews identifier, editorial copy and static specifications.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "building_id",
         uiLabel: "Building Id",
-        description: "Reference to buildings.tenant_id;location_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to buildings.tenant_id;location_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "buildings",
@@ -2836,42 +3414,48 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "number_of_beds",
         uiLabel: "Number Of Beds",
-        description: "Static display/reference bed count, not maximum occupancy.",
+        description:
+          "Static display/reference bed count, not maximum occupancy.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "is_suite",
         uiLabel: "Is Suite",
-        description: "Legacy descriptive suite classification flag; review derivation from Room Class.",
+        description:
+          "Legacy descriptive suite classification flag; review derivation from Room Class.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "is_room",
         uiLabel: "Is Room",
-        description: "Legacy descriptive room classification flag; review derivation from Room Class.",
+        description:
+          "Legacy descriptive room classification flag; review derivation from Room Class.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "number_of_units",
         uiLabel: "Number Of Units",
-        description: "Static descriptive unit count; never live sellable inventory. Review derivation from resource records.",
+        description:
+          "Static descriptive unit count; never live sellable inventory. Review derivation from resource records.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "component_room",
         uiLabel: "Component Room",
-        description: "Legacy room-type component flag; individual unit composition lives in rooms/room_components.",
+        description:
+          "Legacy room-type component flag; individual unit composition lives in rooms/room_components.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "active",
         uiLabel: "Active",
-        description: "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
+        description:
+          "Whether the record is enabled/active (0/1; NULL where unknown is allowed).",
         sqlType: "INTEGER",
         required: false,
       },
@@ -2891,14 +3475,31 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "extras": {
+  extras: {
     tableName: "extras",
     displayName: "Add-Ons & Extras",
-    description: "Optional product editorial overlay, display/quantity configuration and stable Mews reference.",
+    description:
+      "Optional product editorial overlay, display/quantity configuration and stable Mews reference.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id","tenant_id","name","long_description","mews_product_id","icon_media_asset_id","quantity_cap","sort_order","status","created_at","updated_at","item_name","short_description","slug","enable_quantity"],
+    columns: [
+      "id",
+      "tenant_id",
+      "name",
+      "long_description",
+      "mews_product_id",
+      "icon_media_asset_id",
+      "quantity_cap",
+      "sort_order",
+      "status",
+      "created_at",
+      "updated_at",
+      "item_name",
+      "short_description",
+      "slug",
+      "enable_quantity",
+    ],
     fields: [
       {
         column: "id",
@@ -2911,7 +3512,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "media_assets",
@@ -2933,14 +3535,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "mews_product_id",
         uiLabel: "Mews Product Id",
-        description: "Stable Mews product ID, never a product availability whitelist.",
+        description:
+          "Stable Mews product ID, never a product availability whitelist.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "icon_media_asset_id",
         uiLabel: "Icon Media Asset Id",
-        description: "Icon media asset id — Optional product editorial overlay, display/quantity configuration and stable Mews reference.",
+        description:
+          "Icon media asset id — Optional product editorial overlay, display/quantity configuration and stable Mews reference.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "media_assets",
@@ -2948,7 +3552,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "quantity_cap",
         uiLabel: "Quantity Cap",
-        description: "Editorial quantity cap, not Mews authoritative availability.",
+        description:
+          "Editorial quantity cap, not Mews authoritative availability.",
         sqlType: "INTEGER",
         required: false,
       },
@@ -2963,7 +3568,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'draft'",
@@ -2987,7 +3593,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "item_name",
         uiLabel: "Item Name",
-        description: "Item name — Optional product editorial overlay, display/quantity configuration and stable Mews reference.",
+        description:
+          "Item name — Optional product editorial overlay, display/quantity configuration and stable Mews reference.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3001,27 +3608,43 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "enable_quantity",
         uiLabel: "Enable Quantity",
-        description: "Whether quantity selection is enabled in merchandising UI.",
+        description:
+          "Whether quantity selection is enabled in merchandising UI.",
         sqlType: "INTEGER",
         required: false,
       },
     ],
   },
-  "upgrades": {
+  upgrades: {
     tableName: "upgrades",
     displayName: "Room Upgrades",
-    description: "Room upgrade product configuration, merchandising copy and pricing tier associations.",
+    description:
+      "Room upgrade product configuration, merchandising copy and pricing tier associations.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id","tenant_id","location_id","name","description","priority","audience_rule","room_rule","media_asset_id","status","created_at","updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "location_id",
+      "name",
+      "description",
+      "priority",
+      "audience_rule",
+      "room_rule",
+      "media_asset_id",
+      "status",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -3034,7 +3657,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "locations",
@@ -3042,7 +3666,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "locations",
@@ -3064,7 +3689,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "priority",
         uiLabel: "Priority",
-        description: "Preference/order or merchandising priority within the owning context.",
+        description:
+          "Preference/order or merchandising priority within the owning context.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -3072,14 +3698,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "audience_rule",
         uiLabel: "Audience Rule",
-        description: "Upgrade merchandising audience rule; typed application contract required.",
+        description:
+          "Upgrade merchandising audience rule; typed application contract required.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "room_rule",
         uiLabel: "Room Rule",
-        description: "Upgrade merchandising room rule; typed application contract required.",
+        description:
+          "Upgrade merchandising room rule; typed application contract required.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3094,7 +3722,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'draft'",
@@ -3117,14 +3746,23 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "cart_abandonments": {
+  cart_abandonments: {
     tableName: "cart_abandonments",
     displayName: "Cart Abandonments",
-    description: "Abandoned guest carts, recovery tracking and conversion lifecycle.",
+    description:
+      "Abandoned guest carts, recovery tracking and conversion lifecycle.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id", "session_id", "reservation_id", "status", "recovered_value", "created_at", "updated_at"],
+    columns: [
+      "id",
+      "session_id",
+      "reservation_id",
+      "status",
+      "recovered_value",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -3145,7 +3783,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "reservation_id",
         uiLabel: "Reservation ID",
-        description: "Recovered reservation identifier if conversion succeeded.",
+        description:
+          "Recovered reservation identifier if conversion succeeded.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3182,19 +3821,29 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "recovery_campaigns": {
+  recovery_campaigns: {
     tableName: "recovery_campaigns",
     displayName: "Recovery Campaigns",
-    description: "Booking abandonment recovery campaign tracking, token generation and trigger logs.",
+    description:
+      "Booking abandonment recovery campaign tracking, token generation and trigger logs.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["updated_at","id","tenant_id","template_key","purpose","status","created_at"],
+    columns: [
+      "updated_at",
+      "id",
+      "tenant_id",
+      "template_key",
+      "purpose",
+      "status",
+      "created_at",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Purpose-specific template and campaign lifecycle.",
+        description:
+          "Updated at for Purpose-specific template and campaign lifecycle.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -3210,7 +3859,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "tenants",
@@ -3225,14 +3875,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "purpose",
         uiLabel: "Purpose",
-        description: "Specific processing/delivery purpose, not a blanket opt-in.",
+        description:
+          "Specific processing/delivery purpose, not a blanket opt-in.",
         sqlType: "TEXT",
         required: true,
       },
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'draft'",
@@ -3247,19 +3899,29 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "analytics_daily": {
+  analytics_daily: {
     tableName: "analytics_daily",
     displayName: "Daily Analytics",
-    description: "Aggregated daily booking engine session, conversion, and performance telemetry.",
+    description:
+      "Aggregated daily booking engine session, conversion, and performance telemetry.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["tenant_id","location_id","day","metric","currency","value","updated_at"],
+    columns: [
+      "tenant_id",
+      "location_id",
+      "day",
+      "metric",
+      "currency",
+      "value",
+      "updated_at",
+    ],
     fields: [
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -3268,7 +3930,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -3293,7 +3956,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "currency",
         uiLabel: "Currency",
-        description: "ISO 4217 code for observed money; empty only for currency-free aggregate.",
+        description:
+          "ISO 4217 code for observed money; empty only for currency-free aggregate.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "''",
@@ -3302,7 +3966,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "value",
         uiLabel: "Value",
-        description: "Derived daily metric value; currency dimension prevents mixed-currency aggregation.",
+        description:
+          "Derived daily metric value; currency dimension prevents mixed-currency aggregation.",
         sqlType: "REAL",
         required: true,
       },
@@ -3316,14 +3981,31 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "analytics_events": {
+  analytics_events: {
     tableName: "analytics_events",
     displayName: "Analytics Events",
-    description: "Individual user action events, funnels, and conversion milestones.",
+    description:
+      "Individual user action events, funnels, and conversion milestones.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id","tenant_id","location_id","session_id","cart_id","event_type","funnel_step","occurred_at","received_at","expires_at","mews_room_category_id","mews_rate_id","currency","observed_amount_minor","conversion_status"],
+    columns: [
+      "id",
+      "tenant_id",
+      "location_id",
+      "session_id",
+      "cart_id",
+      "event_type",
+      "funnel_step",
+      "occurred_at",
+      "received_at",
+      "expires_at",
+      "mews_room_category_id",
+      "mews_rate_id",
+      "currency",
+      "observed_amount_minor",
+      "conversion_status",
+    ],
     fields: [
       {
         column: "id",
@@ -3336,7 +4018,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "booking_carts",
@@ -3344,7 +4027,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "booking_carts",
@@ -3352,7 +4036,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "session_id",
         uiLabel: "Session Id",
-        description: "Reference to booking_carts.tenant_id;location_id;session_id;id, guest_sessions.tenant_id;location_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to booking_carts.tenant_id;location_id;session_id;id, guest_sessions.tenant_id;location_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "booking_carts",
@@ -3360,7 +4045,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "cart_id",
         uiLabel: "Cart Id",
-        description: "Reference to booking_carts.tenant_id;location_id;id, booking_carts.tenant_id;location_id;session_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to booking_carts.tenant_id;location_id;id, booking_carts.tenant_id;location_id;session_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "booking_carts",
@@ -3397,14 +4083,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "expires_at",
         uiLabel: "Expires At",
-        description: "Absolute purge/expiry deadline. Retention duration is a policy decision.",
+        description:
+          "Absolute purge/expiry deadline. Retention duration is a policy decision.",
         sqlType: "TEXT",
         required: true,
       },
       {
         column: "mews_room_category_id",
         uiLabel: "Mews Room Category Id",
-        description: "Stable Mews RoomCategoryId; not a sellability or availability assertion.",
+        description:
+          "Stable Mews RoomCategoryId; not a sellability or availability assertion.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3418,34 +4106,52 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "currency",
         uiLabel: "Currency",
-        description: "ISO 4217 code for observed money; empty only for currency-free aggregate.",
+        description:
+          "ISO 4217 code for observed money; empty only for currency-free aggregate.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "observed_amount_minor",
         uiLabel: "Observed Amount Minor",
-        description: "Observed analytical monetary amount in minor currency units; not a price/quote.",
+        description:
+          "Observed analytical monetary amount in minor currency units; not a price/quote.",
         sqlType: "INTEGER",
         required: false,
       },
       {
         column: "conversion_status",
         uiLabel: "Conversion Status",
-        description: "Observed conversion outcome; never used as payment authority.",
+        description:
+          "Observed conversion outcome; never used as payment authority.",
         sqlType: "TEXT",
         required: false,
       },
     ],
   },
-  "icons": {
+  icons: {
     tableName: "icons",
     displayName: "Icon Assets",
-    description: "Validated SVG icon registry with tenant scoping and categorized usage.",
+    description:
+      "Validated SVG icon registry with tenant scoping and categorized usage.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id","tenant_id","name","slug","category_id","svg_content","svg_hash","normalized_svg_hash","view_box","is_global","status","created_at","updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "name",
+      "slug",
+      "category_id",
+      "svg_content",
+      "svg_hash",
+      "normalized_svg_hash",
+      "view_box",
+      "is_global",
+      "status",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -3458,7 +4164,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "tenants",
@@ -3473,7 +4180,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: true,
       },
@@ -3488,7 +4196,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "svg_content",
         uiLabel: "Svg Content",
-        description: "Sanitized SVG markup, with validation at the application trust boundary.",
+        description:
+          "Sanitized SVG markup, with validation at the application trust boundary.",
         sqlType: "TEXT",
         required: true,
       },
@@ -3516,7 +4225,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_global",
         uiLabel: "Is Global",
-        description: "Tenant-wide scope; distinct from automatic room inclusion.",
+        description:
+          "Tenant-wide scope; distinct from automatic room inclusion.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "1",
@@ -3524,7 +4234,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'active'",
@@ -3547,14 +4258,39 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "photo_hotspot_mappings": {
+  photo_hotspot_mappings: {
     tableName: "photo_hotspot_mappings",
     displayName: "Photo Hotspot Mappings",
-    description: "Interactive hotspot coordinates linking room photography to amenity features.",
+    description:
+      "Interactive hotspot coordinates linking room photography to amenity features.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id","tenant_id","media_asset_id","placement_id","amenity_id","source_x","source_y","source_version_id","source_width","source_height","exif_orientation","crop_left","crop_top","crop_width","crop_height","display_order","status","review_state","review_reason","derived_from","duplicate_of","created_at","updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "media_asset_id",
+      "placement_id",
+      "amenity_id",
+      "source_x",
+      "source_y",
+      "source_version_id",
+      "source_width",
+      "source_height",
+      "exif_orientation",
+      "crop_left",
+      "crop_top",
+      "crop_width",
+      "crop_height",
+      "display_order",
+      "status",
+      "review_state",
+      "review_reason",
+      "derived_from",
+      "duplicate_of",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -3567,7 +4303,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "media_placements",
@@ -3591,7 +4328,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "amenity_id",
         uiLabel: "Amenity Id",
-        description: "Reference to amenities_features.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to amenities_features.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "amenities_features",
@@ -3679,7 +4417,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'draft'",
@@ -3687,7 +4426,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "review_state",
         uiLabel: "Review State",
-        description: "Whether hotspot geometry is safe, pending review or approved.",
+        description:
+          "Whether hotspot geometry is safe, pending review or approved.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'none'",
@@ -3733,19 +4473,32 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "mews_reference_sync": {
+  mews_reference_sync: {
     tableName: "mews_reference_sync",
     displayName: "Mews Reference Sync",
-    description: "Synchronized PMS reference mappings and external identifier registry.",
+    description:
+      "Synchronized PMS reference mappings and external identifier registry.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["updated_at","tenant_id","location_id","reference_type","reference_id","reference_name","source_updated_at","synced_at","reconciled_at","status"],
+    columns: [
+      "updated_at",
+      "tenant_id",
+      "location_id",
+      "reference_type",
+      "reference_id",
+      "reference_name",
+      "source_updated_at",
+      "synced_at",
+      "reconciled_at",
+      "status",
+    ],
     fields: [
       {
         column: "updated_at",
         uiLabel: "Updated At",
-        description: "Updated at for Property-scoped stable external reference catalog; no operational payload or ARI values.",
+        description:
+          "Updated at for Property-scoped stable external reference catalog; no operational payload or ARI values.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "datetime('now')",
@@ -3753,7 +4506,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 1,
@@ -3762,7 +4516,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 2,
@@ -3771,7 +4526,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "reference_type",
         uiLabel: "Reference Type",
-        description: "Stable allowed Mews reference class; operational types prohibited.",
+        description:
+          "Stable allowed Mews reference class; operational types prohibited.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 3,
@@ -3779,7 +4535,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "reference_id",
         uiLabel: "Reference Id",
-        description: "Stable external identifier in the specified reference class/property.",
+        description:
+          "Stable external identifier in the specified reference class/property.",
         sqlType: "TEXT",
         required: true,
         primaryKeyPosition: 4,
@@ -3787,7 +4544,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "reference_name",
         uiLabel: "Reference Name",
-        description: "Descriptive external reference name, not a commercial value.",
+        description:
+          "Descriptive external reference name, not a commercial value.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3815,21 +4573,32 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'active'",
       },
     ],
   },
-  "audit_logs": {
+  audit_logs: {
     tableName: "audit_logs",
     displayName: "Audit Logs",
-    description: "Immutable security and change audit trail capturing user, actor, and payload deltas.",
+    description:
+      "Immutable security and change audit trail capturing user, actor, and payload deltas.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id","tenant_id","actor","action","target_type","target_id","metadata_json","created_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "actor",
+      "action",
+      "target_type",
+      "target_id",
+      "metadata_json",
+      "created_at",
+    ],
     fields: [
       {
         column: "id",
@@ -3842,7 +4611,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "tenants",
@@ -3850,7 +4620,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "actor",
         uiLabel: "Actor",
-        description: "Verified administrative/service principal responsible for audit action.",
+        description:
+          "Verified administrative/service principal responsible for audit action.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3864,7 +4635,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "target_type",
         uiLabel: "Target Type",
-        description: "Target type — Append-only administrative action evidence.",
+        description:
+          "Target type — Append-only administrative action evidence.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3878,7 +4650,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "metadata_json",
         uiLabel: "Metadata Json",
-        description: "Restricted administrative audit metadata; no raw secrets or guest PII.",
+        description:
+          "Restricted administrative audit metadata; no raw secrets or guest PII.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3892,14 +4665,46 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "outlets": {
+  outlets: {
     tableName: "outlets",
     displayName: "Outlets",
-    description: "On-site food, beverage, retail, and experiential venue profiles.",
+    description:
+      "On-site food, beverage, retail, and experiential venue profiles.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id","tenant_id","location_id","name","outlet_name","short_name","slug","status","outlet_type_id","short_description","long_description","hours_of_operation","address_line_1","address_line_2","city","state","postal_code","latitude","longitude","phone","email","website","instagram","facebook","yelp","reservations_url","google_maps_url","image_media_asset_id","created_at","updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "location_id",
+      "name",
+      "outlet_name",
+      "short_name",
+      "slug",
+      "status",
+      "outlet_type_id",
+      "short_description",
+      "long_description",
+      "hours_of_operation",
+      "address_line_1",
+      "address_line_2",
+      "city",
+      "state",
+      "postal_code",
+      "latitude",
+      "longitude",
+      "phone",
+      "email",
+      "website",
+      "instagram",
+      "facebook",
+      "yelp",
+      "reservations_url",
+      "google_maps_url",
+      "image_media_asset_id",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -3912,7 +4717,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "media_assets",
@@ -3920,7 +4726,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "location_id",
         uiLabel: "Location Id",
-        description: "Owning property or optional property scope as declared by nullability.",
+        description:
+          "Owning property or optional property scope as declared by nullability.",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "locations",
@@ -3935,7 +4742,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "outlet_name",
         uiLabel: "Outlet Name",
-        description: "Outlet name — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Outlet name — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
@@ -3949,14 +4757,16 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'draft'",
@@ -3964,7 +4774,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "outlet_type_id",
         uiLabel: "Outlet Type Id",
-        description: "Reference to outlet_types.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to outlet_types.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "ref_outlet_types",
@@ -3986,42 +4797,48 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "hours_of_operation",
         uiLabel: "Hours Of Operation",
-        description: "Hours of operation — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Hours of operation — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "address_line_1",
         uiLabel: "Address Line 1",
-        description: "Address line 1 — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Address line 1 — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "address_line_2",
         uiLabel: "Address Line 2",
-        description: "Address line 2 — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Address line 2 — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "city",
         uiLabel: "City",
-        description: "City — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "City — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "state",
         uiLabel: "State",
-        description: "State — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "State — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "postal_code",
         uiLabel: "Postal Code",
-        description: "Postal code for public address or geographic center, as table context specifies.",
+        description:
+          "Postal code for public address or geographic center, as table context specifies.",
         sqlType: "TEXT",
         required: false,
       },
@@ -4042,42 +4859,48 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "phone",
         uiLabel: "Phone",
-        description: "Phone — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Phone — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "email",
         uiLabel: "Email",
-        description: "Public business contact or admin account identity only; never guest plaintext.",
+        description:
+          "Public business contact or admin account identity only; never guest plaintext.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "website",
         uiLabel: "Website",
-        description: "Website — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Website — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "instagram",
         uiLabel: "Instagram",
-        description: "Instagram — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Instagram — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "facebook",
         uiLabel: "Facebook",
-        description: "Facebook — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Facebook — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
       {
         column: "yelp",
         uiLabel: "Yelp",
-        description: "Yelp — Property dining, beverage or service outlet profile and contact information.",
+        description:
+          "Yelp — Property dining, beverage or service outlet profile and contact information.",
         sqlType: "TEXT",
         required: false,
       },
@@ -4098,7 +4921,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "image_media_asset_id",
         uiLabel: "Image Media Asset Id",
-        description: "Reference to media_assets.tenant_id;id; enforced by listed relationship(s).",
+        description:
+          "Reference to media_assets.tenant_id;id; enforced by listed relationship(s).",
         sqlType: "TEXT",
         required: false,
         relationshipTable: "media_assets",
@@ -4121,14 +4945,15 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "tenants": {
+  tenants: {
     tableName: "tenants",
     displayName: "Tenants",
-    description: "Authoritative multi-tenant boundary and global configuration root.",
+    description:
+      "Authoritative multi-tenant boundary and global configuration root.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["updated_at","id","slug","name","created_at"],
+    columns: ["updated_at", "id", "slug", "name", "created_at"],
     fields: [
       {
         column: "updated_at",
@@ -4149,7 +4974,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "slug",
         uiLabel: "Slug",
-        description: "Stable editor/URL key, scoped by the declared unique constraints.",
+        description:
+          "Stable editor/URL key, scoped by the declared unique constraints.",
         sqlType: "TEXT",
         required: true,
       },
@@ -4170,14 +4996,28 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       },
     ],
   },
-  "users": {
+  users: {
     tableName: "users",
     displayName: "Admin Users",
-    description: "Authorized administrative users, role assignments, and authentication credentials.",
+    description:
+      "Authorized administrative users, role assignments, and authentication credentials.",
     evidence: "exact_candidate_ddl",
     isLiveTable: true,
     storageTier: "d1",
-    columns: ["id","tenant_id","auth_provider","external_subject","email","display_name","role","status","is_global","last_sign_in_at","created_at","updated_at"],
+    columns: [
+      "id",
+      "tenant_id",
+      "auth_provider",
+      "external_subject",
+      "email",
+      "display_name",
+      "role",
+      "status",
+      "is_global",
+      "last_sign_in_at",
+      "created_at",
+      "updated_at",
+    ],
     fields: [
       {
         column: "id",
@@ -4190,7 +5030,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "tenant_id",
         uiLabel: "Tenant Id",
-        description: "Owning tenant; mandatory security and relationship scope.",
+        description:
+          "Owning tenant; mandatory security and relationship scope.",
         sqlType: "TEXT",
         required: true,
         relationshipTable: "tenants",
@@ -4213,7 +5054,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "email",
         uiLabel: "Email",
-        description: "Public business contact or admin account identity only; never guest plaintext.",
+        description:
+          "Public business contact or admin account identity only; never guest plaintext.",
         sqlType: "TEXT",
         required: true,
       },
@@ -4235,7 +5077,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "status",
         uiLabel: "Status",
-        description: "Lifecycle state as constrained in this table; independent of active/visibility flags.",
+        description:
+          "Lifecycle state as constrained in this table; independent of active/visibility flags.",
         sqlType: "TEXT",
         required: true,
         defaultValue: "'invited'",
@@ -4243,7 +5086,8 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
       {
         column: "is_global",
         uiLabel: "Is Global",
-        description: "Tenant-wide scope; distinct from automatic room inclusion.",
+        description:
+          "Tenant-wide scope; distinct from automatic room inclusion.",
         sqlType: "INTEGER",
         required: true,
         defaultValue: "0",
@@ -4281,16 +5125,38 @@ export const BLUEPRINT_TABLE_SCHEMAS: Record<string, TableSchemaInfo> = {
 export function getTableSchema(tableName: string): TableSchemaInfo | undefined {
   const blueprint = BLUEPRINT_TABLE_SCHEMAS[tableName];
   const live = LIVE_SCHEMA_COLUMNS[tableName];
-  if (!live) return blueprint && {...blueprint,isLiveTable:false,storageTier:"blueprint"};
-  const title = tableName.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  if (!live)
+    return (
+      blueprint && {
+        ...blueprint,
+        isLiveTable: false,
+        storageTier: "blueprint",
+      }
+    );
+  const title = tableName
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
   return {
-    tableName, displayName:blueprint?.displayName ?? title,
-    description:blueprint?.description ?? "Live D1 storage for "+title.toLowerCase()+".",
-    evidence:"immutable_migrations_0001_0008",isLiveTable:true,storageTier:"d1",
-    columns:live.map(c=>c.column),
-    fields:live.map(c=>{
-      const documented=blueprint?.fields.find(f=>f.column===c.column);
-      return {...documented, ...c,uiLabel:documented?.uiLabel ?? c.column.replace(/_/g," "),description:documented?.description ?? "Stored "+c.column.replace(/_/g," ")+".",relationshipTable:c.relationshipTable};
+    tableName,
+    displayName: blueprint?.displayName ?? title,
+    description:
+      blueprint?.description ??
+      "Live D1 storage for " + title.toLowerCase() + ".",
+    evidence: "immutable_migrations_0001_0008",
+    isLiveTable: true,
+    storageTier: "d1",
+    columns: live.map((c) => c.column),
+    fields: live.map((c) => {
+      const documented = blueprint?.fields.find((f) => f.column === c.column);
+      return {
+        ...documented,
+        ...c,
+        uiLabel: documented?.uiLabel ?? c.column.replace(/_/g, " "),
+        description:
+          documented?.description ??
+          "Stored " + c.column.replace(/_/g, " ") + ".",
+        relationshipTable: c.relationshipTable,
+      };
     }),
   };
 }
@@ -4324,19 +5190,48 @@ export function getFieldDescription(
  * Returns all registered blueprint table schemas.
  */
 export function listTableSchemas(): TableSchemaInfo[] {
-  return [...new Set([...Object.keys(BLUEPRINT_TABLE_SCHEMAS),...Object.keys(LIVE_SCHEMA_COLUMNS)])].map(name=>getTableSchema(name)!);
+  return [
+    ...new Set([
+      ...Object.keys(BLUEPRINT_TABLE_SCHEMAS),
+      ...Object.keys(LIVE_SCHEMA_COLUMNS),
+    ]),
+  ].map((name) => getTableSchema(name)!);
 }
 
 /** One shared mapping for delivered resources and blueprint-only sections. */
-const PAGE_TABLES: Readonly<Record<string,string>> = {
-  locations:"locations", "room-types":"room_types", rooms:"room_types",
-  amenities:"amenities_features", highlights:"amenities_features", benefits:"amenities_features",
-  colors:"ref_colors", fonts:"ref_fonts", "font-pairs":"ref_font_pairs", themes:"ref_themes",
-  outlets:"outlets", events:"events", "local-insights":"activities", activities:"activities", rates:"rates", "rate-cards":"rate_cards",
-  media:"media_assets", "media-library":"media_assets", "icon-library":"icons",
-  "bed-types":"ref_bed_types", "room-classes":"ref_room_classes", "review-sources":"ref_review_sources",
-  recovery:"cart_abandonments", "guest-recovery":"cart_abandonments", "booking-recovery":"cart_abandonments", messaging:"recovery_campaigns",
-  "audit-log":"audit_logs", "data-sync":"mews_reference_sync", "add-ons":"extras", upgrades:"upgrades", analytics:"analytics_daily", policies:"content_items",
+const PAGE_TABLES: Readonly<Record<string, string>> = {
+  locations: "locations",
+  "room-types": "room_types",
+  rooms: "room_types",
+  amenities: "amenities_features",
+  highlights: "amenities_features",
+  benefits: "amenities_features",
+  colors: "ref_colors",
+  fonts: "ref_fonts",
+  "font-pairs": "ref_font_pairs",
+  themes: "ref_themes",
+  outlets: "outlets",
+  events: "events",
+  "local-insights": "activities",
+  activities: "activities",
+  rates: "rates",
+  "rate-cards": "rate_cards",
+  media: "media_assets",
+  "media-library": "media_assets",
+  "icon-library": "icons",
+  "bed-types": "ref_bed_types",
+  "room-classes": "ref_room_classes",
+  "review-sources": "ref_review_sources",
+  recovery: "cart_abandonments",
+  "guest-recovery": "cart_abandonments",
+  "booking-recovery": "cart_abandonments",
+  messaging: "recovery_campaigns",
+  "audit-log": "audit_logs",
+  "data-sync": "mews_reference_sync",
+  "add-ons": "extras",
+  upgrades: "upgrades",
+  analytics: "analytics_daily",
+  policies: "content_items",
 };
 export function getSectionTable(section: string): string | undefined {
   const table = PAGE_TABLES[section];

@@ -1,10 +1,11 @@
 "use client";
 
+import { Building, Check, ChevronsUpDown, Globe, Lock } from "lucide-react";
 import * as React from "react";
-import { ChevronsUpDown, Check, Building, Globe, Lock } from "lucide-react";
-import {
-  type PropertyScope,
-} from "../../lib/blueprint-nav.ts";
+import type { PropertyScope } from "../../lib/blueprint-nav.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
+import { cn } from "../../lib/utils.ts";
+import { Button } from "./button.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,9 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./dropdown-menu.tsx";
-import { Button } from "./button.tsx";
-import { useAdminProperty } from "../../lib/property-context.tsx";
-import { cn } from "../../lib/utils.ts";
 
 export interface PropertySelectorProps {
   currentPropertyId?: string;
@@ -40,7 +38,9 @@ export function PropertySelector({
     propertyCtx.authorizedPropertyId !== "all";
 
   const isSwitchingDisabled =
-    Boolean(disabled) || !propertyCtx.isSwitchingDelivered || isLockedToProperty;
+    Boolean(disabled) ||
+    !propertyCtx.isSwitchingDelivered ||
+    isLockedToProperty;
 
   const activeDisabledReason =
     disabledReason ||
@@ -49,7 +49,8 @@ export function PropertySelector({
       : "Tenant switching locked to authorized property (COW-144)");
 
   const currentProperty =
-    propertyCtx.properties.find((p) => p.id === activeId) ?? propertyCtx.currentProperty;
+    propertyCtx.properties.find((p) => p.id === activeId) ??
+    propertyCtx.currentProperty;
 
   const handleSelect = (property: PropertyScope) => {
     if (isSwitchingDisabled) return;
@@ -99,13 +100,8 @@ export function PropertySelector({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        {triggerButton}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        className="w-[240px] p-1.5"
-      >
+      <DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-[240px] p-1.5">
         <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
           Property Scope
         </DropdownMenuLabel>
@@ -134,7 +130,9 @@ export function PropertySelector({
                   </span>
                 </div>
               </div>
-              {isSelected && <Check className="h-4 w-4 shrink-0 text-primary" />}
+              {isSelected && (
+                <Check className="h-4 w-4 shrink-0 text-primary" />
+              )}
             </DropdownMenuItem>
           );
         })}

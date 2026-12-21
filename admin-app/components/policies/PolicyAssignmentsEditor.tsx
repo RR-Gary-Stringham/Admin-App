@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { Button } from "@components/ui/button";
 import { HumanSelect } from "@components/ui/human-select.tsx";
-import { AlertCircle, CheckCircle2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Input } from "@components/ui/input.tsx";
-
+import {
+  AlertCircle,
+  CheckCircle2,
+  Plus,
+  RefreshCw,
+  Trash2,
+} from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import type { DashboardApi } from "../../../src/dashboard/api.ts";
 
 export interface PolicyAssignmentItem {
   id: string;
@@ -109,8 +114,13 @@ export function PolicyAssignmentsEditor({
     setError(null);
     try {
       const [assignments, policies] = await Promise.all([
-        api.get<{ items?: PolicyAssignmentItem[]; inherited?: PolicyAssignmentItem[] }>(path),
-        api.get<{ items?: PolicyLookupItem[] }>(`/api/admin/policies?type=${POLICY_TYPE[targetType]}`),
+        api.get<{
+          items?: PolicyAssignmentItem[];
+          inherited?: PolicyAssignmentItem[];
+        }>(path),
+        api.get<{ items?: PolicyLookupItem[] }>(
+          `/api/admin/policies?type=${POLICY_TYPE[targetType]}`,
+        ),
       ]);
       setItems(assignments.items ?? []);
       setInherited(assignments.inherited ?? []);
@@ -122,29 +132,40 @@ export function PolicyAssignmentsEditor({
     }
   }, [api, path, targetId, targetType]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const available = useMemo(
-    () => definitions.filter((definition) => !items.some((item) => item.policyId === definition.id)),
+    () =>
+      definitions.filter(
+        (definition) => !items.some((item) => item.policyId === definition.id),
+      ),
     [definitions, items],
   );
 
-  const save = useCallback(async (next: PolicyAssignmentItem[]) => {
-    setSaving(true);
-    setError(null);
-    setFeedback(null);
-    try {
-      const result = await api.put<{ items?: PolicyAssignmentItem[]; inherited?: PolicyAssignmentItem[] }>(path, { items: next.map(assignmentBody) });
-      setItems(result.items ?? []);
-      setInherited(result.inherited ?? []);
-      setFeedback("Assignments saved.");
-      onChanged?.();
-    } catch (cause: any) {
-      setError(cause?.message ?? "Unable to save policy assignments.");
-    } finally {
-      setSaving(false);
-    }
-  }, [api, path, onChanged]);
+  const save = useCallback(
+    async (next: PolicyAssignmentItem[]) => {
+      setSaving(true);
+      setError(null);
+      setFeedback(null);
+      try {
+        const result = await api.put<{
+          items?: PolicyAssignmentItem[];
+          inherited?: PolicyAssignmentItem[];
+        }>(path, { items: next.map(assignmentBody) });
+        setItems(result.items ?? []);
+        setInherited(result.inherited ?? []);
+        setFeedback("Assignments saved.");
+        onChanged?.();
+      } catch (cause: any) {
+        setError(cause?.message ?? "Unable to save policy assignments.");
+      } finally {
+        setSaving(false);
+      }
+    },
+    [api, path, onChanged],
+  );
 
   const add = async () => {
     if (!selectedPolicy) return;
@@ -162,8 +183,14 @@ export function PolicyAssignmentsEditor({
         memberOnly: 0,
         displayOrder: Number(order) || items.length,
         overridePriority: Number(priority) || 0,
-        bookingStartDate: null, bookingStartTime: null, bookingEndDate: null, bookingEndTime: null,
-        stayStartDate: null, stayStartTime: null, stayEndDate: null, stayEndTime: null,
+        bookingStartDate: null,
+        bookingStartTime: null,
+        bookingEndDate: null,
+        bookingEndTime: null,
+        stayStartDate: null,
+        stayStartTime: null,
+        stayEndDate: null,
+        stayEndTime: null,
       },
     ];
     await save(next);
@@ -182,11 +209,17 @@ export function PolicyAssignmentsEditor({
     if (index < 0 || target < 0 || target >= items.length) return;
     const next = [...items];
     [next[index], next[target]] = [next[target], next[index]];
-    await save(next.map((item, position) => ({ ...item, displayOrder: position })));
+    await save(
+      next.map((item, position) => ({ ...item, displayOrder: position })),
+    );
   };
 
   const updatePriority = async (policyId: string, value: string) => {
-    const next = items.map((item) => item.policyId === policyId ? { ...item, overridePriority: Number(value) || 0 } : item);
+    const next = items.map((item) =>
+      item.policyId === policyId
+        ? { ...item, overridePriority: Number(value) || 0 }
+        : item,
+    );
     await save(next);
   };
 
@@ -196,27 +229,42 @@ export function PolicyAssignmentsEditor({
         <div>
           <h2 className="text-sm font-semibold">Policy assignments</h2>
           <p className="text-xs text-muted-foreground">
-            {targetLabel ? `${targetLabel} · ` : ""}Priority decides which policy wins when windows overlap.
+            {targetLabel ? `${targetLabel} · ` : ""}Priority decides which
+            policy wins when windows overlap.
           </p>
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={() => void load()} disabled={loading || saving}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void load()}
+          disabled={loading || saving}
+        >
           <RefreshCw className="mr-1 h-3.5 w-3.5" /> Refresh
         </Button>
       </div>
 
       {error ? (
-        <p role="alert" className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+        <p
+          role="alert"
+          className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+        >
           <AlertCircle className="h-4 w-4" /> {error}
         </p>
       ) : null}
       {feedback ? (
-        <p role="status" className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-xs">
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-xs"
+        >
           <CheckCircle2 className="h-4 w-4 text-emerald-600" /> {feedback}
         </p>
       ) : null}
 
       {loading ? (
-        <p role="status" className="text-xs text-muted-foreground">Loading assignments…</p>
+        <p role="status" className="text-xs text-muted-foreground">
+          Loading assignments…
+        </p>
       ) : items.length === 0 ? (
         <p className="rounded-md border border-dashed border-border px-3 py-4 text-xs text-muted-foreground">
           No policies are assigned at this level.
@@ -224,19 +272,31 @@ export function PolicyAssignmentsEditor({
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
           {items.map((item) => (
-            <li key={item.policyId} className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
-              <span className="min-w-40 flex-1 font-medium">{item.policyName ?? item.policy_name ?? item.policyId}</span>
+            <li
+              key={item.policyId}
+              className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs"
+            >
+              <span className="min-w-40 flex-1 font-medium">
+                {item.policyName ?? item.policy_name ?? item.policyId}
+              </span>
               <label className="flex items-center gap-1 text-muted-foreground">
                 Order
                 <Input
                   className="w-14"
-                  type="number" min={0}
+                  type="number"
+                  min={0}
                   defaultValue={item.displayOrder}
                   disabled={!canEdit || saving}
                   onBlur={(event) => {
                     const value = Number(event.target.value) || 0;
                     if (value !== item.displayOrder) {
-                      void save(items.map((row) => row.policyId === item.policyId ? { ...row, displayOrder: value } : row));
+                      void save(
+                        items.map((row) =>
+                          row.policyId === item.policyId
+                            ? { ...row, displayOrder: value }
+                            : row,
+                        ),
+                      );
                     }
                   }}
                 />
@@ -245,23 +305,56 @@ export function PolicyAssignmentsEditor({
                 Priority
                 <Input
                   className="w-14"
-                  type="number" min={0}
+                  type="number"
+                  min={0}
                   defaultValue={item.overridePriority}
                   disabled={!canEdit || saving}
                   onBlur={(event) => {
                     const value = Number(event.target.value) || 0;
-                    if (value !== item.overridePriority) void updatePriority(item.policyId, String(value));
+                    if (value !== item.overridePriority)
+                      void updatePriority(item.policyId, String(value));
                   }}
                 />
               </label>
-              <span className={`rounded-full px-2 py-0.5 ${item.enabled === 1 ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"}`}>
+              <span
+                className={`rounded-full px-2 py-0.5 ${item.enabled === 1 ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"}`}
+              >
                 {item.enabled === 1 ? "Enabled" : "Disabled"}
               </span>
-              {item.memberOnly === 1 ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">Members</span> : null}
+              {item.memberOnly === 1 ? (
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">
+                  Members
+                </span>
+              ) : null}
               <div className="flex items-center gap-1">
-                <Button type="button" variant="ghost" size="sm" disabled={!canEdit || saving} onClick={() => void move(item.policyId, -1)} aria-label={`Move ${item.policyName ?? item.policyId} up`}>↑</Button>
-                <Button type="button" variant="ghost" size="sm" disabled={!canEdit || saving} onClick={() => void move(item.policyId, 1)} aria-label={`Move ${item.policyName ?? item.policyId} down`}>↓</Button>
-                <Button type="button" variant="ghost" size="sm" disabled={!canEdit || saving} onClick={() => void remove(item.policyId)} aria-label={`Remove ${item.policyName ?? item.policyId}`}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={!canEdit || saving}
+                  onClick={() => void move(item.policyId, -1)}
+                  aria-label={`Move ${item.policyName ?? item.policyId} up`}
+                >
+                  ↑
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={!canEdit || saving}
+                  onClick={() => void move(item.policyId, 1)}
+                  aria-label={`Move ${item.policyName ?? item.policyId} down`}
+                >
+                  ↓
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={!canEdit || saving}
+                  onClick={() => void remove(item.policyId)}
+                  aria-label={`Remove ${item.policyName ?? item.policyId}`}
+                >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -272,11 +365,17 @@ export function PolicyAssignmentsEditor({
 
       {inherited.length ? (
         <div className="rounded-md border border-dashed border-border p-3">
-          <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Inherited context (read-only)</p>
+          <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            Inherited context (read-only)
+          </p>
           <ul className="flex flex-wrap gap-1.5">
             {inherited.map((item) => (
-              <li key={`${item.targetType}:${item.policyId}`} className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                {item.policyName ?? item.policy_name ?? item.policyId} · {item.targetType} · priority {item.overridePriority}
+              <li
+                key={`${item.targetType}:${item.policyId}`}
+                className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+              >
+                {item.policyName ?? item.policy_name ?? item.policyId} ·{" "}
+                {item.targetType} · priority {item.overridePriority}
               </li>
             ))}
           </ul>
@@ -290,20 +389,40 @@ export function PolicyAssignmentsEditor({
             <HumanSelect
               value={selectedPolicy}
               onChange={(event) => setSelectedPolicy(event.target.value)}
-              options={available.map((definition) => ({ value: definition.id, label: definition.name }))}
+              options={available.map((definition) => ({
+                value: definition.id,
+                label: definition.name,
+              }))}
               placeholder="Select a definition…"
               disabled={saving || available.length === 0}
             />
           </label>
           <label className="flex w-20 flex-col gap-1 text-xs">
             <span className="font-medium">Priority</span>
-            <Input  type="number" min={0} value={priority} onChange={(event) => setPriority(event.target.value)} disabled={saving} />
+            <Input
+              type="number"
+              min={0}
+              value={priority}
+              onChange={(event) => setPriority(event.target.value)}
+              disabled={saving}
+            />
           </label>
           <label className="flex w-20 flex-col gap-1 text-xs">
             <span className="font-medium">Order</span>
-            <Input  type="number" min={0} value={order} onChange={(event) => setOrder(event.target.value)} disabled={saving} />
+            <Input
+              type="number"
+              min={0}
+              value={order}
+              onChange={(event) => setOrder(event.target.value)}
+              disabled={saving}
+            />
           </label>
-          <Button type="button" size="sm" onClick={() => void add()} disabled={!selectedPolicy || saving}>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => void add()}
+            disabled={!selectedPolicy || saving}
+          >
             <Plus className="mr-1 h-3.5 w-3.5" /> Assign
           </Button>
         </div>

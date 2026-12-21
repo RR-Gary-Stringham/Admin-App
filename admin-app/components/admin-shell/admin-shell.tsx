@@ -1,11 +1,5 @@
 "use client";
 
-import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ChevronsUpDown, Check, Menu } from "lucide-react";
-import { AdminSidebar } from "./sidebar.tsx";
-import { PropertySelector } from "@components/ui/property-selector.tsx";
 import { Button } from "@components/ui/button";
 import {
   DropdownMenu,
@@ -15,9 +9,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@components/ui/dropdown-menu.tsx";
-import { type PropertyScope } from "../../lib/blueprint-nav.ts";
+import { PropertySelector } from "@components/ui/property-selector.tsx";
+import { Check, ChevronsUpDown, Menu } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import * as React from "react";
+import type { PropertyScope } from "../../lib/blueprint-nav.ts";
 import { AdminPropertyProvider } from "../../lib/property-context.tsx";
 import { cn } from "../../lib/utils.ts";
+import { AdminSidebar } from "./sidebar.tsx";
 
 export interface TenantOption {
   id: string;
@@ -53,7 +53,8 @@ function getUserInitials(nameOrEmail: string): string {
     return local.slice(0, 2).toUpperCase() || "UC";
   }
   const words = cleaned.split(/\s+/).filter(Boolean);
-  if (words.length >= 2) return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
+  if (words.length >= 2)
+    return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
   return cleaned.slice(0, 2).toUpperCase();
 }
 
@@ -79,6 +80,7 @@ function UserAvatar({
   const initials = getUserInitials(label);
   return (
     <span
+      role="img"
       className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/40 bg-card text-xs font-semibold text-foreground"
       title={label}
       aria-label={label}
@@ -114,19 +116,24 @@ export function AdminShell({
   className,
 }: AdminShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
-  const [activeTenantId, setActiveTenantId] = React.useState(tenantId ?? tenants[0]?.id ?? "urban-cowboy");
+  const [activeTenantId, setActiveTenantId] = React.useState(
+    tenantId ?? tenants[0]?.id ?? "urban-cowboy",
+  );
   const menuTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
   const isHomeRoute = pathname === "/";
 
   const activeTenant = tenants.find((t) => t.id === activeTenantId);
-  const tenantName = activeTenant?.name ?? formatTenantLabel(activeTenantId || tenantId);
+  const tenantName =
+    activeTenant?.name ?? formatTenantLabel(activeTenantId || tenantId);
   const canSwitchTenants =
     (systemRole === "system_admin" || systemRole === "system_support") &&
     tenants.length > 1;
 
   React.useEffect(() => {
-    setMobileNavOpen(false);
+    if (pathname) {
+      setMobileNavOpen(false);
+    }
   }, [pathname]);
 
   React.useEffect(() => {
@@ -143,7 +150,9 @@ export function AdminShell({
       isSwitchingDelivered={isSwitchingDelivered}
       onPropertyChange={onPropertyChange}
     >
-      <div className={cn("min-h-screen bg-background text-foreground", className)}>
+      <div
+        className={cn("min-h-screen bg-background text-foreground", className)}
+      >
         <a
           href="#admin-main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md"
@@ -226,10 +235,16 @@ export function AdminShell({
                           className="flex h-9 items-center gap-2 px-2.5 text-sm font-semibold text-foreground"
                         >
                           <span className="truncate">{tenantName}</span>
-                          <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden="true" />
+                          <ChevronsUpDown
+                            className="h-3.5 w-3.5 shrink-0 opacity-50"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="start" className="w-[220px] p-1.5">
+                      <DropdownMenuContent
+                        align="start"
+                        className="w-[220px] p-1.5"
+                      >
                         <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
                           Tenant
                         </DropdownMenuLabel>
@@ -245,11 +260,17 @@ export function AdminShell({
                               }}
                               className={cn(
                                 "flex cursor-pointer items-center justify-between gap-2 px-2 py-2 text-xs",
-                                selected && "bg-accent font-medium text-accent-foreground",
+                                selected &&
+                                  "bg-accent font-medium text-accent-foreground",
                               )}
                             >
                               <span className="truncate">{tenant.name}</span>
-                              {selected && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
+                              {selected && (
+                                <Check
+                                  className="h-4 w-4 shrink-0 text-primary"
+                                  aria-hidden="true"
+                                />
+                              )}
                             </DropdownMenuItem>
                           );
                         })}

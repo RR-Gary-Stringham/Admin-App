@@ -1,42 +1,54 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import Link from "next/link";
-import {
-  LayoutGrid,
-  Tag,
-  Palette,
-  Sparkles,
-  Layers,
-  Image as ImageIcon,
-  Plus,
-  Edit2,
-  Trash2,
-  RefreshCw,
-  ExternalLink,
-  ShieldAlert,
-  CheckCircle2,
-  AlertCircle,
-  Upload,
-  Info,
-} from "lucide-react";
-import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
-import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@components/ui/card.tsx";
 import { Button } from "@components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@components/ui/tabs.tsx";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@components/ui/card.tsx";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@components/ui/dialog.tsx";
 import { Input } from "@components/ui/input.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@components/ui/tabs.tsx";
 import { Textarea } from "@components/ui/textarea.tsx";
-
+import {
+  AlertCircle,
+  CheckCircle2,
+  Edit2,
+  ExternalLink,
+  Image as ImageIcon,
+  Info,
+  Layers,
+  LayoutGrid,
+  Palette,
+  Plus,
+  RefreshCw,
+  ShieldAlert,
+  Sparkles,
+  Tag,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import Link from "next/link";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAdminProperty } from "../../lib/property-context.tsx";
+import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
 
 export interface RateItem {
   id: string;
@@ -106,7 +118,9 @@ export function RateCardsPanel() {
   // Data
   const [cards, setCards] = useState<RateCardItem[]>([]);
   const [rates, setRates] = useState<RateItem[]>([]);
-  const [overlayPositions, setOverlayPositions] = useState<OverlayPositionLookup[]>([]);
+  const [overlayPositions, setOverlayPositions] = useState<
+    OverlayPositionLookup[]
+  >([]);
   const [themes, setThemes] = useState<ThemeLookup[]>([]);
 
   // Search filters
@@ -117,11 +131,16 @@ export function RateCardsPanel() {
   const [isCardDialogOpen, setIsCardDialogOpen] = useState(false);
   const [cardFormRateId, setCardFormRateId] = useState("");
   const [cardFormThemeId, setCardFormThemeId] = useState("");
-  const [cardFormDesktopPos, setCardFormDesktopPos] = useState<"low" | "normal" | "high">("normal");
-  const [cardFormMobilePos, setCardFormMobilePos] = useState<"low" | "normal" | "high">("high");
+  const [cardFormDesktopPos, setCardFormDesktopPos] = useState<
+    "low" | "normal" | "high"
+  >("normal");
+  const [cardFormMobilePos, setCardFormMobilePos] = useState<
+    "low" | "normal" | "high"
+  >("high");
   const [cardFormFullCardPath, setCardFormFullCardPath] = useState("");
   const [cardFormCompactCardPath, setCardFormCompactCardPath] = useState("");
-  const [cardFormHorizontalCardPath, setCardFormHorizontalCardPath] = useState("");
+  const [cardFormHorizontalCardPath, setCardFormHorizontalCardPath] =
+    useState("");
   const [cardFormDefaultCard, setCardFormDefaultCard] = useState(false);
   const [cardFormDefaultTheme, setCardFormDefaultTheme] = useState(false);
   const [isSavingCard, setIsSavingCard] = useState(false);
@@ -131,7 +150,9 @@ export function RateCardsPanel() {
   const [rateFormId, setRateFormId] = useState<string | null>(null);
   const [rateFormName, setRateFormName] = useState("");
   const [rateFormProductId, setRateFormProductId] = useState("");
-  const [rateFormStatus, setRateFormStatus] = useState<"active" | "published" | "draft" | "archived">("published");
+  const [rateFormStatus, setRateFormStatus] = useState<
+    "active" | "published" | "draft" | "archived"
+  >("published");
   const [rateFormMemberOnly, setRateFormMemberOnly] = useState(false);
   const [rateFormEyebrow, setRateFormEyebrow] = useState("");
   const [rateFormHeadline, setRateFormHeadline] = useState("");
@@ -141,7 +162,9 @@ export function RateCardsPanel() {
   const [isSavingRate, setIsSavingRate] = useState(false);
 
   // File upload state
-  const [uploadSlot, setUploadSlot] = useState<"full" | "compact" | "horizontal">("full");
+  const [uploadSlot, setUploadSlot] = useState<
+    "full" | "compact" | "horizontal"
+  >("full");
   const [isUploading, setIsUploading] = useState(false);
 
   const showNotification = (msg: string) => {
@@ -153,14 +176,25 @@ export function RateCardsPanel() {
     setLoading(true);
     setError(null);
     try {
-      const locationParam = currentProperty && !currentProperty.isPortfolio && currentProperty.id
-        ? `?locationId=${encodeURIComponent(currentProperty.id)}`
-        : "";
+      const locationParam =
+        currentProperty && !currentProperty.isPortfolio && currentProperty.id
+          ? `?locationId=${encodeURIComponent(currentProperty.id)}`
+          : "";
 
       const [lookupsRes, cardsRes, ratesRes] = await Promise.all([
-        fetch("/api/admin/rate-cards/lookups").then((r) => r.json() as Promise<{ overlayPositions?: OverlayPositionLookup[]; themes?: ThemeLookup[] }>),
-        fetch(`/api/admin/rate-cards${locationParam}`).then((r) => r.json() as Promise<{ items?: RateCardItem[] }>),
-        fetch(`/api/admin/rates${locationParam}`).then((r) => r.json() as Promise<{ items?: RateItem[] }>),
+        fetch("/api/admin/rate-cards/lookups").then(
+          (r) =>
+            r.json() as Promise<{
+              overlayPositions?: OverlayPositionLookup[];
+              themes?: ThemeLookup[];
+            }>,
+        ),
+        fetch(`/api/admin/rate-cards${locationParam}`).then(
+          (r) => r.json() as Promise<{ items?: RateCardItem[] }>,
+        ),
+        fetch(`/api/admin/rates${locationParam}`).then(
+          (r) => r.json() as Promise<{ items?: RateItem[] }>,
+        ),
       ]);
 
       if (lookupsRes) {
@@ -174,7 +208,9 @@ export function RateCardsPanel() {
         setRates(ratesRes.items);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load rate cards data");
+      setError(
+        err instanceof Error ? err.message : "Failed to load rate cards data",
+      );
     } finally {
       setLoading(false);
     }
@@ -221,7 +257,9 @@ export function RateCardsPanel() {
   const handleSaveCard = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rateCardsEnabled) {
-      setError("Cannot save rate card: Configurable Rate Cards is disabled in Engine Options.");
+      setError(
+        "Cannot save rate card: Configurable Rate Cards is disabled in Engine Options.",
+      );
       return;
     }
     if (!cardFormRateId) {
@@ -236,24 +274,31 @@ export function RateCardsPanel() {
     setIsSavingCard(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/rate-cards/${encodeURIComponent(cardFormRateId)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          theme_id: cardFormThemeId,
-          desktop_overlay_position_code: cardFormDesktopPos,
-          mobile_overlay_position_code: cardFormMobilePos,
-          full_card_path: cardFormFullCardPath.trim() || null,
-          compact_card_path: cardFormCompactCardPath.trim() || null,
-          horizontal_card_path: cardFormHorizontalCardPath.trim() || null,
-          default_card: cardFormDefaultCard ? 1 : 0,
-          is_default_theme: cardFormDefaultTheme ? 1 : 0,
-        }),
-      });
+      const res = await fetch(
+        `/api/admin/rate-cards/${encodeURIComponent(cardFormRateId)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            theme_id: cardFormThemeId,
+            desktop_overlay_position_code: cardFormDesktopPos,
+            mobile_overlay_position_code: cardFormMobilePos,
+            full_card_path: cardFormFullCardPath.trim() || null,
+            compact_card_path: cardFormCompactCardPath.trim() || null,
+            horizontal_card_path: cardFormHorizontalCardPath.trim() || null,
+            default_card: cardFormDefaultCard ? 1 : 0,
+            is_default_theme: cardFormDefaultTheme ? 1 : 0,
+          }),
+        },
+      );
 
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { message?: string };
-        throw new Error(data.message || `Failed to save rate card (${res.status})`);
+        const data = (await res.json().catch(() => ({}))) as {
+          message?: string;
+        };
+        throw new Error(
+          data.message || `Failed to save rate card (${res.status})`,
+        );
       }
 
       showNotification("Rate card saved successfully.");
@@ -269,22 +314,37 @@ export function RateCardsPanel() {
   // Delete Rate Card (Presentation Only)
   const handleDeleteCard = async (card: RateCardItem) => {
     if (!rateCardsEnabled) {
-      setError("Cannot delete rate card: Configurable Rate Cards is disabled in Engine Options.");
+      setError(
+        "Cannot delete rate card: Configurable Rate Cards is disabled in Engine Options.",
+      );
       return;
     }
-    if (!confirm(`Remove card presentation for "${card.rate_name}"? The underlying commercial rate and Mews product ID will be preserved.`)) {
+    if (
+      !confirm(
+        `Remove card presentation for "${card.rate_name}"? The underlying commercial rate and Mews product ID will be preserved.`,
+      )
+    ) {
       return;
     }
 
     try {
-      const res = await fetch(`/api/admin/rate-cards/${encodeURIComponent(card.rate_id)}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `/api/admin/rate-cards/${encodeURIComponent(card.rate_id)}`,
+        {
+          method: "DELETE",
+        },
+      );
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { message?: string };
-        throw new Error(data.message || `Failed to delete rate card (${res.status})`);
+        const data = (await res.json().catch(() => ({}))) as {
+          message?: string;
+        };
+        throw new Error(
+          data.message || `Failed to delete rate card (${res.status})`,
+        );
       }
-      showNotification("Rate card presentation removed. Commercial rate preserved.");
+      showNotification(
+        "Rate card presentation removed. Commercial rate preserved.",
+      );
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error deleting rate card");
@@ -344,10 +404,15 @@ export function RateCardsPanel() {
         description: rateFormDescription.trim() || null,
         long_description: rateFormLongDescription.trim() || null,
         cta_label: rateFormCtaLabel.trim() || null,
-        location_id: currentProperty && !currentProperty.isPortfolio ? currentProperty.id : null,
+        location_id:
+          currentProperty && !currentProperty.isPortfolio
+            ? currentProperty.id
+            : null,
       };
 
-      const url = rateFormId ? `/api/admin/rates/${encodeURIComponent(rateFormId)}` : "/api/admin/rates";
+      const url = rateFormId
+        ? `/api/admin/rates/${encodeURIComponent(rateFormId)}`
+        : "/api/admin/rates";
       const method = rateFormId ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -357,11 +422,15 @@ export function RateCardsPanel() {
       });
 
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { message?: string };
+        const data = (await res.json().catch(() => ({}))) as {
+          message?: string;
+        };
         throw new Error(data.message || `Failed to save rate (${res.status})`);
       }
 
-      showNotification(`Commercial rate ${rateFormId ? "updated" : "created"} successfully.`);
+      showNotification(
+        `Commercial rate ${rateFormId ? "updated" : "created"} successfully.`,
+      );
       setIsRateDialogOpen(false);
       await loadData();
     } catch (err) {
@@ -373,17 +442,28 @@ export function RateCardsPanel() {
 
   // Delete Rate
   const handleDeleteRate = async (rate: RateItem) => {
-    if (!confirm(`Delete commercial rate "${rate.name}"? This will also remove any associated merchandising card.`)) {
+    if (
+      !confirm(
+        `Delete commercial rate "${rate.name}"? This will also remove any associated merchandising card.`,
+      )
+    ) {
       return;
     }
 
     try {
-      const res = await fetch(`/api/admin/rates/${encodeURIComponent(rate.id)}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `/api/admin/rates/${encodeURIComponent(rate.id)}`,
+        {
+          method: "DELETE",
+        },
+      );
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { message?: string };
-        throw new Error(data.message || `Failed to delete rate (${res.status})`);
+        const data = (await res.json().catch(() => ({}))) as {
+          message?: string;
+        };
+        throw new Error(
+          data.message || `Failed to delete rate (${res.status})`,
+        );
       }
       showNotification("Commercial rate deleted successfully.");
       await loadData();
@@ -406,13 +486,18 @@ export function RateCardsPanel() {
       formData.append("file", file);
       formData.append("slot", uploadSlot);
 
-      const res = await fetch(`/api/admin/rate-cards/artwork/${encodeURIComponent(cardFormRateId)}`, {
-        method: "POST",
-        body: formData,
-      });
+      const res = await fetch(
+        `/api/admin/rate-cards/artwork/${encodeURIComponent(cardFormRateId)}`,
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
 
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { message?: string };
+        const data = (await res.json().catch(() => ({}))) as {
+          message?: string;
+        };
         throw new Error(data.message || `Upload failed (${res.status})`);
       }
 
@@ -441,7 +526,7 @@ export function RateCardsPanel() {
         c.rate_name?.toLowerCase().includes(q) ||
         c.theme_name?.toLowerCase().includes(q) ||
         c.rate_product_id?.toLowerCase().includes(q) ||
-        c.headline?.toLowerCase().includes(q)
+        c.headline?.toLowerCase().includes(q),
     );
   }, [cards, cardSearch]);
 
@@ -452,7 +537,7 @@ export function RateCardsPanel() {
       (r) =>
         r.name?.toLowerCase().includes(q) ||
         r.rate_product_id?.toLowerCase().includes(q) ||
-        r.headline?.toLowerCase().includes(q)
+        r.headline?.toLowerCase().includes(q),
     );
   }, [rates, rateSearch]);
 
@@ -472,9 +557,13 @@ export function RateCardsPanel() {
                 Configurable Rate Cards Disabled (Preserved in D1)
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                The <code className="font-mono text-[11px]">booking.configurable_rate_cards</code> flag is OFF.
-                Rate card merchandising assignments and guest display are inactive. All catalog
-                records in D1 are preserved without data loss. Enable in Engine Options to activate.
+                The{" "}
+                <code className="font-mono text-[11px]">
+                  booking.configurable_rate_cards
+                </code>{" "}
+                flag is OFF. Rate card merchandising assignments and guest
+                display are inactive. All catalog records in D1 are preserved
+                without data loss. Enable in Engine Options to activate.
               </p>
             </div>
           </div>
@@ -486,16 +575,26 @@ export function RateCardsPanel() {
 
       {/* Notifications */}
       {error && (
-        <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-600 dark:text-red-400">
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-600 dark:text-red-400"
+        >
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span className="flex-1">{error}</span>
-          <button type="button" onClick={() => setError(null)} className="text-xs font-semibold underline">
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-xs font-semibold underline"
+          >
             Dismiss
           </button>
         </div>
       )}
       {successMsg && (
-        <div role="status" className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400">
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400"
+        >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
@@ -505,7 +604,9 @@ export function RateCardsPanel() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Configured Cards</CardDescription>
+            <CardDescription className="text-xs">
+              Configured Cards
+            </CardDescription>
             <CardTitle className="text-2xl font-bold flex items-center gap-1.5">
               <LayoutGrid className="h-5 w-5 text-primary" />
               {cards.length}
@@ -518,7 +619,9 @@ export function RateCardsPanel() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Commercial Rates</CardDescription>
+            <CardDescription className="text-xs">
+              Commercial Rates
+            </CardDescription>
             <CardTitle className="text-2xl font-bold flex items-center gap-1.5">
               <Tag className="h-5 w-5 text-primary" />
               {rates.length}
@@ -531,7 +634,9 @@ export function RateCardsPanel() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Themes Available</CardDescription>
+            <CardDescription className="text-xs">
+              Themes Available
+            </CardDescription>
             <CardTitle className="text-2xl font-bold flex items-center gap-1.5">
               <Palette className="h-5 w-5 text-primary" />
               {themes.length}
@@ -544,9 +649,13 @@ export function RateCardsPanel() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Feature Flag Status</CardDescription>
+            <CardDescription className="text-xs">
+              Feature Flag Status
+            </CardDescription>
             <CardTitle className="text-base font-bold flex items-center gap-1.5">
-              <span className={`h-2.5 w-2.5 rounded-full ${rateCardsEnabled ? "bg-emerald-500" : "bg-amber-500"}`} />
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${rateCardsEnabled ? "bg-emerald-500" : "bg-amber-500"}`}
+              />
               {rateCardsEnabled ? "Active (Serving D1)" : "Disabled (Off)"}
             </CardTitle>
           </CardHeader>
@@ -557,7 +666,10 @@ export function RateCardsPanel() {
       </div>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as "cards" | "rates")}>
+      <Tabs
+        value={activeTab}
+        onValueChange={(val) => setActiveTab(val as "cards" | "rates")}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <TabsList className="grid w-full max-w-xs grid-cols-2">
             <TabsTrigger value="cards" className="text-xs sm:text-sm">
@@ -569,8 +681,15 @@ export function RateCardsPanel() {
           </TabsList>
 
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={loadData} disabled={loading}>
-              <RefreshCw className={`mr-1 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={loadData}
+              disabled={loading}
+            >
+              <RefreshCw
+                className={`mr-1 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+              />
               Refresh
             </Button>
             {activeTab === "rates" && (
@@ -600,7 +719,9 @@ export function RateCardsPanel() {
           {filteredCards.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-8 text-center">
               <LayoutGrid className="h-8 w-8 text-muted-foreground" />
-              <h3 className="mt-2 text-sm font-semibold text-foreground">No rate cards found</h3>
+              <h3 className="mt-2 text-sm font-semibold text-foreground">
+                No rate cards found
+              </h3>
               <p className="mt-1 text-xs text-muted-foreground max-w-sm">
                 {cardSearch
                   ? "No rate cards match your search criteria."
@@ -620,7 +741,10 @@ export function RateCardsPanel() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredCards.map((card) => (
-                <Card key={card.rate_id} className="flex flex-col justify-between">
+                <Card
+                  key={card.rate_id}
+                  className="flex flex-col justify-between"
+                >
                   <CardHeader className="pb-3">
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <div className="flex items-center gap-1.5">
@@ -655,19 +779,25 @@ export function RateCardsPanel() {
                   <CardContent className="space-y-2 text-xs">
                     <div className="rounded-md border border-border/60 bg-muted/20 p-2 space-y-1 font-mono text-[11px]">
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Desktop Overlay:</span>
+                        <span className="text-muted-foreground">
+                          Desktop Overlay:
+                        </span>
                         <span className="capitalize font-semibold text-foreground">
                           {card.desktop_overlay_position_code}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Mobile Overlay:</span>
+                        <span className="text-muted-foreground">
+                          Mobile Overlay:
+                        </span>
                         <span className="capitalize font-semibold text-foreground">
                           {card.mobile_overlay_position_code}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Artwork Slots:</span>
+                        <span className="text-muted-foreground">
+                          Artwork Slots:
+                        </span>
                         <span className="text-foreground">
                           {[
                             card.full_card_path ? "Full" : null,
@@ -719,7 +849,8 @@ export function RateCardsPanel() {
               className="w-64"
             />
             <p className="text-xs text-muted-foreground">
-              Commercial rates own Mews rate product authority and commercial identity.
+              Commercial rates own Mews rate product authority and commercial
+              identity.
             </p>
           </div>
 
@@ -739,7 +870,10 @@ export function RateCardsPanel() {
                 <tbody className="divide-y divide-border/60">
                   {filteredRates.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="p-4 text-center text-muted-foreground">
+                      <td
+                        colSpan={6}
+                        className="p-4 text-center text-muted-foreground"
+                      >
                         No commercial rates found.
                       </td>
                     </tr>
@@ -769,7 +903,8 @@ export function RateCardsPanel() {
                           <td className="p-3">
                             <span
                               className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${
-                                rate.status === "active" || rate.status === "published"
+                                rate.status === "active" ||
+                                rate.status === "published"
                                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                                   : "bg-muted text-muted-foreground"
                               }`}
@@ -838,7 +973,8 @@ export function RateCardsPanel() {
             <DialogHeader>
               <DialogTitle>Configure Rate Card Presentation</DialogTitle>
               <DialogDescription>
-                Assign theme styling, overlay positioning, and artwork paths to the commercial rate.
+                Assign theme styling, overlay positioning, and artwork paths to
+                the commercial rate.
               </DialogDescription>
             </DialogHeader>
 
@@ -891,7 +1027,11 @@ export function RateCardsPanel() {
                   </label>
                   <NativeSelect
                     value={cardFormDesktopPos}
-                    onChange={(e) => setCardFormDesktopPos(e.target.value as "low" | "normal" | "high")}
+                    onChange={(e) =>
+                      setCardFormDesktopPos(
+                        e.target.value as "low" | "normal" | "high",
+                      )
+                    }
                     className="w-full"
                   >
                     {overlayPositions.map((pos) => (
@@ -907,7 +1047,11 @@ export function RateCardsPanel() {
                   </label>
                   <NativeSelect
                     value={cardFormMobilePos}
-                    onChange={(e) => setCardFormMobilePos(e.target.value as "low" | "normal" | "high")}
+                    onChange={(e) =>
+                      setCardFormMobilePos(
+                        e.target.value as "low" | "normal" | "high",
+                      )
+                    }
                     className="w-full"
                   >
                     {overlayPositions.map((pos) => (
@@ -921,7 +1065,9 @@ export function RateCardsPanel() {
 
               {/* Artwork Paths */}
               <div className="space-y-2 border-t border-border pt-3">
-                <p className="font-semibold text-foreground">Card Artwork (Optional Paths or Uploads)</p>
+                <p className="font-semibold text-foreground">
+                  Card Artwork (Optional Paths or Uploads)
+                </p>
                 <div>
                   <label className="block text-[11px] text-muted-foreground mb-0.5">
                     Full Card Artwork Path
@@ -953,7 +1099,9 @@ export function RateCardsPanel() {
                   <Input
                     type="text"
                     value={cardFormHorizontalCardPath}
-                    onChange={(e) => setCardFormHorizontalCardPath(e.target.value)}
+                    onChange={(e) =>
+                      setCardFormHorizontalCardPath(e.target.value)
+                    }
                     placeholder="/assets/rates/cowboy-horiz.jpg"
                     className="w-full font-mono"
                   />
@@ -963,12 +1111,17 @@ export function RateCardsPanel() {
                 <div className="mt-2 flex items-center gap-2 rounded-lg border border-border bg-muted/20 p-2.5">
                   <NativeSelect
                     value={uploadSlot}
-                    onChange={(e) => setUploadSlot(e.target.value as "full" | "compact" | "horizontal")}
-
+                    onChange={(e) =>
+                      setUploadSlot(
+                        e.target.value as "full" | "compact" | "horizontal",
+                      )
+                    }
                   >
                     <option value="full">Upload to Full Slot</option>
                     <option value="compact">Upload to Compact Slot</option>
-                    <option value="horizontal">Upload to Horizontal Slot</option>
+                    <option value="horizontal">
+                      Upload to Horizontal Slot
+                    </option>
                   </NativeSelect>
                   <label className="cursor-pointer inline-flex items-center gap-1.5 rounded border border-input bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted">
                     <Upload className="h-3 w-3" />
@@ -1040,7 +1193,9 @@ export function RateCardsPanel() {
         <DialogContent className="max-w-md">
           <form onSubmit={handleSaveRate}>
             <DialogHeader>
-              <DialogTitle>{rateFormId ? "Edit Commercial Rate" : "New Commercial Rate"}</DialogTitle>
+              <DialogTitle>
+                {rateFormId ? "Edit Commercial Rate" : "New Commercial Rate"}
+              </DialogTitle>
               <DialogDescription>
                 Define commercial identity and Mews rate product authority.
               </DialogDescription>
@@ -1048,7 +1203,9 @@ export function RateCardsPanel() {
 
             <div className="space-y-3 py-3 text-xs">
               <div>
-                <label className="block font-medium text-foreground mb-1">Rate Name *</label>
+                <label className="block font-medium text-foreground mb-1">
+                  Rate Name *
+                </label>
                 <Input
                   type="text"
                   value={rateFormName}
@@ -1075,10 +1232,18 @@ export function RateCardsPanel() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-foreground mb-1">Status</label>
+                  <label className="block font-medium text-foreground mb-1">
+                    Status
+                  </label>
                   <NativeSelect
-                    value={rateFormStatus === "active" ? "published" : rateFormStatus}
-                    onChange={(e) => setRateFormStatus(e.target.value as "published" | "draft" | "archived")}
+                    value={
+                      rateFormStatus === "active" ? "published" : rateFormStatus
+                    }
+                    onChange={(e) =>
+                      setRateFormStatus(
+                        e.target.value as "published" | "draft" | "archived",
+                      )
+                    }
                     className="w-full"
                   >
                     <option value="published">Published</option>
@@ -1087,10 +1252,14 @@ export function RateCardsPanel() {
                   </NativeSelect>
                 </div>
                 <div>
-                  <label className="block font-medium text-foreground mb-1">Member Only</label>
+                  <label className="block font-medium text-foreground mb-1">
+                    Member Only
+                  </label>
                   <NativeSelect
                     value={rateFormMemberOnly ? "1" : "0"}
-                    onChange={(e) => setRateFormMemberOnly(e.target.value === "1")}
+                    onChange={(e) =>
+                      setRateFormMemberOnly(e.target.value === "1")
+                    }
                     className="w-full"
                   >
                     <option value="0">Public Rate</option>
@@ -1100,7 +1269,9 @@ export function RateCardsPanel() {
               </div>
 
               <div>
-                <label className="block font-medium text-foreground mb-1">Eyebrow</label>
+                <label className="block font-medium text-foreground mb-1">
+                  Eyebrow
+                </label>
                 <Input
                   type="text"
                   value={rateFormEyebrow}
@@ -1111,7 +1282,9 @@ export function RateCardsPanel() {
               </div>
 
               <div>
-                <label className="block font-medium text-foreground mb-1">Headline</label>
+                <label className="block font-medium text-foreground mb-1">
+                  Headline
+                </label>
                 <Input
                   type="text"
                   value={rateFormHeadline}
@@ -1122,7 +1295,9 @@ export function RateCardsPanel() {
               </div>
 
               <div>
-                <label className="block font-medium text-foreground mb-1">CTA Label</label>
+                <label className="block font-medium text-foreground mb-1">
+                  CTA Label
+                </label>
                 <Input
                   type="text"
                   value={rateFormCtaLabel}
@@ -1133,7 +1308,9 @@ export function RateCardsPanel() {
               </div>
 
               <div>
-                <label className="block font-medium text-foreground mb-1">Short Description</label>
+                <label className="block font-medium text-foreground mb-1">
+                  Short Description
+                </label>
                 <Textarea
                   value={rateFormDescription}
                   onChange={(e) => setRateFormDescription(e.target.value)}

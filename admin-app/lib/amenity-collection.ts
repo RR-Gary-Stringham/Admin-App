@@ -7,7 +7,10 @@ export interface CollectionScope {
 }
 
 /** Scope catalog reads and creation without changing the legacy API for other panels. */
-export function scopeAmenityApi(rawApi: DashboardApi, collectionScope: CollectionScope): DashboardApi {
+export function scopeAmenityApi(
+  rawApi: DashboardApi,
+  collectionScope: CollectionScope,
+): DashboardApi {
   const allowedCategories = collectionScope.filterCategories.map((c) =>
     c.trim().toLowerCase(),
   );
@@ -27,8 +30,14 @@ export function scopeAmenityApi(rawApi: DashboardApi, collectionScope: Collectio
     async post<R>(path: string, body: unknown): Promise<R> {
       let payload = body;
       // Enforce permitted category on feature creation within collection scope without silent conversion
-      if (path.startsWith("/api/admin/amenities-features") && path.split("?")[0] === "/api/admin/amenities-features") {
-        if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Invalid category: feature payload must be an object");
+      if (
+        path.startsWith("/api/admin/amenities-features") &&
+        path.split("?")[0] === "/api/admin/amenities-features"
+      ) {
+        if (!payload || typeof payload !== "object" || Array.isArray(payload))
+          throw new Error(
+            "Invalid category: feature payload must be an object",
+          );
         const record = payload as Record<string, unknown>;
         const rawCat =
           typeof record.categoryId === "string"

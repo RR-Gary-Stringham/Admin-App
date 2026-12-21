@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
+import {
+  PageHeader,
+  PageStack,
+} from "../../../components/admin-shell/page-layout.tsx";
+import { ComponentLibraryPanel } from "../../../components/system/ComponentLibraryPanel.tsx";
 import { getAdminSession } from "../../../lib/session.ts";
 import { loadThemeTokenMap } from "../../../lib/theme-token-map.ts";
-import { PageHeader, PageStack } from "../../../components/admin-shell/page-layout.tsx";
-import { ComponentLibraryPanel } from "../../../components/system/ComponentLibraryPanel.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +18,10 @@ export default async function ComponentLibraryPage() {
   return (
     <PageStack>
       <PageHeader
-        breadcrumb={[{ label: "System Administration" }, { label: "Component Library" }]}
+        breadcrumb={[
+          { label: "System Administration" },
+          { label: "Component Library" },
+        ]}
         title="Component Library"
         description="Manage shared components and tenant theme configuration."
       />

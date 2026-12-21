@@ -1,7 +1,7 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
+import type * as React from "react";
 import { cn } from "../../lib/utils.ts";
 
 export const buttonVariants = cva(
@@ -44,63 +44,48 @@ export interface ButtonThemePreview {
 }
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends Omit<ButtonPrimitive.Props, "className" | "style">,
     VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
   /** Shows an inline spinner, marks the button busy, and prevents repeat interaction. */
   loading?: boolean;
   /** Dynamic appearance for non-interactive, theme-specific rate-card previews. */
   themePreview?: ButtonThemePreview;
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      className,
-      variant,
-      size,
-      asChild = false,
-      loading = false,
-      disabled,
-      themePreview,
-      style,
-      children,
-      ...props
-    },
-    ref,
-  ) => {
-    const Comp = asChild ? Slot : "button";
-    const appearanceStyle = themePreview
-      ? {
-          ...style,
-          backgroundColor: themePreview.backgroundColor,
-          color: themePreview.textColor,
-          borderColor: themePreview.borderColor,
-          fontFamily: themePreview.fontFamily,
-        }
-      : style;
-    return (
-      <Comp
-        data-slot="button"
-        aria-busy={loading ? "true" : props["aria-busy"]}
-        disabled={asChild ? disabled : Boolean(disabled || loading)}
-        className={cn(buttonVariants({ variant, size, className }))}
-        style={appearanceStyle}
-        ref={ref}
-        {...props}
-      >
-        {asChild ? (
-          children
-        ) : (
-          <>
-            {loading ? (
-              <Loader2 className="animate-spin" aria-hidden="true" />
-            ) : null}
-            {children}
-          </>
-        )}
-      </Comp>
-    );
-  },
-);
-Button.displayName = "Button";
+export function Button({
+  className,
+  variant = "default",
+  size = "default",
+  loading = false,
+  disabled,
+  themePreview,
+  style,
+  children,
+  ...props
+}: ButtonProps) {
+  const appearanceStyle: React.CSSProperties | undefined = themePreview
+    ? {
+        ...style,
+        backgroundColor: themePreview.backgroundColor,
+        color: themePreview.textColor,
+        borderColor: themePreview.borderColor,
+        fontFamily: themePreview.fontFamily,
+      }
+    : style;
+
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      aria-busy={loading ? "true" : props["aria-busy"]}
+      disabled={Boolean(disabled || loading)}
+      className={cn(buttonVariants({ variant, size, className }))}
+      style={appearanceStyle}
+      {...props}
+    >
+      {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+      {children}
+    </ButtonPrimitive>
+  );
+}

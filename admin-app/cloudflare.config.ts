@@ -1,6 +1,7 @@
 import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
-const ADMIN_ACCESS_AUD = "4bf8d1515fc028e57532548fc1687b5750d68f534a7d0cee0c1542cdf99a3255";
+const ADMIN_ACCESS_AUD =
+  "4bf8d1515fc028e57532548fc1687b5750d68f534a7d0cee0c1542cdf99a3255";
 
 const textBinding = (name: string, fallback?: string) => {
   const value = process.env[name]?.trim() || fallback;
@@ -12,7 +13,12 @@ export default defineConfig({
     name: "be-admin-urbancowboy",
     domains: ["be-admin.urbancowboy.revrebel.io"],
     // Custom hostname is served by Cloudflare for SaaS on the revrebel.io provider zone.
-    triggers: [triggers.fetch({ pattern: "be-admin.urbancowboy.com/*", zone: "revrebel.io" })],
+    triggers: [
+      triggers.fetch({
+        pattern: "be-admin.urbancowboy.com/*",
+        zone: "revrebel.io",
+      }),
+    ],
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-23",
     compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
@@ -40,7 +46,9 @@ export default defineConfig({
       // Declared so local dev can expose the opt-in flag at runtime. The
       // deployment wrapper never supplies it, and preview-auth additionally
       // requires a non-production runtime before it can take effect.
-      ADMIN_LOCAL_PREVIEW: bindings.text(process.env.ADMIN_LOCAL_PREVIEW === "1" ? "1" : ""),
+      ADMIN_LOCAL_PREVIEW: bindings.text(
+        process.env.ADMIN_LOCAL_PREVIEW === "1" ? "1" : "",
+      ),
     },
   }),
 });

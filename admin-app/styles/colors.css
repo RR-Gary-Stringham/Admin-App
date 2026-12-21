@@ -19,17 +19,17 @@
   --paper-muted: var(--paper-100);
   --paper-fade: var(--paper-300);
 
-  --paper-50: oklch(100% 0.00 271.152);
-  --paper-100: oklch(99.7% 0.00 271.152);
-  --paper-200: oklch(99.4% 0.00 271.152);
-  --paper-300: oklch(98.8% 0.00 11.205);
-  --paper-400: oklch(98.5% 0.00 11.228);
-  --paper-500: oklch(98.2% 0.00 11.251);
-  --paper-600: oklch(94.6% 0.00 11.528);
-  --paper-700: oklch(90.7% 0.00 11.828);
-  --paper-800: oklch(87.0% 0.00 12.104);
-  --paper-900: oklch(83.0% 0.00 12.403);
-  --paper-950: oklch(79.2% 0.00 12.678);
+  --paper-50: oklch(100% 0 271.152);
+  --paper-100: oklch(99.7% 0 271.152);
+  --paper-200: oklch(99.4% 0 271.152);
+  --paper-300: oklch(98.8% 0 11.205);
+  --paper-400: oklch(98.5% 0 11.228);
+  --paper-500: oklch(98.2% 0 11.251);
+  --paper-600: oklch(94.6% 0 11.528);
+  --paper-700: oklch(90.7% 0 11.828);
+  --paper-800: oklch(87.0% 0 12.104);
+  --paper-900: oklch(83.0% 0 12.403);
+  --paper-950: oklch(79.2% 0 12.678);
 
   /* Alpine Linen */
   --alpine-linen: var(--alpine-linen-500);
@@ -58,7 +58,7 @@
   --nude-ember-200: oklch(86.4% 0.0574 19.66);
   --nude-ember-300: oklch(84.42% 0.0673 19.72);
   --nude-ember-400: oklch(82.57% 0.075 19.82);
-  --nude-ember-500: oklch(80.63% 0.0853 20.0);
+  --nude-ember-500: oklch(80.63% 0.0853 20);
   --nude-ember-600: oklch(74.58% 0.0785 20.09);
   --nude-ember-700: oklch(68.39% 0.0716 20.19);
   --nude-ember-800: oklch(61.96% 0.0632 20.32);

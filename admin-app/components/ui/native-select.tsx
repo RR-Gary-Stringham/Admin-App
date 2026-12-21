@@ -1,16 +1,23 @@
-import * as React from "react"
-import { cn } from "../../lib/utils.ts"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from "lucide-react";
+import type * as React from "react";
+import { cn } from "../../lib/utils.ts";
 
 function NativeSelect({
   className,
   size,
   ...props
 }: React.ComponentProps<"select">) {
-  const wrapperWidth = className?.split(/\s+/).filter(token => /^(?:w-|min-w-|max-w-|flex-)/.test(token)).join(" ") || "w-fit"
+  const wrapperWidth =
+    className
+      ?.split(/\s+/)
+      .filter((token) => /^(?:w-|min-w-|max-w-|flex-)/.test(token))
+      .join(" ") || "w-fit";
   return (
     <div
-      className={cn("group/native-select relative min-w-0 has-[select:disabled]:opacity-50", wrapperWidth)}
+      className={cn(
+        "group/native-select relative min-w-0 has-[select:disabled]:opacity-50",
+        wrapperWidth,
+      )}
       data-slot="native-select-wrapper"
     >
       <select
@@ -20,7 +27,7 @@ function NativeSelect({
           "h-9 w-full min-w-0 appearance-none rounded-(--ap-input-radius) border border-border/60 bg-transparent px-3 py-2 pr-9 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed dark:bg-input/30 dark:hover:bg-input/50",
           "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
           "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
-          className
+          className,
         )}
         {...props}
       />
@@ -30,7 +37,7 @@ function NativeSelect({
         data-slot="native-select-icon"
       />
     </div>
-  )
+  );
 }
 
 function NativeSelectOption({
@@ -43,7 +50,7 @@ function NativeSelectOption({
       className={cn("bg-[Canvas] text-[CanvasText]", className)}
       {...props}
     />
-  )
+  );
 }
 
 function NativeSelectOptGroup({
@@ -56,7 +63,7 @@ function NativeSelectOptGroup({
       className={cn("bg-[Canvas] text-[CanvasText]", className)}
       {...props}
     />
-  )
+  );
 }
 
-export { NativeSelect, NativeSelectOptGroup, NativeSelectOption }
+export { NativeSelect, NativeSelectOptGroup, NativeSelectOption };
