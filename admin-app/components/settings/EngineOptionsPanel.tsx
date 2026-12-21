@@ -8,15 +8,15 @@ import {
   notifyEngineOptionsChanged,
   type EngineOptionValue,
 } from "@/shared/engine-options";
-import { Button } from "../ui/button.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Card } from "../ui/card.tsx";
+import { Button } from "@components/ui/button";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Card } from "@components/ui/card.tsx";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "../ui/tooltip.tsx";
+} from "@components/ui/tooltip.tsx";
 import type { DashboardApi } from "../../../src/dashboard/api";
 import { EmptyPanel, ErrorPanel, LoadingPanel } from "../../../src/dashboard/states";
 import { useDashboardResource } from "../../../src/dashboard/useDashboardResource";

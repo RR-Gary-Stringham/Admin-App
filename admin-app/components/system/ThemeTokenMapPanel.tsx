@@ -3,12 +3,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Search } from "lucide-react";
 import type { ThemeTokenMapDocument } from "../../lib/theme-token-map.ts";
-import { Button } from "../ui/button.tsx";
-import { ButtonGroup, ButtonGroupItem } from "../ui/button-group.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card.tsx";
-import { Input } from "../ui/input.tsx";
-import { StatusBadge } from "../ui/status-badge.tsx";
-import { InfoTooltip } from "../ui/tooltip.tsx";
+import { Button } from "@components/ui/button";
+import { ButtonGroup, ButtonGroupItem } from "@components/ui/button-group.tsx";
+import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { StatusBadge } from "@components/ui/status-badge.tsx";
+import { InfoTooltip } from "@components/ui/tooltip.tsx";
 
 export interface ThemeTokenMapPanelProps {
   doc?: ThemeTokenMapDocument | null;

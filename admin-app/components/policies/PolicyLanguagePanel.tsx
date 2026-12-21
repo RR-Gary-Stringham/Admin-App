@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
+import { Button } from "@components/ui/button";
+import { Input } from "@components/ui/input.tsx";
 
 interface PolicyCopyFieldSpec {
   readonly key: string;

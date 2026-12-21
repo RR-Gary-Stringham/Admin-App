@@ -22,9 +22,9 @@ import {
 } from "lucide-react";
 import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../ui/card.tsx";
-import { Button } from "../ui/button.tsx";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "../ui/tabs.tsx";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@components/ui/card.tsx";
+import { Button } from "@components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@components/ui/tabs.tsx";
 import {
   Dialog,
   DialogContent,
@@ -32,10 +32,10 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "../ui/dialog.tsx";
-import { Input } from "../ui/input.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Textarea } from "../ui/textarea.tsx";
+} from "@components/ui/dialog.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
 
 
 export interface RateItem {

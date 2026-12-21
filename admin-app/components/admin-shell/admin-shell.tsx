@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronsUpDown, Check, Menu } from "lucide-react";
 import { AdminSidebar } from "./sidebar.tsx";
-import { PropertySelector } from "../ui/property-selector.tsx";
-import { Button } from "../ui/button.tsx";
+import { PropertySelector } from "@components/ui/property-selector.tsx";
+import { Button } from "@components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "../ui/dropdown-menu.tsx";
+} from "@components/ui/dropdown-menu.tsx";
 import { type PropertyScope } from "../../lib/blueprint-nav.ts";
 import { AdminPropertyProvider } from "../../lib/property-context.tsx";
 import { cn } from "../../lib/utils.ts";

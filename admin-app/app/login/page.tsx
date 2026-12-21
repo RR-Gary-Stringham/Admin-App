@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@ui/button";
+import { Button } from "@components/ui/button";
 
 export const metadata: Metadata = { title: "Sign in required" };
 
@@ -15,7 +15,7 @@ export default function LoginPage() {
         admin portal. Otherwise your Access policy will prompt you to sign in.
       </p>
       <div>
-        <Button asChild size="small">
+        <Button type="button" size="sm">
           <Link href="/">Continue to admin portal</Link>
         </Button>
       </div>

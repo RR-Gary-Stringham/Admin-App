@@ -4,10 +4,10 @@ import React, { useCallback, useEffect, useState, useMemo } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs.tsx";
-import { Button } from "../ui/button.tsx";
-import { HexColorField } from "../ui/hex-color-field.tsx";
-import { HumanSelect } from "../ui/human-select.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
+import { Button } from "@components/ui/button";
+import { HexColorField } from "@components/ui/hex-color-field.tsx";
+import { HumanSelect } from "@components/ui/human-select.tsx";
 import {
   Palette,
   Type,
@@ -22,8 +22,8 @@ import {
 } from "lucide-react";
 import { normalizeUppercaseHex, isValidHex } from "../../lib/color-hex.ts";
 import { cssFontFamilyWithFallback, normalizeCssFontFamilyStack, primaryCssFontFamily } from "../../../src/shared/font-css.ts";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Input } from "../ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Input } from "@components/ui/input.tsx";
 
 
 export interface ThemeLookups {

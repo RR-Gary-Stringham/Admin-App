@@ -5,16 +5,16 @@ import { ImageIcon, Search } from "lucide-react";
 import { PageStack, RecordContext, RecordLayout } from "../admin-shell/page-layout.tsx";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { PageLayoutNav } from "../ui/page-layout-nav.tsx";
-import { ItemLayoutNav } from "../ui/item-layout-nav.tsx";
-import { StatusBadge } from "../ui/status-badge.tsx";
-import { ActionsRowButtonGroup } from "../ui/actions-button-group.tsx";
-import { Button } from "../ui/button.tsx";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card.tsx";
-import { Input } from "../ui/input.tsx";
-import { Textarea } from "../ui/textarea.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Switch } from "../ui/switch.tsx";
+import { PageLayoutNav } from "@components/ui/page-layout-nav.tsx";
+import { ItemLayoutNav } from "@components/ui/item-layout-nav.tsx";
+import { StatusBadge } from "@components/ui/status-badge.tsx";
+import { ActionsRowButtonGroup } from "@components/ui/actions-button-group.tsx";
+import { Button } from "@components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@components/ui/card.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Switch } from "@components/ui/switch.tsx";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +22,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog.tsx";
+} from "@components/ui/dialog.tsx";
 
 const HIGHLIGHT_CATEGORIES = ["Property", "Outlet", "Location", "Other"] as const;
 

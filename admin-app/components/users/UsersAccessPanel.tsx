@@ -11,7 +11,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Check, History, Loader2, Plus, RefreshCw, ShieldCheck, UserPlus } from "lucide-react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { Button } from "../ui/button.tsx";
+import { Button } from "@components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -19,11 +19,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs.tsx";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Input } from "../ui/input.tsx";
+} from "@components/ui/dialog.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@components/ui/card.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Input } from "@components/ui/input.tsx";
 
 
 interface DirectoryLocation {

@@ -5,28 +5,28 @@ import { Pencil } from "lucide-react";
 import {
   ActionsButtonGroup,
   ActionsRowButtonGroup,
-} from "../ui/actions-button-group.tsx";
-import { Button } from "../ui/button.tsx";
-import { ButtonGroup, ButtonGroupItem } from "../ui/button-group.tsx";
+} from "@components/ui/actions-button-group.tsx";
+import { Button } from "@components/ui/button.tsx";
+import { ButtonGroup, ButtonGroupItem } from "@components/ui/button-group.tsx";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../ui/card.tsx";
-import { Input } from "../ui/input.tsx";
-import { ItemLayoutNav } from "../ui/item-layout-nav.tsx";
-import { ItemViewLayout, type ItemViewListItem } from "../ui/item_view_layout.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { NumberStepper } from "../ui/number-stepper.tsx";
-import { PageLayoutNav } from "../ui/page-layout-nav.tsx";
-import { SchemaHelpTooltip } from "../ui/schema-help.tsx";
-import { StatusBadge } from "../ui/status-badge.tsx";
-import { Switch } from "../ui/switch.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs.tsx";
-import { Textarea } from "../ui/textarea.tsx";
-import { InfoTooltip } from "../ui/tooltip.tsx";
+} from "@components/ui/card.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { ItemLayoutNav } from "@components/ui/item-layout-nav.tsx";
+import { ItemViewLayout, type ItemViewListItem } from "@components/ui/item_view_layout.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { NumberStepper } from "@components/ui/number-stepper.tsx";
+import { PageLayoutNav } from "@components/ui/page-layout-nav.tsx";
+import { SchemaHelpTooltip } from "@components/ui/schema-help.tsx";
+import { StatusBadge } from "@components/ui/status-badge.tsx";
+import { Switch } from "@components/ui/switch.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
+import { InfoTooltip } from "@components/ui/tooltip.tsx";
 import type { ThemeTokenMapDocument } from "../../lib/theme-token-map.ts";
 import { ThemeTokenMapPanel } from "./ThemeTokenMapPanel.tsx";
 import { ThemeTokensPanel } from "./ThemeTokensPanel.tsx";

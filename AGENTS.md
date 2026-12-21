@@ -34,7 +34,7 @@ This repository uses **Tailwind CSS v4**, not v3. Before changing UI classes or 
 
 ### Shared Control Design Contract (Required for All Agents)
 
-`src/components/ui/Button.tsx` and `src/components/ui/Pill.tsx` own all button and pill presentation. Screens, rate cards, and compositions only control placement, data, and callbacks.
+`admin-app/components/ui/button.tsx` and `admin-app/components/ui/pill.tsx` own all button and pill presentation. Screens, rate cards, and compositions only control placement, data, and callbacks.
 
 - Use approved control props for the appearance: `variant`, `colorScheme`, `size`, `textCase`, `borderColor`, and the documented icon/loading/disabled props.
 - **Do not override** radius, padding, border, fonts, tracking, colors, opacity, height, hover/focus, or pressed behavior with local classes, inline `style`, ancestor selectors, or important modifiers.

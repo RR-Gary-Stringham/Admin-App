@@ -16,20 +16,20 @@ import {
 } from "../../../src/lib/instagram.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { Button } from "../ui/button.tsx";
+import { Button } from "@components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../ui/card.tsx";
+} from "@components/ui/card.tsx";
 import {
   MediaAssetPicker,
 } from "../media/media-asset-picker.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Input } from "../ui/input.tsx";
-import { Textarea } from "../ui/textarea.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
 
 
 const INPUT_CLASS =

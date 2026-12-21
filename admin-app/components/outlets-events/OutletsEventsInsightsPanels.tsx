@@ -5,7 +5,7 @@ import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 import { AdminResourcePanel } from "../AdminResourcePanel.tsx";
-import { Button } from "../ui/button.tsx";
+import { Button } from "@components/ui/button";
 import {
   Card,
   CardContent,
@@ -13,10 +13,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "../ui/card.tsx";
-import { Input } from "../ui/input.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Textarea } from "../ui/textarea.tsx";
+} from "@components/ui/card.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
 
 
 const INPUT_CLASS =

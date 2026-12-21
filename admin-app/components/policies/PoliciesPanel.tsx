@@ -3,10 +3,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Button } from "../ui/button.tsx";
-import { HumanSelect } from "../ui/human-select.tsx";
+import { Button } from "@components/ui/button";
+import { HumanSelect } from "@components/ui/human-select.tsx";
 import { AlertCircle, CheckCircle2, Plus, RefreshCw, ShieldAlert, Trash2 } from "lucide-react";
-import { Input } from "../ui/input.tsx";
+import { Input } from "@components/ui/input.tsx";
 
 
 interface PolicyLookups {

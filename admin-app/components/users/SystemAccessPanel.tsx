@@ -1,11 +1,11 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card.tsx";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "../ui/tabs.tsx";
+import { Button } from "@components/ui/button";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card.tsx";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@components/ui/tabs.tsx";
 
 type User = { id:string; email:string; external_subject:string; display_name:string|null; role_id:string; status:string };
 type Ref = { id:string; name:string; description?:string };

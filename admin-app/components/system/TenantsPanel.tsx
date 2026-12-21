@@ -3,9 +3,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { LayoutGrid, List, Plus } from "lucide-react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
-import { Button } from "../ui/button.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card.tsx";
-import { Input } from "../ui/input.tsx";
+import { Button } from "@components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@components/ui/card.tsx";
+import { Input } from "@components/ui/input.tsx";
 
 interface TenantRow {
   id: string;

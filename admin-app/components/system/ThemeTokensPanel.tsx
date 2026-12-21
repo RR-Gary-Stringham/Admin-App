@@ -4,18 +4,18 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Button } from "../ui/button.tsx";
+import { Button } from "@components/ui/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "../ui/card.tsx";
-import { Input } from "../ui/input.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { StatusBadge } from "../ui/status-badge.tsx";
-import { Switch } from "../ui/switch.tsx";
-import { InfoTooltip } from "../ui/tooltip.tsx";
+} from "@components/ui/card.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { StatusBadge } from "@components/ui/status-badge.tsx";
+import { Switch } from "@components/ui/switch.tsx";
+import { InfoTooltip } from "@components/ui/tooltip.tsx";
 
 interface TenantOption {
   id: string;

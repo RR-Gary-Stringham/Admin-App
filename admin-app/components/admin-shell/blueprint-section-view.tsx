@@ -16,7 +16,7 @@ import {
 import { AdminBreadcrumb, PageStack } from "./page-layout.tsx";
 import type { BlueprintPage } from "../../lib/blueprint-nav.ts";
 import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "../ui/tabs.tsx";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@components/ui/tabs.tsx";
 import { RateCardsPanel } from "../rate-cards/RateCardsPanel.tsx";
 import {
   OutletsAdminPanel,
@@ -32,8 +32,8 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-} from "../ui/card.tsx";
-import { Button } from "../ui/button.tsx";
+} from "@components/ui/card.tsx";
+import { Button } from "@components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -41,11 +41,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog.tsx";
-import { ResponsiveCollection } from "../ui/responsive-collection.tsx";
-import { BottomActionBar } from "../ui/bottom-action-bar.tsx";
+} from "@components/ui/dialog.tsx";
+import { ResponsiveCollection } from "@components/ui/responsive-collection.tsx";
+import { BottomActionBar } from "@components/ui/bottom-action-bar.tsx";
 import { getSectionTable } from "../../lib/schema-registry.ts";
-import { TableDefinitionHeader } from "../ui/schema-help.tsx";
+import { TableDefinitionHeader } from "@components/ui/schema-help.tsx";
 
 interface SpecRecord {
   id: string;

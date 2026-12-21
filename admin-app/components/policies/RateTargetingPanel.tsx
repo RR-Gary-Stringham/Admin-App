@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Button } from "../ui/button.tsx";
-import { HumanSelect } from "../ui/human-select.tsx";
+import { Button } from "@components/ui/button";
+import { HumanSelect } from "@components/ui/human-select.tsx";
 import { AlertCircle, CheckCircle2, Compass, RefreshCw } from "lucide-react";
 import { PolicyAssignmentsEditor } from "./PolicyAssignmentsEditor.tsx";
 

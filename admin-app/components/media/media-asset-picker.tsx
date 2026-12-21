@@ -10,9 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../ui/dialog.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs.tsx";
-import { Button } from "../ui/button.tsx";
+} from "@components/ui/dialog.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
+import { Button } from "@components/ui/button";
 import {
   Search,
   Image as ImageIcon,
@@ -21,8 +21,8 @@ import {
   Layers,
   ExternalLink,
 } from "lucide-react";
-import { Input } from "../ui/input.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
 
 
 function isHttpSourceUrl(value: string): boolean {

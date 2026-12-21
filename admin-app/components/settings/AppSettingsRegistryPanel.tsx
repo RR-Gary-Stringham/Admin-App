@@ -1,8 +1,8 @@
 "use client";
-import { Button } from "../ui/button.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Input } from "../ui/input.tsx";
-import { Textarea } from "../ui/textarea.tsx";
+import { Button } from "@components/ui/button";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
 /** Manage tenant-scoped application settings independently of legacy site-settings revisions. */
 import { useCallback, useState } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api";

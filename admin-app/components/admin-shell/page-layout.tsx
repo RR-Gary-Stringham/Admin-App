@@ -7,7 +7,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "../ui/breadcrumb.tsx";
+} from "@components/ui/breadcrumb.tsx";
 import { cn } from "../../lib/utils.ts";
 
 type Children = { children: ReactNode; className?: string };

@@ -19,7 +19,7 @@ import {
 } from "../../lib/blueprint-nav.ts";
 import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
 import { getNavIcon } from "./icons.tsx";
-import { Button } from "../ui/button.tsx";
+import { Button } from "@components/ui/button";
 import { cn } from "../../lib/utils.ts";
 
 export interface AdminSidebarProps {
@@ -114,7 +114,7 @@ export function AdminSidebar({
           aria-label={page.label}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "flex min-h-[36px] items-center rounded-md text-[13px] font-(family-name:--ap-font-label) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+            "flex min-h-9 items-center rounded-md text-[13px] font-(family-name:--ap-font-label) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
             isCollapsed
               ? "justify-center px-2 py-2"
               : cn("px-2.5 py-1.5", isNested && "pl-6 text-[12.5px]"),

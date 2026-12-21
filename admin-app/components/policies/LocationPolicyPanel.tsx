@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { HumanSelect } from "../ui/human-select.tsx";
+import { HumanSelect } from "@components/ui/human-select.tsx";
 import { MapPin } from "lucide-react";
 import { PolicyAssignmentsEditor } from "./PolicyAssignmentsEditor.tsx";
 

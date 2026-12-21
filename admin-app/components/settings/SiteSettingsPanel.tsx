@@ -1,6 +1,6 @@
 "use client";
-import { Button } from "../ui/button.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
+import { Button } from "@components/ui/button";
+import { NativeSelect } from "@components/ui/native-select.tsx";
 // COW-68 admin Settings panel for the five published property controls.
 // Draft saves never reach guests; only publish updates the published revision.
 import { useCallback, useEffect, useState } from "react";

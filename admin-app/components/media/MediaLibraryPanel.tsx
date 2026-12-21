@@ -5,8 +5,8 @@ import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { useDashboardResource } from "../../../src/dashboard/useDashboardResource.ts";
 import { EmptyPanel, ErrorPanel, LoadingPanel } from "../../../src/dashboard/states.tsx";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { TableDefinitionHeader } from "../ui/schema-help.tsx";
-import { Button } from "../ui/button.tsx";
+import { TableDefinitionHeader } from "@components/ui/schema-help.tsx";
+import { Button } from "@components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,8 +14,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../ui/dialog.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs.tsx";
+} from "@components/ui/dialog.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
 import {
   Search,
   Image as ImageIcon,
@@ -32,8 +32,8 @@ import {
   ArrowUpRight,
   Archive,
 } from "lucide-react";
-import { Input } from "../ui/input.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
 
 
 function isHttpSourceUrl(value: string): boolean {

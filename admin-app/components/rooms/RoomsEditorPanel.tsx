@@ -4,10 +4,10 @@ import { PageStack, CollectionLayout, CollectionToolbar, CollectionGrid, RecordL
 import React, { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import type { DashboardApi } from "../../../src/dashboard/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs.tsx";
-import { Button } from "../ui/button.tsx";
-import { Card, CardContent, CardHeader } from "../ui/card.tsx";
-import { HumanSelect } from "../ui/human-select.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
+import { Button } from "@components/ui/button";
+import { Card, CardContent, CardHeader } from "@components/ui/card.tsx";
+import { HumanSelect } from "@components/ui/human-select.tsx";
 import { MediaAssetPicker } from "../media/media-asset-picker.tsx";
 import {
   Bed,
@@ -36,15 +36,15 @@ import {
   X,
   AlertCircle,
 } from "lucide-react";
-import { Input } from "../ui/input.tsx";
-import { NativeSelect } from "../ui/native-select.tsx";
-import { Textarea } from "../ui/textarea.tsx";
+import { Input } from "@components/ui/input.tsx";
+import { NativeSelect } from "@components/ui/native-select.tsx";
+import { Textarea } from "@components/ui/textarea.tsx";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "../ui/tooltip.tsx";
+} from "@components/ui/tooltip.tsx";
 
 function FieldHelp({ label, description }: { label: string; description: string }) {
   return (
