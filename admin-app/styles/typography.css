@@ -1,0 +1,27 @@
+/* admin-app/styles/typography.css */
+
+/* ============================================================================
+   1. TAILWIND TYPOGRAPHY THEME
+   Exposes semantic font family roles as Tailwind v4 utilities.
+   Self-hosted woff2 font files from public/fonts are not present in this
+   repository import, so browsers use the declared fallback font stacks.
+   ========================================================================= */
+
+@theme {
+  /* Display & Body */
+  --font-body: "Uchen", Georgia, serif;
+  --font-headline: "DesertRain", Georgia, serif;
+  --font-heading: "DesertRain", Georgia, serif;
+  --font-subheading: "Brothers", "League Spartan", sans-serif;
+
+  /* UI & Metadata */
+  --font-button: "Brothers", "Rockwell", "Clarendon", Georgia, serif;
+  --font-label: "Brothers", "League Spartan", sans-serif;
+  --font-eyebrow: "Bianco Sans", "League Spartan", sans-serif;
+  --font-number: "Bianco Sans", "League Spartan", sans-serif;
+
+  /* Editorial & Accents */
+  --font-blockquote: "Cedarville", cursive;
+  --font-emoji: "Noto Emoji", sans-serif;
+  --font-accent: "Tequila Blanco Squat", sans-serif;
+}
