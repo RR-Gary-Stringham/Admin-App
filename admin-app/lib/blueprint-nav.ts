@@ -1,4 +1,4 @@
-import type { DashboardRouteId } from "../../src/dashboard/navigation.ts";
+import type { DashboardRouteId } from "@components/admin-shell/navigation.ts";
 
 export type BlueprintClassification =
   "editable" | "read-only" | "inherited" | "system" | "backend-only";

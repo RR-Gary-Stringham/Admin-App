@@ -1,6 +1,6 @@
 /** Pure helpers for the admin Settings form (COW-68). */
 
-import type { SiteSettings } from "../types/site-settings.ts";
+import type { SiteSettings } from "../../types/site-settings.ts";
 
 export const SITE_SETTING_FIELDS: ReadonlyArray<{
   key: keyof SiteSettings;

@@ -12,7 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 
 interface PolicyLookups {

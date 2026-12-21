@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { BlueprintGroupsGrid } from "../../components/admin-shell/blueprint-groups-grid.tsx";
-import { Button } from "../../components/ui/button.tsx";
+import { BlueprintGroupsGrid } from "@components/admin-shell/blueprint-groups-grid.tsx";
+import { Button } from "@components/ui/button.tsx";
 import { getAdminSession, publicSession } from "../../lib/session.ts";
 
 export const dynamic = "force-dynamic";
@@ -28,21 +28,31 @@ export default async function AdminHome() {
   return (
     <section className="flex flex-col gap-14 text-center">
       {/* Centered Welcome & Primary Actions (Wireframe v18 #blueprintHome) */}
-      <div className="mx-auto flex max-w-[680px] flex-col items-center">
+      <div className="mx-auto flex max-w-170 flex-col items-center">
         <h1 className="text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-[1.08] tracking-tight text-foreground">
           {firstName ? `Welcome back, ${firstName}.` : "Welcome back."}
         </h1>
-        <p className="mt-5 max-w-[600px] text-[17px] leading-relaxed text-muted-foreground">
+        <p className="mt-5 max-w-150 text-[17px] leading-relaxed text-muted-foreground">
           Manage your collection, curate the guest experience and optimize your
           commercial strategy.
         </p>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Button asChild variant="default" size="lg">
-            <Link href="/locations">Manage collection</Link>
+<div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <Button
+            render={<Link href="/locations" />}
+            nativeButton={false}
+            variant="default"
+            size="lg"
+          >
+            Manage collection
           </Button>
-          <Button asChild variant="outline" size="lg">
-            <Link href="/settings">Booking settings</Link>
+          <Button
+            render={<Link href="/settings" />}
+            nativeButton={false}
+            variant="outline"
+            size="lg"
+          >
+            Booking settings
           </Button>
         </div>
       </div>

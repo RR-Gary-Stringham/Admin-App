@@ -1,20 +1,20 @@
 "use client";
 import { useCallback, useState } from "react";
-import type { AmenityCreateFormProps } from "../../src/dashboard/RoomAmenitiesPanel.tsx";
-import { useDashboardResource } from "../../src/dashboard/useDashboardResource.ts";
-import { useAdminProperty } from "../lib/property-context.tsx";
-import { loadAdminReferences } from "../lib/reference-data.ts";
-import { Button } from "./ui/button.tsx";
-import { CardSelect } from "./ui/card-select.tsx";
+import type { AmenityCreateFormProps } from "@components/rooms/RoomAmenitiesPanel.tsx";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
+import { loadAdminReferences } from "../../lib/reference-data.ts";
+import { Button } from "@components/ui/button.tsx";
+import { CardSelect } from "@components/ui/card-select.tsx";
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
-} from "./ui/form.tsx";
-import { HumanSelect } from "./ui/human-select.tsx";
-import { Input } from "./ui/input.tsx";
+} from "@components/ui/form.tsx";
+import { HumanSelect } from "@components/ui/human-select.tsx";
+import { Input } from "@components/ui/input.tsx";
 
 const categories = "amenity_feature_categories";
 const types = "amenity_feature_types";

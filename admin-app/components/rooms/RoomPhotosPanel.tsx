@@ -3,11 +3,11 @@
 
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { Pill } from "@/components/ui/Pill";
-import type { DashboardApi } from "./api";
-import { EmptyPanel, ErrorPanel, LoadingPanel } from "./states";
-import { useDashboardResource } from "./useDashboardResource";
+import { Button } from "@components/ui/button";
+import { Badge } from "@components/ui/badge";
+import type { DashboardApi } from "@components/admin-shell/api";
+import { EmptyPanel, ErrorPanel, LoadingPanel } from "@components/admin-shell/states";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource";
 
 interface Room {
   id: string;
@@ -122,14 +122,11 @@ export function RoomPhotosPanel({ api }: { api: DashboardApi }) {
             ))}
           </select>
         </label>
-        <Pill
+        <Badge
           variant="outline"
-          colorScheme="lake-forest"
-          size="small"
-          textCase="title"
         >
           Webflow source URL registry
-        </Pill>
+        </Badge>
       </div>
 
       <p className="text-sm text-muted-foreground">

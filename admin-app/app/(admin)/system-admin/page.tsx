@@ -5,7 +5,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../../../components/ui/card.tsx";
+} from "@components/ui/card.tsx";
 import { getAdminSession } from "../../../lib/session.ts";
 
 export const dynamic = "force-dynamic";

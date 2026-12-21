@@ -37,13 +37,13 @@ import {
  * changing transactional authority.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import {
   type DataSyncStatusResponse,
   type MewsReferenceSyncItemDto,
   STABLE_MEWS_REFERENCE_TYPES,
   type SyncHealthState,
-} from "../../../src/types/audit-sync-contracts.ts";
+} from "../../types/audit-sync-contracts.ts";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 

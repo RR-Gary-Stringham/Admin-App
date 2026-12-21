@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 
 function isHttpSourceUrl(value: string): boolean {
   try {
@@ -398,7 +398,7 @@ export function MediaAssetPicker({
           >
             {/* Search & filters */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 min-w-[200px]">
+              <div className="relative flex-1 min-w-50]">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="search"
@@ -425,7 +425,7 @@ export function MediaAssetPicker({
             </div>
 
             {/* Asset Grid */}
-            <div className="flex-1 overflow-y-auto min-h-[250px] max-h-[380px] rounded-md border border-border p-2">
+            <div className="flex-1 overflow-y-auto min-h-62.5 max-h-95 rounded-md border border-border p-2">
               {loading ? (
                 <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">
                   Loading media catalog...

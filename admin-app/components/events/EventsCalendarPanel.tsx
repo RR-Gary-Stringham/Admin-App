@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useCallback } from "react";
-import type { DashboardApi } from "./api.ts";
-import { useDashboardResource } from "./useDashboardResource.ts";
-import { EmptyPanel, ErrorPanel, LoadingPanel } from "./states.tsx";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource.ts";
+import { EmptyPanel, ErrorPanel, LoadingPanel } from "@components/admin-shell/states.tsx";
 
 interface EventItem {
   id: string;

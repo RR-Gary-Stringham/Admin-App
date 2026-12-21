@@ -1,19 +1,10 @@
 "use client";
 
-/**
- * COW-146 — client access to the Worker engine-options resolver.
- *
- * The admin Next.js app proxies same-origin /api/* to the shared booking
- * Worker, which adds the verified Access assertion server-side. This hook
- * never caches, never throws on non-OK responses, and degrades safely to
- * rateCardsEnabled:false with empty definitions so navigation and landing
- * cards stay in their default (flag-off) state until the option is enabled.
- */
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CONFIGURABLE_RATE_CARDS_KEY,
   ENGINE_OPTIONS_CHANGE_EVENT,
-} from "../../src/shared/engine-options.ts";
+} from "./engine-options.ts";
 import { BLUEPRINT_PAGES } from "./blueprint-nav.ts";
 
 export type EngineOptionSource = "system" | "tenant" | "property";

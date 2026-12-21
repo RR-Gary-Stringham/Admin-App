@@ -2,7 +2,7 @@ import {
   DASHBOARD_NAV,
   type DashboardRouteId,
   isDashboardRoute,
-} from "../../src/dashboard/navigation.ts";
+} from "@components/admin-shell/navigation.ts";
 import type { AdminCapability } from "./auth.ts";
 import {
   type BlueprintPage,

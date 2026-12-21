@@ -164,7 +164,7 @@ export function AdminShell({
           /* Wireframe Home Layout (#blueprintHome): clean 64px top header, no sidebar clutter */
           <div className="flex min-h-screen flex-col">
             <header className="flex h-16 shrink-0 items-center justify-between border-b border-border/25 bg-background px-5 sm:px-8">
-              <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-4">
+              <div className="mx-auto flex w-full max-w-300 items-center justify-between gap-4">
                 <Link
                   href="/"
                   className="whitespace-nowrap text-[17px] font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
@@ -192,7 +192,7 @@ export function AdminShell({
             <main
               id="admin-main"
               tabIndex={-1}
-              className="mx-auto w-full max-w-[1000px] flex-1 px-6 pt-[clamp(48px,8vh,96px)] pb-20 outline-none"
+              className="mx-auto w-full max-w-250 flex-1 px-6 pt-[clamp(48px,8vh,96px)] pb-20 outline-none"
             >
               {children}
             </main>
@@ -209,7 +209,7 @@ export function AdminShell({
             />
 
             <div className="flex min-w-0 flex-1 flex-col">
-              <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-3 border-b border-border/25 bg-background px-4 sm:px-7 lg:px-10 min-w-0">
+              <header className="sticky top-0 z-30 flex h-18 shrink-0 items-center justify-between gap-3 border-b border-border/25 bg-background px-4 sm:px-7 lg:px-10 min-w-0">
                 <div className="flex min-w-0 items-center gap-3">
                   <Button
                     ref={menuTriggerRef}
@@ -227,23 +227,25 @@ export function AdminShell({
 
                   {canSwitchTenants && (
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          aria-label={`Tenant: ${tenantName}`}
-                          className="flex h-9 items-center gap-2 px-2.5 text-sm font-semibold text-foreground"
-                        >
-                          <span className="truncate">{tenantName}</span>
-                          <ChevronsUpDown
-                            className="h-3.5 w-3.5 shrink-0 opacity-50"
-                            aria-hidden="true"
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            aria-label={`Tenant: ${tenantName}`}
+                            className="flex h-9 items-center gap-2 px-2.5 text-sm font-semibold text-foreground"
                           />
-                        </Button>
+                        }
+                      >
+                        <span className="truncate">{tenantName}</span>
+                        <ChevronsUpDown
+                          className="h-3.5 w-3.5 shrink-0 opacity-50"
+                          aria-hidden="true"
+                        />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
                         align="start"
-                        className="w-[220px] p-1.5"
+                        className="w-55 p-1.5"
                       >
                         <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
                           Tenant

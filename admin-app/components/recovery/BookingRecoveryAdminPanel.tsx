@@ -11,7 +11,7 @@ import {
 import { Input } from "@components/ui/input.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
 import * as React from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 

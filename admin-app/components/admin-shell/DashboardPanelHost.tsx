@@ -2,35 +2,35 @@
 
 import { Building, Sparkles } from "lucide-react";
 import { useMemo } from "react";
-import { AnalyticsPanel } from "../../src/dashboard/AnalyticsPanel.tsx";
-import { EventsCalendarPanel } from "../../src/dashboard/EventsCalendarPanel.tsx";
-import { IconRegistryPanel } from "../../src/dashboard/IconRegistryPanel.tsx";
+import { AnalyticsPanel } from "@components/admin-shell/AnalyticsPanel.tsx";
+import { EventsCalendarPanel } from "@components/events/EventsCalendarPanel.tsx";
+import { IconRegistryPanel } from "@components/content/IconRegistryPanel.tsx";
 import {
   DASHBOARD_NAV,
   type DashboardRouteId,
-} from "../../src/dashboard/navigation.ts";
-import { RoomAmenitiesPanel } from "../../src/dashboard/RoomAmenitiesPanel.tsx";
-import { RoomHotspotsPanel } from "../../src/dashboard/RoomHotspotsPanel.tsx";
-import { WordsmithPanel } from "../../src/dashboard/WordsmithPanel.tsx";
+} from "@components/admin-shell/navigation.ts";
+import { RoomAmenitiesPanel } from "@components/rooms/RoomAmenitiesPanel.tsx";
+import { RoomHotspotsPanel } from "@components/rooms/RoomHotspotsPanel.tsx";
+import { WordsmithPanel } from "@components/content/WordsmithPanel.tsx";
 import {
   type CollectionScope,
   scopeAmenityApi,
-} from "../lib/amenity-collection.ts";
-import { createAdminDashboardApi } from "../lib/dashboard-api.ts";
-import { useAdminProperty } from "../lib/property-context.tsx";
-import { RESOURCE_SECTIONS } from "../lib/resource-fields.ts";
+} from "../../lib/amenity-collection.ts";
+import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
+import { RESOURCE_SECTIONS } from "../../lib/resource-fields.ts";
 import { AdminAmenityCreateForm } from "./AdminAmenityCreateForm.tsx";
 import { AdminResourcePanel } from "./AdminResourcePanel.tsx";
-import { PageStack } from "./admin-shell/page-layout.tsx";
-import { MediaLibraryPanel } from "./media/MediaLibraryPanel.tsx";
-import { EventsAdminPanel } from "./outlets-events/OutletsEventsInsightsPanels.tsx";
-import { PoliciesPanel } from "./policies/PoliciesPanel.tsx";
-import { PolicyLanguagePanel } from "./policies/PolicyLanguagePanel.tsx";
-import { RateTargetingPanel } from "./policies/RateTargetingPanel.tsx";
-import { BookingRecoveryAdminPanel } from "./recovery/BookingRecoveryAdminPanel.tsx";
-import { RoomsEditorPanel } from "./rooms/RoomsEditorPanel.tsx";
-import { EngineOptionsPanel } from "./settings/EngineOptionsPanel.tsx";
-import { ThemesAndTypographyPanel } from "./themes/ThemesAndTypographyPanel.tsx";
+import { PageStack } from "@components/admin-shell/page-layout.tsx";
+import { MediaLibraryPanel } from "@components/content/MediaLibraryPanel.tsx";
+import { EventsAdminPanel } from "@components/events/OutletsEventsInsightsPanels.tsx";
+import { PoliciesPanel } from "@components/policies/PoliciesPanel.tsx";
+import { PolicyLanguagePanel } from "@components/policies/PolicyLanguagePanel.tsx";
+import { RateTargetingPanel } from "@components/policies/RateTargetingPanel.tsx";
+import { BookingRecoveryAdminPanel } from "@components/recovery/BookingRecoveryAdminPanel.tsx";
+import { RoomsEditorPanel } from "@components/rooms/RoomsEditorPanel.tsx";
+import { EngineOptionsPanel } from "@components/settings/EngineOptionsPanel.tsx";
+import { ThemesAndTypographyPanel } from "@components/themes/ThemesAndTypographyPanel.tsx";
 
 type HostApi = ReturnType<typeof createAdminDashboardApi>;
 type PanelComponent = (props: {
@@ -38,7 +38,7 @@ type PanelComponent = (props: {
   collectionScope?: CollectionScope;
 }) => React.JSX.Element;
 
-export type { CollectionScope } from "../lib/amenity-collection.ts";
+export type { CollectionScope } from "../../lib/amenity-collection.ts";
 
 /** Reuse the delivered panels verbatim; only the API origin and scope are adapted. */
 const REUSED_PANELS: Partial<Record<DashboardRouteId, PanelComponent>> = {

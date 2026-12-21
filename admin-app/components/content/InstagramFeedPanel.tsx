@@ -1,6 +1,6 @@
 "use client";
 
-import { MediaAssetPicker } from "@components/conten/media-asset-picker.tsx";
+import { MediaAssetPicker } from "@components/content/media-asset-picker.tsx";
 import { Button } from "@components/ui/button";
 import {
   Card,
@@ -21,11 +21,11 @@ import { Textarea } from "@components/ui/textarea.tsx";
  * input shape.
  */
 import * as React from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import {
   classifyInstagramUrl,
   type InstagramMediaType,
-} from "../../../src/lib/instagram.ts";
+} from "../../lib/instagram.ts";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 

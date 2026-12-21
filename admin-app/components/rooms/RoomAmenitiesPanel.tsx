@@ -1,20 +1,17 @@
-// COW-73 room amenity editor. Canonical values come from D1; edits are saved
-// through the shared COW-38 revision API and only affect guests on publish.
-
 import { ArrowLeft, ArrowRight, Lock, LockOpen, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { Pill } from "@/components/ui/Pill";
+import { Button } from "@components/ui/button";
+import { Badge } from "@components/ui/badge";
 import {
   type AssignmentItem,
   appendAssignment,
   splitScopedAssignments,
   swapInScopeAssignments,
-} from "./amenity-assignments";
-import type { DashboardApi } from "./api";
-import { FeatureAssetsPanel } from "./IconRegistryPanel";
-import { EmptyPanel, ErrorPanel, LoadingPanel } from "./states";
-import { useDashboardResource } from "./useDashboardResource";
+} from "@components/rooms/amenity-assignments";
+import type { DashboardApi } from "@components/admin-shell/api";
+import { FeatureAssetsPanel } from "@components/content/IconRegistryPanel";
+import { EmptyPanel, ErrorPanel, LoadingPanel } from "@components/admin-shell/states";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource";
 
 interface Room {
   id: string;
@@ -188,14 +185,14 @@ export function RoomAmenitiesPanel({
           <div className="text-sm font-medium text-foreground">
             Highlights Catalog Editor
           </div>
-          <Pill
+          <Badge
             variant="outline"
             colorScheme="lake-forest"
             size="small"
             textCase="title"
           >
             Property &amp; Estate Scope
-          </Pill>
+          </Badge>
         </div>
       ) : (
         <div className="flex flex-wrap items-end gap-4">
@@ -213,14 +210,11 @@ export function RoomAmenitiesPanel({
               ))}
             </select>
           </label>
-          <Pill
+          <Badge
             variant="outline"
-            colorScheme="lake-forest"
-            size="small"
-            textCase="title"
           >
             D1 published source
-          </Pill>
+          </Badge>
         </div>
       )}
 
@@ -248,10 +242,8 @@ export function RoomAmenitiesPanel({
             id="tab-content"
             aria-selected={mode === "content"}
             aria-controls="panel-content"
-            variant={mode === "content" ? "filled" : "outline"}
-            colorScheme="lake-forest"
-            size="small"
-            textCase="title"
+            variant={mode === "content" ? "default" : "outline"}
+            size="sm"
             onClick={() => setMode("content")}
           >
             Amenity content
@@ -588,7 +580,7 @@ function RoomAssignments({
 
       <section aria-labelledby="assigned-heading" className="space-y-3">
         <h3 id="assigned-heading" className="font-heading text-lg">
-          Assigned amenities <Pill size="xsmall">{managed.length}</Pill>
+          Assigned amenities <Badge size="xsmall">{managed.length}</Badge>
         </h3>
         {managed.length === 0 ? (
           <EmptyPanel message="No amenities are assigned to this room yet." />
@@ -603,9 +595,9 @@ function RoomAssignments({
                   <span className="text-sm font-medium">
                     {nameFor(item.amenityId)}
                   </span>
-                  <Pill size="xsmall" variant="outline">
+                  <Badge size="xsmall" variant="outline">
                     #{index}
-                  </Pill>
+                  </Badge>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -667,9 +659,9 @@ function RoomAssignments({
         <section aria-labelledby="preserved-heading" className="space-y-3">
           <h3 id="preserved-heading" className="font-heading text-lg">
             Preserved from other collections{" "}
-            <Pill size="xsmall" variant="outline">
+            <Badge size="xsmall" variant="outline">
               {preserved.length}
-            </Pill>
+            </Badge>
           </h3>
           <p className="text-sm text-muted-foreground" role="status">
             These assignments belong to categories outside this collection. They
@@ -1307,9 +1299,9 @@ function AmenityContentEditor({
             {selected ? selected.name : "Select an amenity"}
           </h3>
           {selected?.hasUnpublishedDraft && (
-            <Pill size="xsmall" colorScheme="copper">
+            <Badge size="xsmall" colorScheme="copper">
               Unpublished draft
-            </Pill>
+            </Badge>
           )}
         </div>
         {selected && (

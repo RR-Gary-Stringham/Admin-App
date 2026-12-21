@@ -538,21 +538,21 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
                             <span className="rounded-full border border-border px-2 py-0.5 font-medium uppercase tracking-wider text-muted-foreground">
                               {user.isGlobal ? "portfolio" : user.role}
                             </span>
-                            {(user.envListed.admin ||
-                              user.envListed.portfolio ||
-                              user.envListed.grants.length > 0) && (
-                              <span
-                                className="rounded-full border border-amber-500/40 px-2 py-0.5 font-medium text-amber-600 dark:text-amber-400"
-                                title="This email also appears in the server-side Access env allowlists (bootstrap). The directory row is authoritative while it exists; removing the row alone never grants access, and env grants apply only before first registration."
-                              >
-                                env allowlist
-                              </span>
-                            )}
+                            {(user.envListed?.admin ||
+                              user.envListed?.portfolio ||
+                              (user.envListed?.grants?.length ?? 0) > 0) && (
+                                <span
+                                  className="rounded-full border border-amber-500/40 px-2 py-0.5 font-medium text-amber-600 dark:text-amber-400"
+                                  title="This email also appears in the server-side Access env allowlists (bootstrap). The directory row is authoritative while it exists; removing the row alone never grants access, and env grants apply only before first registration."
+                                >
+                                  env allowlist
+                                </span>
+                              )}
                           </div>
                         </div>
 
                         <div className="flex flex-wrap gap-1.5">
-                          {user.locations.length === 0 ? (
+                          {(user.locations?.length ?? 0) === 0 ? (
                             <span className="text-[11px] text-muted-foreground">
                               No location grants
                             </span>
@@ -620,26 +620,26 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
                               </div>
                               {(draftRole[user.id] ?? user.role) !==
                                 user.role && (
-                                <Input
-                                  className="w-44"
-                                  placeholder="Reason (audited)"
-                                  value={changeReason}
-                                  onChange={(event) =>
-                                    setChangeReason(event.target.value)
-                                  }
-                                  aria-label={`Reason for access change on ${user.email}`}
-                                />
-                              )}
+                                  <Input
+                                    className="w-44"
+                                    placeholder="Reason (audited)"
+                                    value={changeReason}
+                                    onChange={(event) =>
+                                      setChangeReason(event.target.value)
+                                    }
+                                    aria-label={`Reason for access change on ${user.email}`}
+                                  />
+                                )}
                               {(draftRole[user.id] ?? user.role) !==
                                 user.role && (
-                                <Button
-                                  size="sm"
-                                  onClick={() => saveRole(user)}
-                                  disabled={busy !== null}
-                                >
-                                  Save role
-                                </Button>
-                              )}
+                                  <Button
+                                    size="sm"
+                                    onClick={() => saveRole(user)}
+                                    disabled={busy !== null}
+                                  >
+                                    Save role
+                                  </Button>
+                                )}
                               {!user.isGlobal && (
                                 <Button
                                   variant="outline"
@@ -677,17 +677,17 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
                               {(user.status === "invited" ||
                                 user.status === "active" ||
                                 user.status === "suspended") && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() =>
-                                    changeStatus(user, "archived", "Archive")
-                                  }
-                                  disabled={busy !== null}
-                                >
-                                  Archive
-                                </Button>
-                              )}
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                      changeStatus(user, "archived", "Archive")
+                                    }
+                                    disabled={busy !== null}
+                                  >
+                                    Archive
+                                  </Button>
+                                )}
                             </div>
                           )}
                         </div>
@@ -749,7 +749,7 @@ export function UsersAccessPanel({ canManage }: { canManage: boolean }) {
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
                           by {entry.actor ?? "system"}
                           {typeof entry.metadata.reason === "string" &&
-                          entry.metadata.reason
+                            entry.metadata.reason
                             ? ` · ${entry.metadata.reason}`
                             : ""}
                         </p>

@@ -28,13 +28,13 @@ import {
   Search,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import {
   EmptyPanel,
   ErrorPanel,
   LoadingPanel,
-} from "../../../src/dashboard/states.tsx";
-import { useDashboardResource } from "../../../src/dashboard/useDashboardResource.ts";
+} from "@components/admin-shell/states.tsx";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 
 function isHttpSourceUrl(value: string): boolean {

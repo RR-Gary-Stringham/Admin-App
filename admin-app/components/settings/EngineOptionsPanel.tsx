@@ -16,14 +16,14 @@ import {
   type EngineOptionValue,
   LAYOUT_OPTIONS,
   notifyEngineOptionsChanged,
-} from "@/shared/engine-options";
-import type { DashboardApi } from "../../../src/dashboard/api";
+} from "../../lib/engine-options";
+import type { DashboardApi } from "@components/admin-shell/api";
 import {
   EmptyPanel,
   ErrorPanel,
   LoadingPanel,
-} from "../../../src/dashboard/states";
-import { useDashboardResource } from "../../../src/dashboard/useDashboardResource";
+} from "@components/admin-shell/states";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource";
 
 interface EngineOptionValueState {
   value: EngineOptionValue;

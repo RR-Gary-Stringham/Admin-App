@@ -6,9 +6,9 @@ import {
   DASHBOARD_NAV,
   DASHBOARD_NAV_GROUPS,
   type DashboardRouteId,
-} from "../../src/dashboard/navigation.ts";
-import { routePath } from "../lib/routes.ts";
-import { useRateCardsFlag } from "../lib/use-engine-options.ts";
+} from "@components/admin-shell/navigation.ts";
+import { routePath } from "../../lib/routes.ts";
+import { useRateCardsFlag } from "../../lib/use-engine-options.ts";
 
 export function AdminNav() {
   const pathname = usePathname();

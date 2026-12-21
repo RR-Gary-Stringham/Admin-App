@@ -1,22 +1,21 @@
 /** Shared SVG upload / reuse UI with explicit duplicate confirmation. */
-
 import { Image as ImageIcon, Search, UploadCloud } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Badge } from "../components/ui/badge";
-import { Checkbox } from "../components/ui/checkbox";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/label";
+import { Badge } from "@components/ui/badge";
+import { Checkbox } from "@components/ui/checkbox";
+import { Input } from "@components/ui/input";
+import { Label } from "@components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../components/ui/select";
-import { Switch } from "../components/ui/switch";
-import type { DashboardApi } from "./api";
-import { ErrorPanel, LoadingPanel } from "./states";
-import { useDashboardResource } from "./useDashboardResource";
+} from "@components/ui/select";
+import { Switch } from "@components/ui/switch";
+import type { DashboardApi } from "@components/admin-shell/api";
+import { ErrorPanel, LoadingPanel } from "@components/admin-shell/states";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource";
 
 type Location = { id: string; name: string; slug: string };
 type Match = { id: string; name: string; slug: string; matchType: string };
@@ -95,13 +94,13 @@ const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 140);
-const previewUrl = (icon: Pick<Icon, "id" | "is_global" | "locationIds">) =>
-  `/api/icons/${encodeURIComponent(icon.id)}.svg${
-    icon.is_global === 1 || !icon.locationIds[0]
-      ? ""
-      : `?location=${encodeURIComponent(icon.locationIds[0])}`
-  }`;
-
+const previewUrl = (icon: Pick<Icon, "id" | "is_global" | "locationIds">) => {
+  const firstLocation = icon.locationIds?.[0];
+  return `/api/icons/${encodeURIComponent(icon.id)}.svg${icon.is_global === 1 || !firstLocation
+    ? ""
+    : `?location=${encodeURIComponent(firstLocation)}`
+    }`;
+};
 export function IconUploadControl({
   api,
   feature,
@@ -157,7 +156,7 @@ export function IconUploadControl({
       return (
         icon.is_global === 1 ||
         (!feature.isGlobal &&
-          feature.locationIds.every((id) => icon.locationIds.includes(id)))
+          feature.locationIds.every((id) => icon.locationIds?.includes(id)))
       );
     }) ?? [];
   async function chooseExisting(iconId: string) {
@@ -257,7 +256,9 @@ export function IconUploadControl({
           <Select
             value={feature.iconId ?? ""}
             disabled={busy}
-            onValueChange={(value) => void chooseExisting(value)}
+            onValueChange={(value) => {
+              if (value) void chooseExisting(value);
+            }}
           >
             <SelectTrigger>
               <SelectValue placeholder="Choose an icon…" />
@@ -354,7 +355,9 @@ export function IconUploadControl({
                 <Select
                   value={category}
                   disabled={busy}
-                  onValueChange={setCategory}
+                  onValueChange={(value) => {
+                    if (value) setCategory(value);
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -405,9 +408,7 @@ export function IconUploadControl({
                       checked={locationIds.includes(loc.id)}
                       onCheckedChange={(checked) =>
                         setLocationIds((v) =>
-                          checked
-                            ? [...v, loc.id]
-                            : v.filter((x) => x !== loc.id),
+                          checked ? [...v, loc.id] : v.filter((x) => x !== loc.id),
                         )
                       }
                     />
@@ -612,7 +613,7 @@ export function IconRegistryPanel({ api }: { api: DashboardApi }) {
           <Select
             value={category || "all"}
             onValueChange={(value) => {
-              setCategory(value === "all" ? "" : value);
+              setCategory(!value || value === "all" ? "" : value);
               setStatus("");
             }}
           >
@@ -631,10 +632,13 @@ export function IconRegistryPanel({ api }: { api: DashboardApi }) {
           <Select
             value={statusFilter}
             onValueChange={(value) => {
-              setStatusFilter(value);
-              setStatus("");
+              if (value) {
+                setStatusFilter(value);
+                setStatus("");
+              }
             }}
           >
+            
             <SelectTrigger aria-label="Filter by status">
               <SelectValue />
             </SelectTrigger>
@@ -696,12 +700,12 @@ export function IconRegistryPanel({ api }: { api: DashboardApi }) {
                   <Badge variant="outline">
                     {icon.is_global
                       ? "Global"
-                      : `${icon.locationIds.length} locations`}
+                      : `${icon.locationIds?.length ?? 0} locations`}
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {Object.values(icon.linked_ids).reduce(
-                    (n, list) => n + list.length,
+                  {Object.values(icon.linked_ids ?? {}).reduce(
+                    (n, list) => n + (list?.length ?? 0),
                     0,
                   )}{" "}
                   linked records
@@ -713,7 +717,7 @@ export function IconRegistryPanel({ api }: { api: DashboardApi }) {
                     onClick={() => {
                       setSelected(icon);
                       setGlobal(icon.is_global === 1);
-                      setAssigned([...icon.locationIds]);
+                      setAssigned([...(icon.locationIds ?? [])]);
                       setStatus("");
                     }}
                   >
@@ -807,9 +811,7 @@ export function IconRegistryPanel({ api }: { api: DashboardApi }) {
                       checked={assigned.includes(loc.id)}
                       onCheckedChange={(checked) =>
                         setAssigned((v) =>
-                          checked
-                            ? [...v, loc.id]
-                            : v.filter((x) => x !== loc.id),
+                          checked ? [...v, loc.id] : v.filter((x) => x !== loc.id),
                         )
                       }
                     />

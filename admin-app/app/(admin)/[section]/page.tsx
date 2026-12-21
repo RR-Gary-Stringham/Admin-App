@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DASHBOARD_NAV } from "../../../../src/dashboard/navigation.ts";
-import { BlueprintSectionView } from "../../../components/admin-shell/blueprint-section-view.tsx";
+import { DASHBOARD_NAV } from "@components/admin-shell/navigation.ts";
+import { BlueprintSectionView } from "@components/admin-shell/blueprint-section-view.tsx";
 import {
   PageHeader,
   PageStack,
-} from "../../../components/admin-shell/page-layout.tsx";
-import { AuditLogPanel } from "../../../components/audit-sync/AuditLogPanel.tsx";
-import { DataSyncPanel } from "../../../components/audit-sync/DataSyncPanel.tsx";
+} from "@components/admin-shell/page-layout.tsx";
+import { AuditLogPanel } from "@components/audit-sync/AuditLogPanel.tsx";
+import { DataSyncPanel } from "@components/audit-sync/DataSyncPanel.tsx";
 import {
   type CollectionScope,
   DashboardPanelHost,
-} from "../../../components/DashboardPanelHost.tsx";
-import { HighlightsPanel } from "../../../components/highlights/HighlightsPanel.tsx";
-import { PropertyEditorialPanel } from "../../../components/property/PropertyEditorialPanel.tsx";
-import { InstagramFeedPanel } from "../../../components/social-feed/InstagramFeedPanel.tsx";
-import { UsersAccessPanel } from "../../../components/users/UsersAccessPanel.tsx";
+} from "@components/admin-shell/DashboardPanelHost.tsx";
+import { HighlightsPanel } from "@components/highlights/HighlightsPanel.tsx";
+import { PropertyEditorialPanel } from "@components/property/PropertyEditorialPanel.tsx";
+import { InstagramFeedPanel } from "@components/content/InstagramFeedPanel.tsx";
+import { UsersAccessPanel } from "@components/users/UsersAccessPanel.tsx";
 import { getBlueprintPageBySlug } from "../../../lib/blueprint-nav.ts";
 import {
   blueprintRouteFromSegment,

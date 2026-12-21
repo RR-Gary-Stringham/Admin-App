@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import {
   PageHeader,
   PageStack,
-} from "../../../components/admin-shell/page-layout.tsx";
-import { ComponentLibraryPanel } from "../../../components/system/ComponentLibraryPanel.tsx";
+} from "@components/admin-shell/page-layout.tsx";
+import { ComponentLibraryPanel } from "@components/system/ComponentLibraryPanel.tsx";
 import { getAdminSession } from "../../../lib/session.ts";
 import { loadThemeTokenMap } from "../../../lib/theme-token-map.ts";
 

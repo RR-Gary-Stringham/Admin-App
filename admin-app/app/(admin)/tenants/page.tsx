@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import {
   PageHeader,
   PageStack,
-} from "../../../components/admin-shell/page-layout.tsx";
-import { TenantsPanel } from "../../../components/system/TenantsPanel.tsx";
+} from "@components/admin-shell/page-layout.tsx";
+import { TenantsPanel } from "@components/system/TenantsPanel.tsx";
 import { getAdminSession } from "../../../lib/session.ts";
 
 export const dynamic = "force-dynamic";

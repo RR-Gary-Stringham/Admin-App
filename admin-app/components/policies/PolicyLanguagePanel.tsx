@@ -3,7 +3,7 @@
 import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input.tsx";
 import { useCallback, useEffect, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 
 interface PolicyCopyFieldSpec {

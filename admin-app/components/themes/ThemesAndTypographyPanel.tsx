@@ -21,12 +21,12 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import {
   cssFontFamilyWithFallback,
   normalizeCssFontFamilyStack,
   primaryCssFontFamily,
-} from "../../../src/shared/font-css.ts";
+} from "../../lib/font-css.ts";
 import { isValidHex, normalizeUppercaseHex } from "../../lib/color-hex.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 import { useRateCardsFlag } from "../../lib/use-engine-options.ts";

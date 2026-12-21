@@ -1,20 +1,20 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { DashboardApi } from "../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import {
   EmptyPanel,
   ErrorPanel,
   LoadingPanel,
-} from "../../src/dashboard/states.tsx";
-import { useDashboardResource } from "../../src/dashboard/useDashboardResource.ts";
+} from "@components/admin-shell/states.tsx";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource.ts";
 import {
   auditUnresolvedReferences,
   formatAuditInventorySummary,
   resolveDisplayLabel,
-} from "../lib/display-resolver.ts";
-import { useAdminProperty } from "../lib/property-context.tsx";
-import { loadAdminReferences } from "../lib/reference-data.ts";
+} from "../../lib/display-resolver.ts";
+import { useAdminProperty } from "../../lib/property-context.tsx";
+import { loadAdminReferences } from "../../lib/reference-data.ts";
 import {
   displayFields,
   RESOURCE_SECTIONS,
@@ -22,11 +22,11 @@ import {
   recordLabel,
   recordsFromResponse,
   recordTitleKey,
-} from "../lib/resource-fields.ts";
-import { getSectionTable } from "../lib/schema-registry.ts";
-import { DashboardLayout } from "./admin-shell/page-layout.tsx";
-import { Button } from "./ui/button.tsx";
-import { Card, CardContent, CardHeader } from "./ui/card.tsx";
+} from "../../lib/resource-fields.ts";
+import { getSectionTable } from "../../lib/schema-registry.ts";
+import { DashboardLayout } from "@components/admin-shell/page-layout.tsx";
+import { Button } from "@components/ui/button.tsx";
+import { Card, CardContent, CardHeader } from "@components/ui/card.tsx";
 import {
   Dialog,
   DialogContent,
@@ -34,8 +34,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "./ui/dialog.tsx";
-import { SchemaHelpTooltip, TableDefinitionHeader } from "./ui/schema-help.tsx";
+} from "@components/ui/dialog.tsx";
+import { SchemaHelpTooltip, TableDefinitionHeader } from "@components/ui/schema-help.tsx";
 
 const FALLBACK: ResourceSectionConfig = {
   path: "",
@@ -147,7 +147,7 @@ export function AdminResourcePanel({
             {metrics.map((record) => (
               <Card key={String(record.metric)}>
                 <CardHeader>
-                  <p className="break-words text-sm text-muted-foreground">
+                  <p className="wrap-break-words text-sm text-muted-foreground">
                     {String(record.metric).replace(/[_-]+/g, " ")}
                   </p>
                 </CardHeader>

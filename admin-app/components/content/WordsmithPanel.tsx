@@ -1,16 +1,14 @@
-// COW-159 Wordsmith editor: sys_app_copy definitions grouped and ordered by
-// the system catalog, with tenant and property override layers.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   type AppCopyDefinitionView,
   POLICY_LANGUAGE_GROUP,
   POLICY_LANGUAGE_MAX_LENGTH,
   validateAppCopyText,
-} from "../types/app-copy";
-import type { DashboardApi } from "./api";
+} from "../../types/app-copy";
+import type { DashboardApi } from "@components/admin-shell/api";
 import { IconPicker } from "./IconPicker";
-import { ErrorPanel, LoadingPanel } from "./states";
-import { useDashboardResource } from "./useDashboardResource";
+import { ErrorPanel, LoadingPanel } from "@components/admin-shell/states";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource";
 
 interface LocationOption {
   id: string;
@@ -187,7 +185,7 @@ function CopyFieldCard({
           </span>
         </div>
         {isText ? (
-          <p className="mt-1 break-words">
+          <p className="mt-1 wrap-break-words">
             {displayText(definition.effectiveText)}
           </p>
         ) : definition.effectiveIconPath ? (
@@ -317,7 +315,7 @@ export function WordsmithPanel({ api }: { api: DashboardApi }) {
 
   const locationName = useMemo(
     () =>
-      data?.locations.find(
+      data?.locations?.find(
         (entry) => entry.id === (data.selectedLocationId ?? locationId),
       )?.name ?? null,
     [data, locationId],
@@ -359,7 +357,7 @@ export function WordsmithPanel({ api }: { api: DashboardApi }) {
                 }
               >
                 <option value="">Portfolio (tenant only)</option>
-                {data?.locations.map((location) => (
+                {data?.locations?.map((location) => (
                   <option key={location.id} value={location.id}>
                     {location.name}
                   </option>

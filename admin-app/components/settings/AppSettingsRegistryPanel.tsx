@@ -5,14 +5,14 @@ import { NativeSelect } from "@components/ui/native-select.tsx";
 import { Textarea } from "@components/ui/textarea.tsx";
 /** Manage tenant-scoped application settings independently of legacy site-settings revisions. */
 import { useCallback, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api";
-import { writableAppSetting } from "../../../src/dashboard/appSettingsPayload";
+import type { DashboardApi } from "@components/admin-shell/api";
+import { writableAppSetting } from "@components/settings/appSettingsPayload";
 import {
   EmptyPanel,
   ErrorPanel,
   LoadingPanel,
-} from "../../../src/dashboard/states";
-import { useDashboardResource } from "../../../src/dashboard/useDashboardResource";
+} from "@components/admin-shell/states";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource";
 
 type ValueType = "boolean" | "string" | "number" | "json";
 type Setting = {
@@ -124,7 +124,7 @@ export function AppSettingsRegistryPanel({ api }: { api: DashboardApi }) {
   ).sort();
   return (
     <section
-      className="space-y-4 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)"
+      className="space-y-4 rounded-(--ap-card-radius,var(--radius)) border-(length:--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)"
       aria-label="Application settings registry"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">

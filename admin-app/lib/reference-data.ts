@@ -1,4 +1,4 @@
-import type { DashboardApi } from "../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import {
   createScopedReferenceStore,
   type ScopedReferenceStore,

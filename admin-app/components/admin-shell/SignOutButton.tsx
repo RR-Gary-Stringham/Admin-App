@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/Button";
+import { Button } from "@components/ui/Button";
 
 /** Plain form POST so the browser supplies the same-origin Origin header. */
 export function SignOutButton() {

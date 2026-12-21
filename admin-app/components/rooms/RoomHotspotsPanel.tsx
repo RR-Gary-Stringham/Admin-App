@@ -9,18 +9,18 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "@/components/ui/Button";
-import { Pill } from "@/components/ui/Pill";
+import { Button } from "@components/ui/button";
+import { Badge } from "@components/ui/badge";
 import {
   containedRect,
   type ImageRect,
   nudgePoint,
   pointToSource,
   type Size,
-} from "@/lib/hotspotCanvas";
-import { type DashboardApi, DashboardApiError } from "./api";
-import { EmptyPanel, ErrorPanel, LoadingPanel } from "./states";
-import { useDashboardResource } from "./useDashboardResource";
+} from "../../lib/hotspotCanvas";
+import { type DashboardApi, DashboardApiError } from "@components/admin-shell/api";
+import { EmptyPanel, ErrorPanel, LoadingPanel } from "@components/admin-shell/states";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource";
 
 interface Room {
   id: string;
@@ -181,21 +181,21 @@ function HotspotEditorCard({
   return (
     <li className="space-y-3 rounded-lg border border-border p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Pill size="small" textCase="title">
+        <Badge size="small" textCase="title">
           #{hotspot.displayOrder + 1}
-        </Pill>
-        <Pill variant="outline" size="small" textCase="title">
+        </Badge>
+        <Badge variant="outline" size="small" textCase="title">
           {hotspot.status}
-        </Pill>
+        </Badge>
         {hotspot.pendingDelete && (
-          <Pill colorScheme="bandana-red" size="small">
+          <Badge colorScheme="bandana-red" size="small">
             Pending deletion
-          </Pill>
+          </Badge>
         )}
         {hotspot.hasDraft && !hotspot.pendingDelete && (
-          <Pill size="small">Unpublished edit</Pill>
+          <Badge size="small">Unpublished edit</Badge>
         )}
-        <Pill
+        <Badge
           colorScheme={
             hotspot.reviewState === "pending" ? "bandana-red" : "lake-forest"
           }
@@ -203,7 +203,7 @@ function HotspotEditorCard({
           textCase="title"
         >
           {hotspot.reviewState}
-        </Pill>
+        </Badge>
       </div>
       <label className="flex flex-col gap-1 text-sm">
         Amenity
@@ -718,14 +718,14 @@ export function RoomHotspotsPanel({ api }: { api: DashboardApi }) {
             </select>
           </label>
         )}
-        <Pill
+        <Badge
           variant="outline"
           colorScheme="lake-forest"
           size="small"
           textCase="title"
         >
           COW-34 revisioned
-        </Pill>
+        </Badge>
       </div>
 
       <p className="text-sm text-muted-foreground">

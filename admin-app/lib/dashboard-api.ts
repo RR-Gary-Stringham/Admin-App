@@ -6,7 +6,7 @@
 import {
   createDashboardApi,
   type DashboardApi,
-} from "../../src/dashboard/api.ts";
+} from "@components/admin-shell/api.ts";
 
 export function createAdminDashboardApi(options?: {
   locationId?: string;

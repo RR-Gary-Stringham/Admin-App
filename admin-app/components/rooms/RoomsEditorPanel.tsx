@@ -1,6 +1,6 @@
 "use client";
 
-import { MediaAssetPicker } from "@components/conten/media-asset-picker.tsx";
+import { MediaAssetPicker } from "@components/content/media-asset-picker.tsx";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader } from "@components/ui/card.tsx";
 import { HumanSelect } from "@components/ui/human-select.tsx";
@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 import {
   CollectionGrid,
@@ -1239,7 +1239,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                 }
               >
                 {viewMode === "cards" && (
-                  <div className="flex aspect-[16/9] w-full shrink-0 items-center justify-center gap-2 border-b border-border bg-muted text-xs text-muted-foreground">
+                  <div className="flex aspect-video w-full shrink-0 items-center justify-center gap-2 border-b border-border bg-muted text-xs text-muted-foreground">
                     <Image className="size-4 shrink-0" />
                     {room.photo_count
                       ? `${room.photo_count} photos`
@@ -1253,7 +1253,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                       : "min-w-0 space-y-1"
                   }
                 >
-                  <p className="font-semibold break-words">{room.name}</p>
+                  <p className="font-semibold wrap-break-words">{room.name}</p>
                 </div>
               </button>
             ))}

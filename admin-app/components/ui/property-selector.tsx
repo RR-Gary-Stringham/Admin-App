@@ -64,7 +64,7 @@ export function PropertySelector({
       disabled={isSwitchingDisabled}
       aria-label={`Property scope: ${currentProperty.name}`}
       className={cn(
-        "flex h-9 w-full min-w-0 max-w-[140px] xs:max-w-[180px] sm:max-w-[220px] shrink items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-3 text-left font-normal text-foreground",
+        "flex h-9 w-full min-w-0 max-w-35 xs:max-w-[180px] sm:max-w-55 shrink items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-3 text-left font-normal text-foreground",
         isSwitchingDisabled && "cursor-not-allowed opacity-80",
         className,
       )}
@@ -99,8 +99,8 @@ export function PropertySelector({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-[240px] p-1.5">
+      <DropdownMenuTrigger render={triggerButton} />
+      <DropdownMenuContent align="start" className="w-60 p-1.5">
         <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
           Property Scope
         </DropdownMenuLabel>

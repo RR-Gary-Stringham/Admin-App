@@ -4,7 +4,7 @@ import {
   MediaAssetPicker,
   type MediaPickerAsset,
   type PlacementOverrides,
-} from "@components/conten/media-asset-picker.tsx";
+} from "@components/content/media-asset-picker.tsx";
 import { ActionsRowButtonGroup } from "@components/ui/actions-button-group.tsx";
 import { Button } from "@components/ui/button";
 import {

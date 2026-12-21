@@ -38,11 +38,11 @@ import {
  * and historical referents whose target entities were deleted remain visible.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { DashboardApi } from "../../../src/dashboard/api.ts";
+import type { DashboardApi } from "@components/admin-shell/api.ts";
 import type {
   AuditLogEntryDto,
   AuditLogPageResponse,
-} from "../../../src/types/audit-sync-contracts.ts";
+} from "../../types/audit-sync-contracts.ts";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 

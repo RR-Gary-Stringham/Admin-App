@@ -5,18 +5,18 @@ import { NativeSelect } from "@components/ui/native-select.tsx";
 // Draft saves never reach guests; only publish updates the published revision.
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { SiteSettings } from "@/types/site-settings";
-import type { DashboardApi } from "../../../src/dashboard/api";
+import type { SiteSettings } from "../../types/site-settings";
+import type { DashboardApi } from "@components/admin-shell/api";
 import {
   SITE_SETTING_FIELDS as FIELDS,
   hasUnsavedChanges,
-} from "../../../src/dashboard/siteSettingsForm";
+} from "@components/settings/siteSettingsForm";
 import {
   EmptyPanel,
   ErrorPanel,
   LoadingPanel,
-} from "../../../src/dashboard/states";
-import { useDashboardResource } from "../../../src/dashboard/useDashboardResource";
+} from "@components/admin-shell/states";
+import { useDashboardResource } from "@components/admin-shell/useDashboardResource";
 
 interface RevisionSummary {
   id: string;
@@ -100,7 +100,7 @@ export function SiteSettingsPanel({ api }: { api: DashboardApi }) {
         </p>
       </div>
 
-      <div className="space-y-4 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)">
+      <div className="space-y-4 rounded-(--ap-card-radius,var(--radius)) border-(length:--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)">
         <div className="grid gap-4 sm:grid-cols-2">
           {(["productionLayout", "demoLayout"] as const).map((key) => (
             <fieldset key={key} className="grid gap-2">
@@ -180,7 +180,7 @@ export function SiteSettingsPanel({ api }: { api: DashboardApi }) {
       </div>
 
       <div
-        className="space-y-3 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)"
+        className="space-y-3 rounded-(--ap-card-radius,var(--radius)) border-(length:--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)"
         role="status"
       >
         <h3 className="font-heading text-lg text-foreground">
@@ -240,7 +240,7 @@ export function SiteSettingsPanel({ api }: { api: DashboardApi }) {
       )}
       {actionError && <ErrorPanel message={actionError} />}
 
-      <div className="space-y-3 rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)">
+      <div className="space-y-3 rounded-(--ap-card-radius,var(--radius)) border-(length:--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem)">
         <h3 className="font-heading text-lg text-foreground">
           Revision history
         </h3>

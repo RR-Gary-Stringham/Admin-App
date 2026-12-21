@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { SystemAccessPanel } from "../../../components/users/SystemAccessPanel.tsx";
+import { SystemAccessPanel } from "@components/users/SystemAccessPanel.tsx";
 import { getAdminSession } from "../../../lib/session.ts";
 
 export const dynamic = "force-dynamic";

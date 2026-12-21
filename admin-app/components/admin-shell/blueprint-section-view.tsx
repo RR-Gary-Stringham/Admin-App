@@ -45,7 +45,7 @@ import { DataSyncPanel } from "../audit-sync/DataSyncPanel.tsx";
 import {
   LocalInsightsAdminPanel,
   OutletsAdminPanel,
-} from "../outlets-events/OutletsEventsInsightsPanels.tsx";
+} from "@components/events/OutletsEventsInsightsPanels.tsx";
 import { RateCardsPanel } from "../rate-cards/RateCardsPanel.tsx";
 import { BookingRecoveryAdminPanel } from "../recovery/BookingRecoveryAdminPanel.tsx";
 import { AdminBreadcrumb, PageStack } from "./page-layout.tsx";
@@ -150,8 +150,12 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
             This feature is off. Enable Configurable Rate Cards in Engine
             Options.
           </p>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/settings">Open Engine Options</Link>
+          <Button
+            render={<Link href="/settings" />}
+            nativeButton={false}
+            variant="outline"
+            size="sm"
+          >Open Engine Options
           </Button>
         </section>
       )}
@@ -332,12 +336,13 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
                     </CardDescription>
                   </CardHeader>
                   <CardFooter className="border-t border-border/50 py-3">
-                    <Button asChild size="sm" className="w-full">
-                      <Link href="/rate-cards">
-                        Open Rate Cards Catalog
-                        <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
-                      </Link>
-                    </Button>
+                  <Button
+                      render={<Link href="/rate-cards" />}
+                      nativeButton={false}
+                      variant="outline"
+                      size="sm"
+                    > Open Rate Cards Catalog
+                  </Button>
                   </CardFooter>
                 </Card>
 
@@ -358,12 +363,13 @@ export function BlueprintSectionView({ page }: { page: BlueprintPage }) {
                     </CardDescription>
                   </CardHeader>
                   <CardFooter className="border-t border-border/50 py-3">
-                    <Button asChild size="sm" className="w-full">
-                      <Link href="/themes">
-                        Open Themes & Typography
-                        <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
-                      </Link>
-                    </Button>
+                    <Button
+                      render={<Link href="/themes" />}
+                      nativeButton={false}
+                      variant="outline"
+                      size="sm"
+                    > Open Themes & Typography
+                  </Button>
                   </CardFooter>
                 </Card>
               </div>

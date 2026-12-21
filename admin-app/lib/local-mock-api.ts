@@ -2,7 +2,7 @@ import {
   CONFIGURABLE_RATE_CARDS_KEY,
   ENGINE_OPTION_DEFINITIONS,
   type EngineOptionValue,
-} from "../../src/shared/engine-options.ts";
+} from "./engine-options.ts";
 import { PORTFOLIO_PROPERTIES } from "./blueprint-nav.ts";
 
 const TENANT_ID = process.env.TENANT_ID?.trim() || "urban-cowboy";
