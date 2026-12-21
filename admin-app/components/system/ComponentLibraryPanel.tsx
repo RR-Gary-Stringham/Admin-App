@@ -17,6 +17,7 @@ import {
 } from "../ui/card.tsx";
 import { Input } from "../ui/input.tsx";
 import { ItemLayoutNav } from "../ui/item-layout-nav.tsx";
+import { ItemViewLayout, type ItemViewListItem } from "../ui/item_view_layout.tsx";
 import { NativeSelect } from "../ui/native-select.tsx";
 import { NumberStepper } from "../ui/number-stepper.tsx";
 import { PageLayoutNav } from "../ui/page-layout-nav.tsx";
@@ -83,9 +84,75 @@ const ACTION_ROW_PRESETS = [
   },
 ] as const;
 
+const ITEM_LIST_OPTIONS = [
+  { value: "Item 1", label: "Item 1" },
+  { value: "Item 2", label: "Item 2" },
+  { value: "Item 3", label: "Item 3" },
+  { value: "Item 4", label: "Item 4" },
+] as const;
+
+const ITEM_VIEW_TABS = [
+  { value: "Tab 1", label: "Tab 1" },
+  { value: "Tab 2", label: "Tab 2" },
+  { value: "Tab 3", label: "Tab 3" },
+] as const;
+
+const ITEM_VIEW_DETAILS: Record<string, ItemViewListItem[]> = {
+  "Item 1": [
+    {
+      id: "ben-1",
+      title: "Headline",
+      subtitle: "Body Text",
+      meta: "meta item",
+    },
+    {
+      id: "ben-2",
+      title: "Headline",
+      subtitle: "Body Text",
+      meta: "meta item",
+    },
+    {
+      id: "ben-3",
+      title: "Headline",
+      subtitle: "Body Text",
+      meta: "meta item",
+    },
+    {
+      id: "ben-4",
+      title: "Headline",
+      subtitle: "Body Text",
+      meta: "meta item",
+    },
+  ],
+  "Item 2": [
+    {
+      id: "ben-k1",
+      title: "Headline",
+      subtitle: "Body Text",
+      meta: "meta item",
+    },
+    {
+      id: "ben-k2",
+      title: "Headline",
+      subtitle: "Body Text",
+      meta: "meta item",
+    },
+  ],
+  "Item 3": [
+    {
+      id: "ben-t1",
+      title: "Headline",
+      subtitle: "Body Text",
+      meta: "meta item",
+    },
+  ],
+  "Item 4": [],
+};
+
 const REGISTRY_ROWS = [
   ["page-layout-nav", "PageLayoutNav", "Top-level menu page layout: single | breadcrumb trail (2–3+ levels), full-size heading & description, opt-in tabs/search/filters/Cards-List/primary action", "--ap-font-eyebrow, --ap-font-headline, --ap-font-body, --ap-font-button"],
   ["item-layout-nav", "ItemLayoutNav", "Item / nested-collection layout: NO breadcrumbs, reduced heading & description, opt-in inline Active toggle (distinct from Published), tabs/search/filters/Cards-List/primary action", "--ap-font-headline, --ap-font-body, --ap-font-label, --ap-font-button"],
+  ["item-view-layout", "ItemViewLayout", "Master-detail item view layout: Row 1 intrinsic-width NativeSelect + far-right hugging Tabs (wraps to Row 2 on narrow, stacks on mobile); Col 1 25% (260px floor) pinned rail with [00] count, + New Item, search & mobile dropdown collapse; Col 2 75% form slot + zero-item empty state", "--ap-control-height, --ap-card-radius, --ap-card-padding, --ap-card-padding-compact, --ap-form-column-gap, --border, --primary, --secondary"],
   ["actions-button-group", "ActionsButtonGroup", "Card-level action pair: [ X ] [ Save ]", "--border, --primary, --primary-foreground"],
   ["actions-row-button-group", "ActionsRowButtonGroup", "Dynamic 5-state item lifecycle action row (new, existing, dirty, saved draft)", "--primary, --secondary, --destructive, --border"],
   ["status-badge", "StatusBadge", "Halo-dot lamp indicator + label only (published, draft, unpublished, inactive)", "--lake-forest-*, --copper-*, --bandana-red-*, --smoke-*"],
@@ -190,6 +257,13 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
   const [roomTab, setRoomTab] = useState("details");
   const [locationActive, setLocationActive] = useState(true);
   const [locationTab, setLocationTab] = useState("overview");
+  const [listItem, setlistItem] = useState("grand-parlor-suite");
+  const [ITEM_VIEW_DETAILS, setITEM_VIEW_DETAILS] = useState("overview");
+  const [itemSearch, setitemSearch] = useState("");
+  const [detailByItem, setdetailByItem] = useState<Record<string, ItemViewListItem[]>>(
+    ITEM_VIEW_DETAILS,
+  );
+  const [selectedItemId, setselectedItemId] = useState<string | null>("ben-1");
   const [actionPresetKey, setActionPresetKey] = useState<(typeof ACTION_ROW_PRESETS)[number]["key"]>("existing-clean");
   const [actionNotice, setActionNotice] = useState<string>("");
   const [feedback, setFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -198,6 +272,32 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
   const activePreset =
     ACTION_ROW_PRESETS.find((preset) => preset.key === actionPresetKey) ??
     ACTION_ROW_PRESETS[0];
+
+  const currentListItems = detailByItem[listItem] ?? [];
+
+  function handlelistItemChange(nextRoom: string) {
+    setlistItem(nextRoom);
+    setitemSearch("");
+    const nextList = detailByItem[nextRoom] ?? [];
+    setselectedItemId(nextList[0]?.id ?? null);
+  }
+
+  function handleNewItem() {
+    const nextCount = currentListItems.length + 1;
+    const created: ItemViewListItem = {
+      id: `ben-${Date.now()}`,
+      title: `New Item ${nextCount}`,
+      subtitle: "Draft guest perk awaiting configuration",
+      meta: "Draft",
+    };
+    setdetailByItem((prev) => ({
+      ...prev,
+      [listItem]: [created, ...(prev[listItem] ?? [])],
+    }));
+    setitemSearch("");
+    setselectedItemId(created.id);
+    setActionNotice(`Created ${created.title}`);
+  }
 
   const allDaysSelected = repeatDays.length === WEEK_DAYS.length;
 
@@ -1016,7 +1116,52 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
           </CardContent>
         </Card>
 
-        {/* 3. Canonical Nested Example A: Stay | Rooms | Alpine Bathing Suite */}
+        {/* 3. Item View Layout (Item List) */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-1.5">
+              <CardTitle>Item View Layout</CardTitle>
+              <InfoTooltip
+                label="Item View Layout"
+                content="ItemViewLayout · Reusable master-detail layout for sections like The Benefits. Row 1 pairs an intrinsic-width NativeSelect with far-right hugging Tabs (wrapping on narrow viewports and stacking on mobile). Column 1 enforces 25% width (260px floor) and collapses to a dropdown on mobile; Column 2 exposes a pure form slot with an automatic empty state."
+              />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-md border border-border/60 p-5">
+              <ItemViewLayout
+                primarySelectorLabel="List Item"
+                primaryOptions={ITEM_LIST_OPTIONS}
+                selectedPrimary={listItem}
+                onPrimaryChange={handlelistItemChange}
+                tabs={ITEM_VIEW_TABS}
+                activeTab={ITEM_VIEW_DETAILS}
+                onTabChange={setITEM_VIEW_DETAILS}
+                itemLabel="Item List"
+                newItemLabel="New Item"
+                onNewItem={handleNewItem}
+                items={currentListItems}
+                selectedItemId={selectedItemId}
+                onSelectItem={setselectedItemId}
+                searchQuery={itemSearch}
+                onSearchChange={setitemSearch}
+                searchPlaceholder="Filter items..."
+                renderForm={({ primaryOption, activeTab: tabObj, selectedItem }) => (
+                  <div
+                    data-slot="item-view-empty-form-slot"
+                    className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-(--ap-input-radius) border border-dashed border-border p-8 text-center"
+                  >
+                    <p className="text-sm font-medium text-foreground">
+                      Form component slot
+                    </p>
+                  </div>
+                )}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 4. Canonical Nested Example A: Stay | Rooms | Alpine Bathing Suite */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-1.5">
@@ -1072,7 +1217,7 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
           </CardContent>
         </Card>
 
-        {/* 4. Canonical Nested Example B: Locations | Catskills */}
+        {/* 5. Canonical Nested Example B: Locations | Catskills */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-1.5">
@@ -1137,7 +1282,7 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
           </CardContent>
         </Card>
 
-        {/* 3. Card View Layout */}
+        {/* 6. Card View Layout */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-1.5">
@@ -1179,7 +1324,7 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
           </CardContent>
         </Card>
 
-        {/* 4. List View Layout */}
+        {/* 7. List View Layout */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-1.5">
@@ -1238,7 +1383,7 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
           </CardContent>
         </Card>
 
-        {/* 5. Actions Button Group */}
+        {/* 8. Actions Button Group */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-1.5">
@@ -1262,7 +1407,7 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
           </CardContent>
         </Card>
 
-        {/* 6. Actions Row Button Group */}
+        {/* 9. Actions Row Button Group */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-1.5">
