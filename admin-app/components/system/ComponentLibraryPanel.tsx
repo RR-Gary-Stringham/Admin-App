@@ -401,7 +401,7 @@ export function ComponentLibraryPanel({
   const [ITEM_VIEW_DETAILS, setITEM_VIEW_DETAILS] = useState("overview");
   const [itemSearch, setitemSearch] = useState("");
   const [detailByItem, setdetailByItem] =
-    useState<Record<string, ItemViewListItem[]>>(ITEM_VIEW_DETAILS);
+    useState<Record<string, ItemViewListItem[]>>(_ITEM_VIEW_DETAILS);
   const [selectedItemId, setselectedItemId] = useState<string | null>("ben-1");
   const [actionPresetKey, setActionPresetKey] =
     useState<(typeof ACTION_ROW_PRESETS)[number]["key"]>("existing-clean");

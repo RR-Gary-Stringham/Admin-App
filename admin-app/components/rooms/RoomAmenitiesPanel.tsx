@@ -187,9 +187,6 @@ export function RoomAmenitiesPanel({
           </div>
           <Badge
             variant="outline"
-            colorScheme="lake-forest"
-            size="small"
-            textCase="title"
           >
             Property &amp; Estate Scope
           </Badge>
@@ -229,10 +226,8 @@ export function RoomAmenitiesPanel({
             id="tab-assignments"
             aria-selected={mode === "assignments"}
             aria-controls="panel-assignments"
-            variant={mode === "assignments" ? "filled" : "outline"}
-            colorScheme="lake-forest"
-            size="small"
-            textCase="title"
+            variant={mode === "assignments" ? "default" : "outline"}
+            size="sm"
             onClick={() => setMode("assignments")}
           >
             Room assignments
@@ -580,7 +575,7 @@ function RoomAssignments({
 
       <section aria-labelledby="assigned-heading" className="space-y-3">
         <h3 id="assigned-heading" className="font-heading text-lg">
-          Assigned amenities <Badge size="xsmall">{managed.length}</Badge>
+          Assigned amenities <Badge>{managed.length}</Badge>
         </h3>
         {managed.length === 0 ? (
           <EmptyPanel message="No amenities are assigned to this room yet." />
@@ -595,54 +590,46 @@ function RoomAssignments({
                   <span className="text-sm font-medium">
                     {nameFor(item.amenityId)}
                   </span>
-                  <Badge size="xsmall" variant="outline">
+                  <Badge variant="outline">
                     #{index}
                   </Badge>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
-                    iconOnly
-                    icon={<ArrowLeft />}
-                    aria-label={`Move ${nameFor(item.amenityId)} earlier`}
+                    size="icon-sm"
                     variant="outline"
-                    colorScheme="light"
-                    size="xsmall"
-                    textCase="title"
+                    aria-label={`Move ${nameFor(item.amenityId)} earlier`}
                     disabled={index === 0}
                     onClick={() => move(index, -1)}
-                  />
+                  >
+                    <ArrowLeft />
+                  </Button>
                   <Button
-                    iconOnly
-                    icon={<ArrowRight />}
-                    aria-label={`Move ${nameFor(item.amenityId)} later`}
+                    size="icon-sm"
                     variant="outline"
-                    colorScheme="light"
-                    size="xsmall"
-                    textCase="title"
+                    aria-label={`Move ${nameFor(item.amenityId)} later`}
                     disabled={index === managed.length - 1}
                     onClick={() => move(index, 1)}
-                  />
+                  >
+                    <ArrowRight />
+                  </Button>
                   <Button
-                    iconOnly
-                    icon={item.excluded ? <Lock /> : <LockOpen />}
+                    size="icon-sm"
+                    variant={item.excluded ? "default" : "outline"}
                     aria-label={`${item.excluded ? "Unrestrict" : "Restrict"} ${nameFor(item.amenityId)}`}
                     aria-pressed={item.excluded}
-                    variant={item.excluded ? "filled" : "outline"}
-                    colorScheme="copper"
-                    size="xsmall"
-                    textCase="title"
                     onClick={() => toggleRestricted(index)}
-                  />
+                  >
+                    {item.excluded ? <Lock /> : <LockOpen />}
+                  </Button>
                   <Button
-                    iconOnly
-                    icon={<X />}
-                    aria-label={`Remove ${nameFor(item.amenityId)} from this room`}
+                    size="icon-sm"
                     variant="outline"
-                    colorScheme="light"
-                    size="xsmall"
-                    textCase="title"
+                    aria-label={`Remove ${nameFor(item.amenityId)} from this room`}
                     onClick={() => remove(item.amenityId)}
-                  />
+                  >
+                    <X />
+                  </Button>
                 </div>
                 {item.excluded && (
                   <p className="text-xs text-muted-foreground">
@@ -659,7 +646,7 @@ function RoomAssignments({
         <section aria-labelledby="preserved-heading" className="space-y-3">
           <h3 id="preserved-heading" className="font-heading text-lg">
             Preserved from other collections{" "}
-            <Badge size="xsmall" variant="outline">
+            <Badge variant="outline">
               {preserved.length}
             </Badge>
           </h3>
@@ -706,15 +693,13 @@ function RoomAssignments({
             {available.map((amenity) => (
               <li key={amenity.id}>
                 <Button
-                  icon={<Plus />}
                   aria-label={`Add ${amenity.name} to this room`}
                   variant="outline"
-                  colorScheme="light"
-                  size="small"
-                  textCase="title"
+                  size="sm"
                   className="w-full"
                   onClick={() => add(amenity.id)}
                 >
+                  <Plus />
                   {amenity.name}
                 </Button>
               </li>
@@ -730,20 +715,16 @@ function RoomAssignments({
         <div className="flex flex-wrap gap-3">
           <Button
             variant="outline"
-            colorScheme="lake-forest"
-            size="small"
-            textCase="title"
-            isLoading={saving}
+            size="sm"
+            loading={saving}
             onClick={() => void saveDraft()}
           >
             Save draft
           </Button>
           <Button
-            variant="filled"
-            colorScheme="lake-forest"
-            size="small"
-            textCase="title"
-            isLoading={saving}
+            variant="default"
+            size="sm"
+            loading={saving}
             disabled={!room.data.itemId || dirty}
             onClick={() => void publish()}
           >
@@ -776,10 +757,8 @@ function RoomAssignments({
             </label>
             <Button
               variant="outline"
-              colorScheme="copper"
-              size="small"
-              textCase="title"
-              isLoading={saving}
+              size="sm"
+              loading={saving}
               onClick={() => void rollback()}
             >
               Roll back
@@ -1276,10 +1255,8 @@ function AmenityContentEditor({
             <li key={amenity.id}>
               <Button
                 aria-pressed={selectedId === amenity.id}
-                variant={selectedId === amenity.id ? "filled" : "outline"}
-                colorScheme="light"
-                size="small"
-                textCase="title"
+                variant={selectedId === amenity.id ? "default" : "outline"}
+                size="sm"
                 className="w-full"
                 onClick={() => setSelectedId(amenity.id)}
               >
@@ -1299,7 +1276,7 @@ function AmenityContentEditor({
             {selected ? selected.name : "Select an amenity"}
           </h3>
           {selected?.hasUnpublishedDraft && (
-            <Badge size="xsmall" colorScheme="copper">
+            <Badge variant="secondary">
               Unpublished draft
             </Badge>
           )}
@@ -1419,20 +1396,16 @@ function AmenityContentEditor({
             <div className="flex flex-wrap gap-3">
               <Button
                 variant="outline"
-                colorScheme="lake-forest"
-                size="small"
-                textCase="title"
-                isLoading={saving}
+                size="sm"
+                loading={saving}
                 onClick={() => void saveDraft()}
               >
                 Save draft
               </Button>
               <Button
-                variant="filled"
-                colorScheme="lake-forest"
-                size="small"
-                textCase="title"
-                isLoading={saving}
+                variant="default"
+                size="sm"
+                loading={saving}
                 disabled={!editorItemId || contentDirty}
                 onClick={() => void publish()}
               >
@@ -1458,10 +1431,8 @@ function AmenityContentEditor({
                 </label>
                 <Button
                   variant="outline"
-                  colorScheme="copper"
-                  size="small"
-                  textCase="title"
-                  isLoading={saving}
+                  size="sm"
+                  loading={saving}
                   onClick={() => void rollback()}
                 >
                   Roll back

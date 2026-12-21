@@ -2,7 +2,7 @@
 // scope-aware admin endpoint the Icon Library uses, and previews the selected
 // icon through the public SVG route.
 
-import type { DashboardApi } from "@api";
+import type { DashboardApi } from "@components/admin-shell/api";
 import { useCallback, useEffect, useState } from "react";
 
 interface RegistryIcon {

@@ -562,8 +562,13 @@ export function RateCardsPanel() {
               </p>
             </div>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/settings">Engine Options</Link>
+          <Button
+            render={<Link href="/settings" />}
+            nativeButton={false}
+            variant="outline"
+            size="sm"
+          >
+            Engine Options
           </Button>
         </section>
       )}

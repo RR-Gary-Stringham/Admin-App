@@ -392,13 +392,13 @@ function RoomGallery({
                   </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
-                  <Pill size="xsmall" variant="outline">
+                  <Badge variant="outline">
                     #{index + 1}
-                  </Pill>
+                  </Badge>
                   {item.excluded && (
-                    <Pill size="xsmall" colorScheme="copper">
+                    <Badge variant="secondary">
                       Excluded
-                    </Pill>
+                    </Badge>
                   )}
                   <span className="truncate text-xs text-muted-foreground">
                     {meta?.originalFilename ?? item.mediaAssetId}
@@ -406,36 +406,28 @@ function RoomGallery({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    iconOnly
-                    icon={<ArrowLeft />}
-                    aria-label={`Move ${item.mediaAssetId} earlier`}
+                    size="icon-sm"
                     variant="outline"
-                    colorScheme="light"
-                    size="xsmall"
-                    textCase="title"
+                    aria-label={`Move ${item.mediaAssetId} earlier`}
                     disabled={index === 0}
                     onClick={() => move(index, -1)}
-                  />
+                  >
+                    <ArrowLeft />
+                  </Button>
                   <Button
-                    iconOnly
-                    icon={<ArrowRight />}
-                    aria-label={`Move ${item.mediaAssetId} later`}
+                    size="icon-sm"
                     variant="outline"
-                    colorScheme="light"
-                    size="xsmall"
-                    textCase="title"
+                    aria-label={`Move ${item.mediaAssetId} later`}
                     disabled={index === items.length - 1}
                     onClick={() => move(index, 1)}
-                  />
+                  >
+                    <ArrowRight />
+                  </Button>
                   <Button
-                    iconOnly
-                    icon={item.excluded ? <EyeOff /> : <Eye />}
+                    size="icon-sm"
+                    variant={item.excluded ? "default" : "outline"}
                     aria-label={`${item.excluded ? "Include" : "Exclude"} ${item.mediaAssetId}`}
                     aria-pressed={item.excluded}
-                    variant={item.excluded ? "filled" : "outline"}
-                    colorScheme="copper"
-                    size="xsmall"
-                    textCase="title"
                     onClick={() =>
                       change(
                         items.map((entry, position) =>
@@ -446,22 +438,22 @@ function RoomGallery({
                         "Exclusion updated.",
                       )
                     }
-                  />
+                  >
+                    {item.excluded ? <EyeOff /> : <Eye />}
+                  </Button>
                   <Button
-                    iconOnly
-                    icon={<X />}
-                    aria-label={`Unlink ${item.mediaAssetId}`}
+                    size="icon-sm"
                     variant="outline"
-                    colorScheme="light"
-                    size="xsmall"
-                    textCase="title"
+                    aria-label={`Unlink ${item.mediaAssetId}`}
                     onClick={() =>
                       change(
                         items.filter((_, position) => position !== index),
                         "Photo unlinked.",
                       )
                     }
-                  />
+                  >
+                    <X />
+                  </Button>
                 </div>
                 <label className="flex flex-col gap-1 text-xs">
                   Alt text
@@ -556,15 +548,12 @@ function RoomGallery({
               </select>
             </label>
             <Button
-              icon={<Plus />}
               variant="outline"
-              colorScheme="lake-forest"
-              size="small"
-              textCase="title"
+              size="sm"
               disabled={!addId}
               onClick={add}
             >
-              Link photo
+              <Plus /> Link photo
             </Button>
           </>
         )}
@@ -579,20 +568,16 @@ function RoomGallery({
         </h3>
         <Button
           variant="outline"
-          colorScheme="lake-forest"
-          size="small"
-          textCase="title"
-          isLoading={saving}
+          size="sm"
+          loading={saving}
           onClick={() => void saveDraft()}
         >
           Save draft
         </Button>
         <Button
-          variant="filled"
-          colorScheme="lake-forest"
-          size="small"
-          textCase="title"
-          isLoading={saving}
+          variant="default"
+          size="sm"
+          loading={saving}
           disabled={!gallery.data.itemId || dirty}
           onClick={() => void publish()}
         >
@@ -617,10 +602,8 @@ function RoomGallery({
             </label>
             <Button
               variant="outline"
-              colorScheme="copper"
-              size="small"
-              textCase="title"
-              isLoading={saving}
+              size="sm"
+              loading={saving}
               onClick={() => void rollback()}
             >
               Roll back

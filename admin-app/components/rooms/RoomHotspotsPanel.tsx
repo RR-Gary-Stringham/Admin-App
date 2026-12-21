@@ -181,26 +181,24 @@ function HotspotEditorCard({
   return (
     <li className="space-y-3 rounded-lg border border-border p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge size="small" textCase="title">
+        <Badge>
           #{hotspot.displayOrder + 1}
         </Badge>
-        <Badge variant="outline" size="small" textCase="title">
+        <Badge variant="outline">
           {hotspot.status}
         </Badge>
         {hotspot.pendingDelete && (
-          <Badge colorScheme="bandana-red" size="small">
+          <Badge variant="destructive">
             Pending deletion
           </Badge>
         )}
         {hotspot.hasDraft && !hotspot.pendingDelete && (
-          <Badge size="small">Unpublished edit</Badge>
+          <Badge>Unpublished edit</Badge>
         )}
         <Badge
-          colorScheme={
-            hotspot.reviewState === "pending" ? "bandana-red" : "lake-forest"
+          variant={
+            hotspot.reviewState === "pending" ? "destructive" : "secondary"
           }
-          size="small"
-          textCase="title"
         >
           {hotspot.reviewState}
         </Badge>
@@ -254,11 +252,9 @@ function HotspotEditorCard({
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          colorScheme="copper"
-          size="small"
-          textCase="title"
+          size="sm"
           disabled={busy || hotspot.pendingDelete}
-          isLoading={busy}
+          loading={busy}
           onClick={save}
         >
           Save pin
@@ -266,9 +262,7 @@ function HotspotEditorCard({
         <Button
           type="button"
           variant="outline"
-          colorScheme="lake-forest"
-          size="small"
-          textCase="title"
+          size="sm"
           disabled={
             busy || hotspot.pendingDelete || hotspot.reviewState === "approved"
           }
@@ -279,9 +273,7 @@ function HotspotEditorCard({
         <Button
           type="button"
           variant="outline"
-          colorScheme="bandana-red"
-          size="small"
-          textCase="title"
+          size="sm"
           disabled={
             busy || hotspot.pendingDelete || hotspot.reviewState === "pending"
           }
@@ -291,10 +283,8 @@ function HotspotEditorCard({
         </Button>
         <Button
           type="button"
-          variant="transparent"
-          colorScheme="bandana-red"
-          size="small"
-          textCase="title"
+          variant="ghost"
+          size="sm"
           disabled={busy || hotspot.pendingDelete}
           onClick={remove}
         >
@@ -720,9 +710,6 @@ export function RoomHotspotsPanel({ api }: { api: DashboardApi }) {
         )}
         <Badge
           variant="outline"
-          colorScheme="lake-forest"
-          size="small"
-          textCase="title"
         >
           COW-34 revisioned
         </Badge>
@@ -814,9 +801,7 @@ export function RoomHotspotsPanel({ api }: { api: DashboardApi }) {
             </p>
             <Button
               type="button"
-              colorScheme="copper"
-              size="small"
-              textCase="title"
+              size="sm"
               disabled={busy}
               onClick={addPin}
             >
@@ -858,9 +843,7 @@ export function RoomHotspotsPanel({ api }: { api: DashboardApi }) {
             </label>
             <Button
               type="button"
-              colorScheme="copper"
-              size="small"
-              textCase="title"
+              size="sm"
               disabled={busy}
               onClick={publish}
             >
@@ -869,9 +852,7 @@ export function RoomHotspotsPanel({ api }: { api: DashboardApi }) {
             <Button
               type="button"
               variant="outline"
-              colorScheme="lake-forest"
-              size="small"
-              textCase="title"
+              size="sm"
               disabled={busy || !versionId}
               onClick={rollback}
             >
@@ -938,9 +919,7 @@ export function RoomHotspotsPanel({ api }: { api: DashboardApi }) {
             <Button
               type="button"
               variant="outline"
-              colorScheme="lake-forest"
-              size="small"
-              textCase="title"
+              size="sm"
               disabled={busy || !fromVersionId || !toVersionId}
               onClick={plan}
             >
@@ -948,9 +927,7 @@ export function RoomHotspotsPanel({ api }: { api: DashboardApi }) {
             </Button>
             <Button
               type="button"
-              colorScheme="copper"
-              size="small"
-              textCase="title"
+              size="sm"
               disabled={busy || !fromVersionId || !toVersionId}
               onClick={apply}
             >
