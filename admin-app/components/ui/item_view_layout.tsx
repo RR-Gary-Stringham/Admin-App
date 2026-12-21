@@ -1,12 +1,13 @@
 "use client";
 
-import { Inbox, Plus, RotateCcw, Search, X } from "lucide-react";
 import * as React from "react";
+import { Inbox, Plus, RotateCcw, Search, X } from "lucide-react";
 import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 import { Input } from "./input.tsx";
 import { NativeSelect } from "./native-select.tsx";
 import { Tabs, TabsList, TabsTrigger } from "./tabs.tsx";
+import { ItemLayoutNav } from "./item-layout-nav.tsx";
 
 export interface ItemViewSelectOption {
   value: string;
@@ -23,6 +24,7 @@ export interface ItemViewListItem {
   title: string;
   subtitle?: string;
   meta?: string;
+  active?: boolean;
 }
 
 export interface ItemViewSlotContext<
@@ -61,6 +63,14 @@ export interface ItemViewLayoutProps<
   searchQuery?: string;
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
+  /** Column 2 top ItemLayoutNav (heading + Active toggle only). */
+  showItemHeader?: boolean;
+  itemHeaderTitle?: React.ReactNode;
+  itemHeaderDescription?: React.ReactNode;
+  showActiveToggle?: boolean;
+  isItemActive?: boolean;
+  onItemActiveChange?: (checked: boolean, item: TItem) => void;
+  activeLabel?: string;
   /** Column 2 form slot (function-as-prop, render-children, or static node). */
   renderForm?: (context: ItemViewSlotContext<TItem>) => React.ReactNode;
   renderEmptyState?: (context: ItemViewSlotContext<TItem>) => React.ReactNode;
@@ -164,6 +174,13 @@ export function ItemViewLayout<
   searchQuery = "",
   onSearchChange,
   searchPlaceholder = "Filter items...",
+  showItemHeader = true,
+  itemHeaderTitle,
+  itemHeaderDescription,
+  showActiveToggle = true,
+  isItemActive,
+  onItemActiveChange,
+  activeLabel = "Active",
   renderForm,
   renderEmptyState,
   children,
@@ -210,18 +227,21 @@ export function ItemViewLayout<
     <section
       data-slot="item-view-layout"
       aria-label={`${itemLabel} workspace`}
-      className={cn("@container/item-view flex min-w-0 flex-col", className)}
+      className={cn(
+        "@container/item-view flex min-w-0 flex-col gap-(--ap-card-padding-compact,0.75rem)",
+        className,
+      )}
     >
       {/* Row 1: Intrinsic-width primary dropdown + far-right hugging tabs */}
       <header
         data-slot="item-view-header"
-        className="mb-(--ap-card-padding) flex flex-nowrap items-end justify-between gap-(--ap-form-column-gap) border-b border-border pb-(--ap-card-padding-compact) @max-[820px]/item-view:flex-col @max-[820px]/item-view:items-start @max-[820px]/item-view:gap-3"
+        className="flex flex-nowrap items-end justify-between gap-(--ap-form-column-gap,1rem) border-b border-border pb-(--ap-card-padding-compact,0.75rem) @max-[820px]/item-view:flex-col @max-[820px]/item-view:items-start @max-[820px]/item-view:gap-3"
       >
         <NativeSelect
           value={selectedPrimary}
           onChange={(e) => onPrimaryChange(e.target.value)}
           aria-label={primarySelectorLabel}
-          className="min-h-(--ap-control-height) w-max max-w-full shrink-0 @max-[520px]/item-view:w-full"
+          className="min-h-(--ap-control-height,2.25rem) w-max max-w-full shrink-0 @max-[520px]/item-view:w-full"
         >
           {primaryOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -237,12 +257,12 @@ export function ItemViewLayout<
             onValueChange={onTabChange}
             className="ml-auto shrink-0 @max-[820px]/item-view:ml-0 @max-[820px]/item-view:w-full"
           >
-            <TabsList className="flex w-auto flex-row items-stretch justify-end gap-1 @max-[820px]/item-view:w-full @max-[820px]/item-view:flex-wrap @max-[820px]/item-view:justify-start @max-[520px]/item-view:flex-col @max-[520px]/item-view:items-stretch">
+            <TabsList className="flex w-auto flex-row items-stretch justify-end">
               {tabs.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="min-h-(--ap-control-height) w-max flex-none whitespace-nowrap @max-[520px]/item-view:w-full @max-[520px]/item-view:justify-start"
+                  className="min-h-(--ap-control-height,2.25rem) w-max flex-none whitespace-nowrap @max-[520px]/item-view:w-full @max-[520px]/item-view:justify-start"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -255,7 +275,7 @@ export function ItemViewLayout<
       {/* Body: 2-Column Split (Col 1: 25% min 260px | Col 2: 75% min-w-0) */}
       <div
         data-slot="item-view-body"
-        className="grid grid-cols-[max(260px,25%)_minmax(0,1fr)] items-stretch gap-(--ap-card-padding) @max-[680px]/item-view:grid-cols-1 @max-[680px]/item-view:gap-(--ap-card-padding-compact)"
+        className="grid grid-cols-[max(260px,25%)_minmax(0,1fr)] items-stretch gap-(--ap-form-column-gap,1rem) @max-[680px]/item-view:grid-cols-1 @max-[680px]/item-view:gap-(--ap-card-padding-compact,0.75rem)"
       >
         {/* Column 1: Height-locked item rail (collapses to NativeSelect on mobile) */}
         <aside
@@ -263,15 +283,14 @@ export function ItemViewLayout<
           aria-label={`${itemLabel} list`}
           className="relative min-w-0"
         >
-          <div className="absolute inset-0 flex flex-col overflow-hidden rounded-(--ap-card-radius) border border-border bg-card @max-[680px]/item-view:static @max-[680px]/item-view:inset-auto">
+          <div className="absolute inset-0 flex flex-col overflow-hidden rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card @max-[680px]/item-view:static @max-[680px]/item-view:inset-auto">
             {/* Pinned Top Stack */}
-            <div className="flex shrink-0 flex-col gap-3 border-b border-border p-(--ap-card-padding-compact) @max-[680px]/item-view:border-b-0">
+            <div className="flex shrink-0 flex-col gap-3 border-b border-border p-(--ap-card-padding-compact,0.75rem) @max-[680px]/item-view:border-b-0">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold tracking-tight text-foreground">
                   {itemLabel}
                 </h2>
                 <span
-                  role="status"
                   aria-label={`${filteredItems.length} ${itemLabel.toLowerCase()}`}
                   className="inline-flex items-center justify-center rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-semibold tabular-nums text-secondary-foreground"
                 >
@@ -305,7 +324,7 @@ export function ItemViewLayout<
                     aria-label={`Filter ${itemLabel.toLowerCase()}`}
                     className={cn(
                       "min-h-(--ap-control-height) w-full pl-9",
-                      searchQuery && "pr-9",
+                      searchQuery && "pr-9"
                     )}
                   />
                   {searchQuery ? (
@@ -325,7 +344,7 @@ export function ItemViewLayout<
             </div>
 
             {/* Desktop Scrollable List Region (constrained to Column 2 height) */}
-
+            
             <div
               role="listbox"
               aria-label={`Selectable ${itemLabel.toLowerCase()}`}
@@ -350,27 +369,41 @@ export function ItemViewLayout<
                       className={cn(
                         "flex w-full flex-col gap-0.5 rounded-(--ap-button-radius) border border-transparent px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isSelected
-                          ? "border-border bg-secondary text-foreground"
-                          : "bg-transparent text-foreground hover:bg-secondary/60",
+                          ? "border-border bg-secondary text-secondary-foreground"
+                          : "bg-transparent text-foreground hover:bg-secondary/15"
                       )}
                     >
                       <div className="flex w-full min-w-0 items-center justify-between gap-2">
                         <span
                           className={cn(
                             "truncate text-sm",
-                            isSelected ? "font-semibold" : "font-medium",
+                            isSelected ? "font-semibold" : "font-medium"
                           )}
                         >
                           {item.title}
                         </span>
                         {item.meta ? (
-                          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                          <span
+                            className={cn(
+                              "shrink-0 text-xs tabular-nums",
+                              isSelected
+                                ? "text-secondary-foreground/80"
+                                : "text-muted-foreground"
+                            )}
+                          >
                             {item.meta}
                           </span>
                         ) : null}
                       </div>
                       {item.subtitle ? (
-                        <span className="truncate text-xs text-muted-foreground">
+                        <span
+                          className={cn(
+                            "truncate text-xs",
+                            isSelected
+                              ? "text-secondary-foreground/80"
+                              : "text-muted-foreground"
+                          )}
+                        >
                           {item.subtitle}
                         </span>
                       ) : null}
@@ -381,7 +414,7 @@ export function ItemViewLayout<
             </div>
 
             {/* Mobile Dropdown Collapse */}
-            <div className="hidden px-(--ap-card-padding-compact) pb-(--ap-card-padding-compact) @max-[680px]/item-view:block">
+            <div className="hidden px-(--ap-card-padding-compact,0.75rem) pb-(--ap-card-padding-compact,0.75rem) @max-[680px]/item-view:block">
               <label
                 htmlFor={mobileSelectId}
                 className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
@@ -393,7 +426,7 @@ export function ItemViewLayout<
                 value={activeItem?.id ?? ""}
                 disabled={filteredItems.length === 0}
                 onChange={(e) => onSelectItem(e.target.value)}
-                className="min-h-(--ap-control-height) w-full"
+                className="min-h-(--ap-control-height,2.25rem) w-full"
               >
                 {filteredItems.length === 0 ? (
                   <option value="">No items returned</option>
@@ -410,29 +443,53 @@ export function ItemViewLayout<
           </div>
         </aside>
 
-        {/* Column 2: Form Slot + Empty State */}
+        {/* Column 2: ItemLayoutNav (heading + Active toggle) + Form Slot */}
         <main
           data-slot="item-view-slot"
-          className="flex min-h-[480px] min-w-0 flex-col rounded-(--ap-card-radius) border border-border bg-card p-(--ap-card-padding) @max-[680px]/item-view:min-h-[360px] @max-[680px]/item-view:p-(--ap-card-padding-compact)"
+          className="flex min-h-[480px] min-w-0 flex-col gap-(--ap-form-column-gap,1rem) rounded-(--ap-card-radius,var(--radius)) border-[length:var(--ap-card-border-width,1px)] border-border bg-card p-(--ap-card-padding,1.5rem) @max-[680px]/item-view:min-h-[360px] @max-[680px]/item-view:p-(--ap-card-padding-compact,0.75rem)"
         >
-          {filteredItems.length === 0 ? (
-            renderEmptyState ? (
-              renderEmptyState(slotContext)
-            ) : (
-              <DefaultEmptyState
-                itemLabel={itemLabel}
-                newItemLabel={newItemLabel}
-                searchQuery={searchQuery}
-                onClearSearch={slotContext.clearSearch}
-                onNewItem={onNewItem}
-              />
-            )
-          ) : typeof renderForm === "function" ? (
-            renderForm(slotContext)
-          ) : typeof children === "function" ? (
-            children(slotContext)
+          {filteredItems.length === 0 || !activeItem ? (
+            renderEmptyState
+              ? renderEmptyState(slotContext)
+              : (
+                <DefaultEmptyState
+                  itemLabel={itemLabel}
+                  newItemLabel={newItemLabel}
+                  searchQuery={searchQuery}
+                  onClearSearch={slotContext.clearSearch}
+                  onNewItem={onNewItem}
+                />
+              )
           ) : (
-            children
+            <>
+              {showItemHeader ? (
+                <div className="border-b border-border/60 pb-(--ap-card-padding-compact,0.75rem)">
+                  <ItemLayoutNav
+                    title={itemHeaderTitle ?? activeItem.title}
+                    description={itemHeaderDescription ?? activeItem.subtitle}
+                    showActiveToggle={showActiveToggle}
+                    isActive={isItemActive ?? activeItem.active ?? true}
+                    onActiveChange={(checked) =>
+                      onItemActiveChange?.(checked, activeItem)
+                    }
+                    activeLabel={activeLabel}
+                    showTabs={false}
+                    showSearch={false}
+                    showFilters={false}
+                    showViewToggle={false}
+                    showPrimaryAction={false}
+                  />
+                </div>
+              ) : null}
+
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                {typeof renderForm === "function"
+                  ? renderForm(slotContext)
+                  : typeof children === "function"
+                    ? children(slotContext)
+                    : children}
+              </div>
+            </>
           )}
         </main>
       </div>

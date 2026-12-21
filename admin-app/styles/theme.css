@@ -77,7 +77,9 @@
   --ap-control-py: calc(var(--spacing) * 1);
   --ap-card-radius: var(--radius);
   --ap-card-padding: calc(var(--spacing) * 6);
+  --ap-card-padding-compact: calc(var(--spacing) * 3);
   --ap-card-border-width: 1px;
+  --ap-form-column-gap: calc(var(--spacing) * 4);
   --ap-button-radius: var(--radius);
   --ap-input-radius: var(--radius);
   --ap-input-padding: calc(var(--spacing) * 3);

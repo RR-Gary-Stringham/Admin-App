@@ -1,5 +1,7 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
+import { Pencil } from "lucide-react";
 import {
   ActionsButtonGroup,
   ActionsRowButtonGroup,
@@ -14,27 +16,17 @@ import {
   CardTitle,
 } from "@components/ui/card.tsx";
 import { Input } from "@components/ui/input.tsx";
-import {
-  ItemViewLayout,
-  type ItemViewListItem,
-} from "@components/ui/item_view_layout.tsx";
 import { ItemLayoutNav } from "@components/ui/item-layout-nav.tsx";
+import { ItemViewLayout, type ItemViewListItem } from "@components/ui/item_view_layout.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
 import { NumberStepper } from "@components/ui/number-stepper.tsx";
 import { PageLayoutNav } from "@components/ui/page-layout-nav.tsx";
 import { SchemaHelpTooltip } from "@components/ui/schema-help.tsx";
 import { StatusBadge } from "@components/ui/status-badge.tsx";
 import { Switch } from "@components/ui/switch.tsx";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@components/ui/tabs.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs.tsx";
 import { Textarea } from "@components/ui/textarea.tsx";
 import { InfoTooltip } from "@components/ui/tooltip.tsx";
-import { Pencil } from "lucide-react";
-import { useEffect, useState } from "react";
 import type { ThemeTokenMapDocument } from "../../lib/theme-token-map.ts";
 import { ThemeTokenMapPanel } from "./ThemeTokenMapPanel.tsx";
 import { ThemeTokensPanel } from "./ThemeTokensPanel.tsx";
@@ -105,7 +97,7 @@ const ITEM_VIEW_TABS = [
   { value: "Tab 3", label: "Tab 3" },
 ] as const;
 
-const _ITEM_VIEW_DETAILS: Record<string, ItemViewListItem[]> = {
+const ITEM_VIEW_DETAILS: Record<string, ItemViewListItem[]> = {
   "Item 1": [
     {
       id: "ben-1",
@@ -158,162 +150,32 @@ const _ITEM_VIEW_DETAILS: Record<string, ItemViewListItem[]> = {
 };
 
 const REGISTRY_ROWS = [
-  [
-    "page-layout-nav",
-    "PageLayoutNav",
-    "Top-level menu page layout: single | breadcrumb trail (2–3+ levels), full-size heading & description, opt-in tabs/search/filters/Cards-List/primary action",
-    "--ap-font-eyebrow, --ap-font-headline, --ap-font-body, --ap-font-button",
-  ],
-  [
-    "item-layout-nav",
-    "ItemLayoutNav",
-    "Item / nested-collection layout: NO breadcrumbs, reduced heading & description, opt-in inline Active toggle (distinct from Published), tabs/search/filters/Cards-List/primary action",
-    "--ap-font-headline, --ap-font-body, --ap-font-label, --ap-font-button",
-  ],
-  [
-    "item-view-layout",
-    "ItemViewLayout",
-    "Master-detail item view layout: Row 1 intrinsic-width NativeSelect + far-right hugging Tabs (wraps to Row 2 on narrow, stacks on mobile); Col 1 25% (260px floor) pinned rail with [00] count, + New Item, search & mobile dropdown collapse; Col 2 75% form slot + zero-item empty state",
-    "--ap-control-height, --ap-card-radius, --ap-card-padding, --ap-card-padding-compact, --ap-form-column-gap, --border, --primary, --secondary",
-  ],
-  [
-    "actions-button-group",
-    "ActionsButtonGroup",
-    "Card-level action pair: [ X ] [ Save ]",
-    "--border, --primary, --primary-foreground",
-  ],
-  [
-    "actions-row-button-group",
-    "ActionsRowButtonGroup",
-    "Dynamic 5-state item lifecycle action row (new, existing, dirty, saved draft)",
-    "--primary, --secondary, --destructive, --border",
-  ],
-  [
-    "status-badge",
-    "StatusBadge",
-    "Halo-dot lamp indicator + label only (published, draft, unpublished, inactive)",
-    "--lake-forest-*, --copper-*, --bandana-red-*, --smoke-*",
-  ],
-  [
-    "number-stepper",
-    "NumberStepper (Input + Button)",
-    "Shared composite; circular increment/decrement; leading zeros; independent hover",
-    "--primary, --border, --ap-font-number",
-  ],
-  [
-    "button-group",
-    "ButtonGroup + ButtonGroupItem",
-    "Connected single or multi-select segmented group; shared single borders; Photo/Card layout, Repeat on",
-    "--primary, --border, --ap-font-button",
-  ],
-  [
-    "button",
-    "Button",
-    "default, secondary, outline (no fill), ghost, destructive, link (no underline); small, medium, large; icon sizes; states (default, active, disabled, loading)",
-    "--primary, --primary-foreground, --secondary, --radius",
-  ],
-  [
-    "card",
-    "Card",
-    "CardHeader, CardTitle, CardDescription, CardContent, CardFooter",
-    "--card, --card-foreground, --border, --radius",
-  ],
-  [
-    "input",
-    "Input",
-    "text, email, password, search; disabled; invalid",
-    "--input, --ring, --radius",
-  ],
-  [
-    "calendar",
-    "Calendar",
-    "Single date selection; month navigation; keyboard navigation",
-    "--accent, --primary, --radius",
-  ],
-  [
-    "date-picker",
-    "Popover + Calendar + Button",
-    "Date selection; min/max; clear; accessible trigger",
-    "--input, --popover, --radius",
-  ],
-  [
-    "select",
-    "Select",
-    "SelectTrigger, SelectValue, SelectContent, SelectItem",
-    "--input, --popover, --popover-foreground, --radius",
-  ],
-  [
-    "tabs",
-    "Tabs",
-    "TabsList, TabsTrigger, TabsContent; underline active treatment",
-    "--primary, --muted-foreground, typography tokens",
-  ],
-  [
-    "toggle-group",
-    "ToggleGroup",
-    "single selection; Cards/List; Active/Inactive",
-    "--accent, --accent-foreground, --radius",
-  ],
-  [
-    "switch",
-    "Switch",
-    "checked, unchecked, disabled",
-    "--primary, --input, --ring",
-  ],
-  [
-    "checkbox",
-    "Checkbox",
-    "checked, unchecked, indeterminate, disabled",
-    "--primary, --ring",
-  ],
-  [
-    "tooltip",
-    "Tooltip",
-    "TooltipProvider, TooltipTrigger, TooltipContent",
-    "--popover, --popover-foreground, --radius",
-  ],
-  [
-    "dialog",
-    "Dialog",
-    "DialogTrigger, DialogContent, DialogHeader, DialogFooter",
-    "--overlay, --background, --radius",
-  ],
-  [
-    "avatar",
-    "Avatar",
-    "AvatarImage, AvatarFallback",
-    "--muted, --muted-foreground",
-  ],
-  [
-    "badge",
-    "Badge",
-    "default, secondary, outline, destructive; domain status variants",
-    "--primary, --secondary, --muted",
-  ],
-  [
-    "sidebar",
-    "Sidebar",
-    "Provider, Inset, Header, Content, Group, Menu, Footer",
-    "--sidebar, --sidebar-foreground, --sidebar-accent, --radius",
-  ],
-  [
-    "table",
-    "Table",
-    "TableHeader, TableBody, TableRow, TableHead, TableCell",
-    "--border, typography and spacing tokens",
-  ],
-  [
-    "label",
-    "Label",
-    "associated form control; required and description states",
-    "typography and --foreground",
-  ],
-  [
-    "skeleton",
-    "Skeleton",
-    "loading placeholders for cards, rows and forms",
-    "--muted, --radius",
-  ],
+  ["page-layout-nav", "PageLayoutNav", "Top-level menu page layout: single | breadcrumb trail (2–3+ levels), full-size heading & description, opt-in tabs/search/filters/Cards-List/primary action", "--ap-font-eyebrow, --ap-font-headline, --ap-font-body, --ap-font-button"],
+  ["item-layout-nav", "ItemLayoutNav", "Item / nested-collection layout: NO breadcrumbs, reduced heading & description, opt-in inline Active toggle (distinct from Published), tabs/search/filters/Cards-List/primary action", "--ap-font-headline, --ap-font-body, --ap-font-label, --ap-font-button"],
+  ["item-view-layout", "ItemViewLayout", "Master-detail item view layout (e.g. room menu item): Row 1 intrinsic-width NativeSelect + far-right hugging Tabs; Col 1 25% (260px floor) pinned rail with [00] count, + New Item, search & mobile dropdown collapse; Col 2 starts with ItemLayoutNav (heading + Active toggle only) above the form slot", "--ap-control-height, --ap-card-radius, --ap-card-padding, --ap-card-padding-compact, --ap-form-column-gap, --border, --primary, --secondary"],
+  ["actions-button-group", "ActionsButtonGroup", "Card-level action pair: [ X ] [ Save ]", "--border, --primary, --primary-foreground"],
+  ["actions-row-button-group", "ActionsRowButtonGroup", "Dynamic 5-state item lifecycle action row (new, existing, dirty, saved draft)", "--primary, --secondary, --destructive, --border"],
+  ["status-badge", "StatusBadge", "Halo-dot lamp indicator + label only (published, draft, unpublished, inactive)", "--lake-forest-*, --copper-*, --bandana-red-*, --smoke-*"],
+  ["number-stepper", "NumberStepper (Input + Button)", "Shared composite; circular increment/decrement; leading zeros; independent hover", "--primary, --border, --ap-font-number"],
+  ["button-group", "ButtonGroup + ButtonGroupItem", "Connected single or multi-select segmented group; shared single borders; Photo/Card layout, Repeat on", "--primary, --border, --ap-font-button"],
+  ["button", "Button", "default, secondary, outline (no fill), ghost, destructive, link (no underline); small, medium, large; icon sizes; states (default, active, disabled, loading)", "--primary, --primary-foreground, --secondary, --radius"],
+  ["card", "Card", "CardHeader, CardTitle, CardDescription, CardContent, CardFooter", "--card, --card-foreground, --border, --radius"],
+  ["input", "Input", "text, email, password, search; disabled; invalid", "--input, --ring, --radius"],
+  ["calendar", "Calendar", "Single date selection; month navigation; keyboard navigation", "--accent, --primary, --radius"],
+  ["date-picker", "Popover + Calendar + Button", "Date selection; min/max; clear; accessible trigger", "--input, --popover, --radius"],
+  ["select", "Select", "SelectTrigger, SelectValue, SelectContent, SelectItem", "--input, --popover, --popover-foreground, --radius"],
+  ["tabs", "Tabs", "TabsList, TabsTrigger, TabsContent; underline active treatment", "--primary, --muted-foreground, typography tokens"],
+  ["toggle-group", "ToggleGroup", "single selection; Cards/List; Active/Inactive", "--accent, --accent-foreground, --radius"],
+  ["switch", "Switch", "checked, unchecked, disabled", "--primary, --input, --ring"],
+  ["checkbox", "Checkbox", "checked, unchecked, indeterminate, disabled", "--primary, --ring"],
+  ["tooltip", "Tooltip", "TooltipProvider, TooltipTrigger, TooltipContent", "--popover, --popover-foreground, --radius"],
+  ["dialog", "Dialog", "DialogTrigger, DialogContent, DialogHeader, DialogFooter", "--overlay, --background, --radius"],
+  ["avatar", "Avatar", "AvatarImage, AvatarFallback", "--muted, --muted-foreground"],
+  ["badge", "Badge", "default, secondary, outline, destructive; domain status variants", "--primary, --secondary, --muted"],
+  ["sidebar", "Sidebar", "Provider, Inset, Header, Content, Group, Menu, Footer", "--sidebar, --sidebar-foreground, --sidebar-accent, --radius"],
+  ["table", "Table", "TableHeader, TableBody, TableRow, TableHead, TableCell", "--border, typography and spacing tokens"],
+  ["label", "Label", "associated form control; required and description states", "typography and --foreground"],
+  ["skeleton", "Skeleton", "loading placeholders for cards, rows and forms", "--muted, --radius"],
 ] as const;
 
 const CONTRACT_JSON = JSON.stringify(
@@ -360,9 +222,7 @@ export interface ComponentLibraryPanelProps {
   tokenMap?: ThemeTokenMapDocument | null;
 }
 
-export function ComponentLibraryPanel({
-  tokenMap = null,
-}: ComponentLibraryPanelProps) {
+export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanelProps) {
   const [activeTab, setActiveTab] = useState("components");
   const [sampleName, setSampleName] = useState("Example User");
   const [sampleEmail, setSampleEmail] = useState("example@example.com");
@@ -397,19 +257,17 @@ export function ComponentLibraryPanel({
   const [roomTab, setRoomTab] = useState("details");
   const [locationActive, setLocationActive] = useState(true);
   const [locationTab, setLocationTab] = useState("overview");
-  const [listItem, setlistItem] = useState("grand-parlor-suite");
-  const [ITEM_VIEW_DETAILS, setITEM_VIEW_DETAILS] = useState("overview");
+  const [listItem, setlistItem] = useState("Item 1");
+  const [itemViewTab, setItemViewTab] = useState("Tab 1");
   const [itemSearch, setitemSearch] = useState("");
-  const [detailByItem, setdetailByItem] =
-    useState<Record<string, ItemViewListItem[]>>(_ITEM_VIEW_DETAILS);
+  const [detailByItem, setdetailByItem] = useState<Record<string, ItemViewListItem[]>>(
+    ITEM_VIEW_DETAILS,
+  );
   const [selectedItemId, setselectedItemId] = useState<string | null>("ben-1");
-  const [actionPresetKey, setActionPresetKey] =
-    useState<(typeof ACTION_ROW_PRESETS)[number]["key"]>("existing-clean");
+  const [activeByItem, setActiveByItem] = useState<Record<string, boolean>>({});
+  const [actionPresetKey, setActionPresetKey] = useState<(typeof ACTION_ROW_PRESETS)[number]["key"]>("existing-clean");
   const [actionNotice, setActionNotice] = useState<string>("");
-  const [feedback, setFeedback] = useState<{
-    kind: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [feedback, setFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [auditReport, setAuditReport] = useState<string>("");
 
   const activePreset =
@@ -446,9 +304,7 @@ export function ComponentLibraryPanel({
 
   function toggleRepeatDay(dayKey: string) {
     setRepeatDays((prev) =>
-      prev.includes(dayKey)
-        ? prev.filter((d) => d !== dayKey)
-        : [...prev, dayKey],
+      prev.includes(dayKey) ? prev.filter((d) => d !== dayKey) : [...prev, dayKey],
     );
   }
 
@@ -462,9 +318,7 @@ export function ComponentLibraryPanel({
     const main = document.querySelector("main") ?? document.body;
     const buttons = main.querySelectorAll("button").length;
     const inputs = main.querySelectorAll("input, select, textarea").length;
-    const unlabeledControls = [
-      ...main.querySelectorAll("input, select, textarea"),
-    ].filter(
+    const unlabeledControls = [...main.querySelectorAll("input, select, textarea")].filter(
       (el) => !el.getAttribute("aria-label") && !el.closest("label") && !el.id,
     ).length;
     const style = getComputedStyle(document.documentElement);
@@ -487,10 +341,7 @@ export function ComponentLibraryPanel({
       formControls: inputs,
       unlabeledControls,
       missingCoreTokens: missingTokens,
-      status:
-        unlabeledControls === 0 && missingTokens.length === 0
-          ? "pass"
-          : "review",
+      status: unlabeledControls === 0 && missingTokens.length === 0 ? "pass" : "review",
     };
     setAuditReport(JSON.stringify(report, null, 2));
   }
@@ -526,11 +377,7 @@ export function ComponentLibraryPanel({
   }
 
   return (
-    <Tabs
-      value={activeTab}
-      onValueChange={handleTabChange}
-      className="flex flex-col gap-6"
-    >
+    <Tabs value={activeTab} onValueChange={handleTabChange} className="flex flex-col gap-6">
       <TabsList>
         {[
           ["components", "Component Library"],
@@ -565,8 +412,7 @@ export function ComponentLibraryPanel({
             </p>
             <h3 className="text-2xl font-semibold tracking-tight">Rooms</h3>
             <p className="text-sm text-muted-foreground">
-              Room inventory, visual galleries, max occupancy, bed configs, and
-              room type specifications.
+              Room inventory, visual galleries, max occupancy, bed configs, and room type specifications.
             </p>
           </CardContent>
         </Card>
@@ -596,25 +442,13 @@ export function ComponentLibraryPanel({
                 Icon sizes
               </h4>
               <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label="Edit (small)"
-                >
+                <Button variant="outline" size="icon-sm" aria-label="Edit (small)">
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Edit (medium)"
-                >
+                <Button variant="outline" size="icon" aria-label="Edit (medium)">
                   <Pencil className="h-4 w-4" aria-hidden="true" />
                 </Button>
-                <Button
-                  variant="outline"
-                  size="icon-lg"
-                  aria-label="Edit (large)"
-                >
+                <Button variant="outline" size="icon-lg" aria-label="Edit (large)">
                   <Pencil className="h-5 w-5" aria-hidden="true" />
                 </Button>
               </div>
@@ -625,15 +459,9 @@ export function ComponentLibraryPanel({
                 Button sizes
               </h4>
               <div className="flex flex-wrap items-center gap-3">
-                <Button variant="outline" size="sm">
-                  Small
-                </Button>
-                <Button variant="outline" size="default">
-                  Medium
-                </Button>
-                <Button variant="outline" size="lg">
-                  Large
-                </Button>
+                <Button variant="outline" size="sm">Small</Button>
+                <Button variant="outline" size="default">Medium</Button>
+                <Button variant="outline" size="lg">Large</Button>
               </div>
             </div>
 
@@ -658,9 +486,7 @@ export function ComponentLibraryPanel({
                 </Button>
               </div>
               <p className="font-(family-name:--ap-font-body) text-xs text-muted-foreground">
-                Hover with a pointer, use Tab for focus, and activate to see
-                pressed feedback. Loading and disabled states prevent repeat
-                interaction.
+                Hover with a pointer, use Tab for focus, and activate to see pressed feedback. Loading and disabled states prevent repeat interaction.
               </p>
             </div>
           </CardContent>
@@ -680,17 +506,10 @@ export function ComponentLibraryPanel({
             <div className="grid gap-5 md:grid-cols-2">
               <div className="grid gap-1.5 text-sm">
                 <div className="flex items-center gap-1.5">
-                  <label
-                    htmlFor="lib-display-name"
-                    className="font-medium text-foreground"
-                  >
+                  <label htmlFor="lib-display-name" className="font-medium text-foreground">
                     Display name
                   </label>
-                  <SchemaHelpTooltip
-                    tableName="users"
-                    column="display_name"
-                    label="Display name"
-                  />
+                  <SchemaHelpTooltip tableName="users" column="display_name" label="Display name" />
                 </div>
                 <Input
                   id="lib-display-name"
@@ -702,17 +521,10 @@ export function ComponentLibraryPanel({
 
               <div className="grid gap-1.5 text-sm">
                 <div className="flex items-center gap-1.5">
-                  <label
-                    htmlFor="lib-email"
-                    className="font-medium text-foreground"
-                  >
+                  <label htmlFor="lib-email" className="font-medium text-foreground">
                     Email
                   </label>
-                  <SchemaHelpTooltip
-                    tableName="users"
-                    column="email"
-                    label="Email"
-                  />
+                  <SchemaHelpTooltip tableName="users" column="email" label="Email" />
                 </div>
                 <Input
                   id="lib-email"
@@ -727,17 +539,10 @@ export function ComponentLibraryPanel({
             <div className="grid gap-5 md:grid-cols-3">
               <div className="grid gap-1.5 text-sm">
                 <div className="flex items-center gap-1.5">
-                  <label
-                    htmlFor="lib-role"
-                    className="font-medium text-foreground"
-                  >
+                  <label htmlFor="lib-role" className="font-medium text-foreground">
                     Role
                   </label>
-                  <SchemaHelpTooltip
-                    tableName="users"
-                    column="role"
-                    label="Role"
-                  />
+                  <SchemaHelpTooltip tableName="users" column="role" label="Role" />
                 </div>
                 <NativeSelect
                   id="lib-role"
@@ -753,11 +558,7 @@ export function ComponentLibraryPanel({
               <div className="grid gap-1.5 text-sm">
                 <div className="flex items-center gap-1.5">
                   <span className="font-medium text-foreground">Status</span>
-                  <SchemaHelpTooltip
-                    tableName="users"
-                    column="status"
-                    label="Status"
-                  />
+                  <SchemaHelpTooltip tableName="users" column="status" label="Status" />
                 </div>
                 <div className="flex h-9 items-center gap-2.5">
                   <Switch
@@ -774,11 +575,7 @@ export function ComponentLibraryPanel({
               <div className="grid gap-1.5 text-sm">
                 <div className="flex items-center gap-1.5">
                   <span className="font-medium text-foreground">Is global</span>
-                  <SchemaHelpTooltip
-                    tableName="users"
-                    column="is_global"
-                    label="Is global"
-                  />
+                  <SchemaHelpTooltip tableName="users" column="is_global" label="Is global" />
                 </div>
                 <div className="flex h-9 items-center gap-2.5">
                   <Switch
@@ -795,10 +592,7 @@ export function ComponentLibraryPanel({
 
             <div className="grid gap-1.5 text-sm">
               <div className="flex items-center gap-1.5">
-                <label
-                  htmlFor="lib-description"
-                  className="font-medium text-foreground"
-                >
+                <label htmlFor="lib-description" className="font-medium text-foreground">
                   Description
                 </label>
                 <SchemaHelpTooltip
@@ -815,10 +609,7 @@ export function ComponentLibraryPanel({
             </div>
 
             <div className="grid gap-1.5 text-sm">
-              <span
-                id="lib-stepper-label"
-                className="font-medium text-foreground"
-              >
+              <span id="lib-stepper-label" className="font-medium text-foreground">
                 Number stepper
               </span>
               <NumberStepper
@@ -952,9 +743,7 @@ export function ComponentLibraryPanel({
         <Card>
           <CardHeader>
             <div className="flex items-center gap-1.5">
-              <CardTitle>
-                Actions Button Group &amp; Actions Row Button Group
-              </CardTitle>
+              <CardTitle>Actions Button Group &amp; Actions Row Button Group</CardTitle>
               <InfoTooltip
                 label="Actions Button Group & Actions Row Button Group"
                 content="Card-level ActionsButtonGroup ([ X ] [ Save ]) and dynamic 5-state item lifecycle ActionsRowButtonGroup."
@@ -981,10 +770,7 @@ export function ComponentLibraryPanel({
               <h4 className="font-(family-name:--ap-font-subheading) text-sm font-semibold text-foreground">
                 Actions Row Button Group (dynamic item lifecycle)
               </h4>
-              <ButtonGroup
-                aria-label="Actions row lifecycle state"
-                className="max-w-full flex-wrap"
-              >
+              <ButtonGroup aria-label="Actions row lifecycle state" className="max-w-full flex-wrap">
                 {ACTION_ROW_PRESETS.map((preset) => (
                   <ButtonGroupItem
                     key={preset.key}
@@ -1013,13 +799,7 @@ export function ComponentLibraryPanel({
                   onCancelDraft={() => setActionNotice("Draft cancelled")}
                   onSaveDraft={() => setActionNotice("Draft saved")}
                   onEditDraft={() => setActionNotice("Draft updated")}
-                  onPublish={() =>
-                    setActionNotice(
-                      activePreset.hasDraft
-                        ? "Changes published"
-                        : "Published live",
-                    )
-                  }
+                  onPublish={() => setActionNotice(activePreset.hasDraft ? "Changes published" : "Published live")}
                 />
               </div>
 
@@ -1139,9 +919,7 @@ export function ComponentLibraryPanel({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() =>
-                  setFeedback({ kind: "success", text: "Example saved." })
-                }
+                onClick={() => setFeedback({ kind: "success", text: "Example saved." })}
               >
                 Preview save
               </Button>
@@ -1149,10 +927,7 @@ export function ComponentLibraryPanel({
                 type="button"
                 variant="outline"
                 onClick={() =>
-                  setFeedback({
-                    kind: "error",
-                    text: "Example error — no records changed.",
-                  })
+                  setFeedback({ kind: "error", text: "Example error — no records changed." })
                 }
               >
                 Preview error
@@ -1198,10 +973,7 @@ export function ComponentLibraryPanel({
                   ["primaryAction", "New item"],
                 ] as const
               ).map(([key, label]) => (
-                <label
-                  key={key}
-                  className="inline-flex cursor-pointer items-center gap-2 font-medium text-foreground"
-                >
+                <label key={key} className="inline-flex cursor-pointer items-center gap-2 font-medium text-foreground">
                   <Switch
                     checked={pageNavOpts[key]}
                     onCheckedChange={(checked) =>
@@ -1216,7 +988,10 @@ export function ComponentLibraryPanel({
 
             <div className="rounded-md border border-border/60 p-5">
               <PageLayoutNav
-                breadcrumb={[{ label: "Stay" }, { label: "Rooms" }]}
+                breadcrumb={[
+                  { label: "Stay" },
+                  { label: "Rooms" },
+                ]}
                 title="Rooms"
                 description="Room inventory, visual galleries, max occupancy, bed configs, and room type specifications."
                 showTabs={pageNavOpts.tabs}
@@ -1286,10 +1061,7 @@ export function ComponentLibraryPanel({
                   ["primaryAction", "New item"],
                 ] as const
               ).map(([key, label]) => (
-                <label
-                  key={key}
-                  className="inline-flex cursor-pointer items-center gap-2 font-medium text-foreground"
-                >
+                <label key={key} className="inline-flex cursor-pointer items-center gap-2 font-medium text-foreground">
                   <Switch
                     checked={itemNavOpts[key]}
                     onCheckedChange={(checked) =>
@@ -1339,9 +1111,7 @@ export function ComponentLibraryPanel({
                 onViewModeChange={setViewMode}
                 showPrimaryAction={itemNavOpts.primaryAction}
                 primaryActionLabel="New Item"
-                onPrimaryAction={() =>
-                  setActionNotice("New nested item clicked")
-                }
+                onPrimaryAction={() => setActionNotice("New nested item clicked")}
               />
             </div>
           </CardContent>
@@ -1354,20 +1124,20 @@ export function ComponentLibraryPanel({
               <CardTitle>Item View Layout</CardTitle>
               <InfoTooltip
                 label="Item View Layout"
-                content="ItemViewLayout · Reusable master-detail layout for sections like The Benefits. Row 1 pairs an intrinsic-width NativeSelect with far-right hugging Tabs (wrapping on narrow viewports and stacking on mobile). Column 1 enforces 25% width (260px floor) and collapses to a dropdown on mobile; Column 2 exposes a pure form slot with an automatic empty state."
+                content="ItemViewLayout · Reusable master-detail layout (e.g. room menu item). Row 1 pairs an intrinsic-width NativeSelect with far-right hugging Tabs. Column 1 keeps the selectable item list on the left (25% width, 260px floor, dropdown on mobile); Column 2 starts with ItemLayoutNav on top (heading and Active toggle only) above the form slot."
               />
             </div>
           </CardHeader>
           <CardContent>
             <div className="rounded-md border border-border/60 p-5">
               <ItemViewLayout
-                primarySelectorLabel="List Item"
+                primarySelectorLabel="Room type"
                 primaryOptions={ITEM_LIST_OPTIONS}
                 selectedPrimary={listItem}
                 onPrimaryChange={handlelistItemChange}
                 tabs={ITEM_VIEW_TABS}
-                activeTab={ITEM_VIEW_DETAILS}
-                onTabChange={setITEM_VIEW_DETAILS}
+                activeTab={itemViewTab}
+                onTabChange={setItemViewTab}
                 itemLabel="Item List"
                 newItemLabel="New Item"
                 onNewItem={handleNewItem}
@@ -1377,17 +1147,20 @@ export function ComponentLibraryPanel({
                 searchQuery={itemSearch}
                 onSearchChange={setitemSearch}
                 searchPlaceholder="Filter items..."
-                renderForm={({
-                  primaryOption,
-                  activeTab: tabObj,
-                  selectedItem,
-                }) => (
+                showItemHeader
+                showActiveToggle
+                isItemActive={selectedItemId ? (activeByItem[selectedItemId] ?? true) : true}
+                onItemActiveChange={(checked, item) => {
+                  setActiveByItem((prev) => ({ ...prev, [item.id]: checked }));
+                  setActionNotice(`${item.title}: ${checked ? "Active" : "Inactive"}`);
+                }}
+                renderForm={({ selectedItem }) => (
                   <div
                     data-slot="item-view-empty-form-slot"
-                    className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-(--ap-input-radius) border border-dashed border-border p-8 text-center"
+                    className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-(--ap-input-radius,var(--radius)) border border-dashed border-border p-8 text-center"
                   >
                     <p className="text-sm font-medium text-foreground">
-                      Form component slot
+                      Form component slot{selectedItem ? ` — ${selectedItem.title}` : ""}
                     </p>
                   </div>
                 )}
@@ -1531,26 +1304,11 @@ export function ComponentLibraryPanel({
           <CardContent>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {[
-                {
-                  title: "Example Room",
-                  status: "Published",
-                  meta: "Catskills · 2 guests",
-                },
-                {
-                  title: "Example Suite",
-                  status: "Draft pending",
-                  meta: "Denver · 4 guests",
-                },
-                {
-                  title: "Example Cabin",
-                  status: "Inactive",
-                  meta: "Nashville · 2 guests",
-                },
+                { title: "Example Room", status: "Published", meta: "Catskills · 2 guests" },
+                { title: "Example Suite", status: "Draft pending", meta: "Denver · 4 guests" },
+                { title: "Example Cabin", status: "Inactive", meta: "Nashville · 2 guests" },
               ].map((item) => (
-                <Card
-                  key={item.title}
-                  className="flex flex-col justify-between"
-                >
+                <Card key={item.title} className="flex flex-col justify-between">
                   <CardHeader className="gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <CardTitle className="text-base">{item.title}</CardTitle>
@@ -1600,21 +1358,9 @@ export function ComponentLibraryPanel({
                 </thead>
                 <tbody>
                   {[
-                    {
-                      name: "Example Room",
-                      status: "Published",
-                      updated: "2h ago",
-                    },
-                    {
-                      name: "Example Suite",
-                      status: "Published, Draft Pending",
-                      updated: "15m ago",
-                    },
-                    {
-                      name: "Example Cabin",
-                      status: "Unpublished",
-                      updated: "3d ago",
-                    },
+                    { name: "Example Room", status: "Published", updated: "2h ago" },
+                    { name: "Example Suite", status: "Published, Draft Pending", updated: "15m ago" },
+                    { name: "Example Cabin", status: "Unpublished", updated: "3d ago" },
                   ].map((row, idx, arr) => (
                     <tr
                       key={row.name}
@@ -1622,15 +1368,11 @@ export function ComponentLibraryPanel({
                         idx < arr.length - 1 ? "border-b border-border/60" : ""
                       }`}
                     >
-                      <td className="px-4 py-5 font-medium text-foreground">
-                        {row.name}
-                      </td>
+                      <td className="px-4 py-5 font-medium text-foreground">{row.name}</td>
                       <td className="px-4 py-5">
                         <StatusBadge label={row.status} />
                       </td>
-                      <td className="px-4 py-5 text-muted-foreground">
-                        {row.updated}
-                      </td>
+                      <td className="px-4 py-5 text-muted-foreground">{row.updated}</td>
                       <td className="px-4 py-5 text-right">
                         <Button
                           type="button"
@@ -1691,12 +1433,8 @@ export function ComponentLibraryPanel({
                 className="flex flex-col gap-3 rounded-md border border-border/60 p-4 md:flex-row md:items-center md:justify-between"
               >
                 <div className="space-y-0.5">
-                  <p className="text-sm font-semibold text-foreground">
-                    {preset.label}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {preset.description}
-                  </p>
+                  <p className="text-sm font-semibold text-foreground">{preset.label}</p>
+                  <p className="text-xs text-muted-foreground">{preset.description}</p>
                 </div>
                 <ActionsRowButtonGroup
                   isNew={preset.isNew}
@@ -1705,15 +1443,9 @@ export function ComponentLibraryPanel({
                   onDelete={() => setActionNotice(`${preset.label}: Delete`)}
                   onPreview={() => setActionNotice(`${preset.label}: Preview`)}
                   onCancel={() => setActionNotice(`${preset.label}: Cancel`)}
-                  onCancelDraft={() =>
-                    setActionNotice(`${preset.label}: Cancel Draft`)
-                  }
-                  onSaveDraft={() =>
-                    setActionNotice(`${preset.label}: Save Draft`)
-                  }
-                  onEditDraft={() =>
-                    setActionNotice(`${preset.label}: Edit Draft`)
-                  }
+                  onCancelDraft={() => setActionNotice(`${preset.label}: Cancel Draft`)}
+                  onSaveDraft={() => setActionNotice(`${preset.label}: Save Draft`)}
+                  onEditDraft={() => setActionNotice(`${preset.label}: Edit Draft`)}
                   onPublish={() => setActionNotice(`${preset.label}: Publish`)}
                 />
               </div>
@@ -1757,15 +1489,10 @@ export function ComponentLibraryPanel({
                 </thead>
                 <tbody>
                   {REGISTRY_ROWS.map(([id, comp, variants, tokens]) => (
-                    <tr
-                      key={id}
-                      className="border-b border-border/60 last:border-b-0"
-                    >
+                    <tr key={id} className="border-b border-border/60 last:border-b-0">
                       <td className="px-4 py-3 font-mono text-xs">{id}</td>
                       <td className="px-4 py-3 font-semibold">{comp}</td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {variants}
-                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">{variants}</td>
                       <td className="px-4 py-3 font-mono text-xs">{tokens}</td>
                     </tr>
                   ))}
@@ -1776,26 +1503,11 @@ export function ComponentLibraryPanel({
             <div className="space-y-2 text-sm">
               <h4 className="font-semibold">Composition rules</h4>
               <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
-                <li>
-                  Collection toolbar is composed from Input, Select, ToggleGroup
-                  and Button.
-                </li>
-                <li>
-                  Record forms use Label, Input, Select, Switch and ToggleGroup
-                  inside the responsive grid.
-                </li>
-                <li>
-                  Confirmation feedback uses Dialog; status indicators use
-                  Badge.
-                </li>
-                <li>
-                  Cards and page layouts compose registered components; avoid ad
-                  hoc HTML controls.
-                </li>
-                <li>
-                  Use Lucide icons through the application&apos;s established
-                  icon naming convention.
-                </li>
+                <li>Collection toolbar is composed from Input, Select, ToggleGroup and Button.</li>
+                <li>Record forms use Label, Input, Select, Switch and ToggleGroup inside the responsive grid.</li>
+                <li>Confirmation feedback uses Dialog; status indicators use Badge.</li>
+                <li>Cards and page layouts compose registered components; avoid ad hoc HTML controls.</li>
+                <li>Use Lucide icons through the application&apos;s established icon naming convention.</li>
               </ul>
             </div>
           </CardContent>
@@ -1818,67 +1530,21 @@ export function ComponentLibraryPanel({
             <div className="rounded-lg border-l-4 border-primary bg-muted/40 p-4">
               <strong>Binding rule</strong>
               <p className="mt-1 text-muted-foreground">
-                The HTML blueprint communicates design intent and interaction
-                requirements. It is not production component source. Production
-                UI must be composed from the installed shadcn components and the
-                active theme.
+                The HTML blueprint communicates design intent and interaction requirements. It is not production component source. Production UI must be composed from the installed shadcn components and the active theme.
               </p>
             </div>
 
             <div className="space-y-2">
               <h4 className="font-semibold">Mandatory agent rules</h4>
               <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
-                <li>
-                  <strong className="text-foreground">
-                    Inspect before implementing.
-                  </strong>{" "}
-                  Confirm installed components, aliases, and theme files.
-                </li>
-                <li>
-                  <strong className="text-foreground">Reuse first.</strong> Use
-                  registered shadcn components and shared wrappers rather than
-                  bespoke HTML/CSS.
-                </li>
-                <li>
-                  <strong className="text-foreground">
-                    Theme owns appearance.
-                  </strong>{" "}
-                  Use semantic CSS variables and theme tokens instead of
-                  hardcoded colors, radii, or dimensions.
-                </li>
-                <li>
-                  <strong className="text-foreground">
-                    Extend deliberately.
-                  </strong>{" "}
-                  Add documented variants to shared components rather than
-                  page-local substitutes.
-                </li>
-                <li>
-                  <strong className="text-foreground">
-                    Compose, do not duplicate.
-                  </strong>{" "}
-                  Build layouts from registered components.
-                </li>
-                <li>
-                  <strong className="text-foreground">
-                    Preserve behavior and accessibility.
-                  </strong>{" "}
-                  Keep keyboard access, labels, focus states, disabled states,
-                  and responsive behavior.
-                </li>
-                <li>
-                  <strong className="text-foreground">
-                    Respect border intent.
-                  </strong>{" "}
-                  Guide borders are blueprint-only and never belong in
-                  production.
-                </li>
-                <li>
-                  <strong className="text-foreground">
-                    Update the registry.
-                  </strong>{" "}
-                  Document new shared components or variants before reuse.
-                </li>
+                <li><strong className="text-foreground">Inspect before implementing.</strong> Confirm installed components, aliases, and theme files.</li>
+                <li><strong className="text-foreground">Reuse first.</strong> Use registered shadcn components and shared wrappers rather than bespoke HTML/CSS.</li>
+                <li><strong className="text-foreground">Theme owns appearance.</strong> Use semantic CSS variables and theme tokens instead of hardcoded colors, radii, or dimensions.</li>
+                <li><strong className="text-foreground">Extend deliberately.</strong> Add documented variants to shared components rather than page-local substitutes.</li>
+                <li><strong className="text-foreground">Compose, do not duplicate.</strong> Build layouts from registered components.</li>
+                <li><strong className="text-foreground">Preserve behavior and accessibility.</strong> Keep keyboard access, labels, focus states, disabled states, and responsive behavior.</li>
+                <li><strong className="text-foreground">Respect border intent.</strong> Guide borders are blueprint-only and never belong in production.</li>
+                <li><strong className="text-foreground">Update the registry.</strong> Document new shared components or variants before reuse.</li>
               </ol>
             </div>
 
@@ -1886,26 +1552,11 @@ export function ComponentLibraryPanel({
               <h4 className="font-semibold">Required implementation review</h4>
               <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
                 <li>Confirm imports resolve to installed shadcn components.</li>
-                <li>
-                  Check changed page code for native controls bypassing shared
-                  components.
-                </li>
-                <li>
-                  Search for hardcoded color, radius, and shadow values outside
-                  approved token definitions.
-                </li>
-                <li>
-                  Check that no duplicate page-local primitive components were
-                  introduced.
-                </li>
-                <li>
-                  Verify theme changes propagate across previews and production
-                  usage.
-                </li>
-                <li>
-                  Test responsive layout, keyboard access, focus visibility, and
-                  interactive states.
-                </li>
+                <li>Check changed page code for native controls bypassing shared components.</li>
+                <li>Search for hardcoded color, radius, and shadow values outside approved token definitions.</li>
+                <li>Check that no duplicate page-local primitive components were introduced.</li>
+                <li>Verify theme changes propagate across previews and production usage.</li>
+                <li>Test responsive layout, keyboard access, focus visibility, and interactive states.</li>
               </ul>
             </div>
 
@@ -1935,11 +1586,7 @@ export function ComponentLibraryPanel({
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={runComplianceAudit}
-              >
+              <Button type="button" variant="outline" onClick={runComplianceAudit}>
                 Run compliance audit
               </Button>
               <Button
