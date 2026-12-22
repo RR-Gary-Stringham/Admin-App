@@ -27,6 +27,7 @@ import {
 
 
 
+
 type EntityKind = "locations" | "buildings";
 type PlacementType = "hero" | "gallery" | "icon";
 
