@@ -1,13 +1,13 @@
 "use client";
 
-import { PageStack, RecordLayout, RecordContext } from "../admin-shell/page-layout.tsx";
-import { SiteSettingsPanel } from "../settings/SiteSettingsPanel.tsx";
+import { PageStack, RecordLayout, RecordContext } from "@components/admin-shell/page-layout.tsx";
+import { SiteSettingsPanel } from "@components/settings/SiteSettingsPanel.tsx";
 import * as React from "react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
 import { Button } from "@components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@components/ui/card.tsx";
-import { MediaAssetPicker, type MediaPickerAsset, type PlacementOverrides } from "../media/media-asset-picker.tsx";
+import { MediaAssetPicker, type MediaPickerAsset, type PlacementOverrides } from "@components/content/media-asset-picker.tsx";
 import { Textarea } from "@components/ui/textarea.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
 import { Input } from "@components/ui/input.tsx";
@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@components/ui/dialog.tsx";
+
 
 
 type EntityKind = "locations" | "buildings";

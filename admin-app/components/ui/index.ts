@@ -1,4 +1,5 @@
 export * from "./actions-button-group.tsx";
+export * from "./attached-items-layout.tsx";
 export * from "./bottom-action-bar.tsx";
 export * from "./breadcrumb.tsx";
 export * from "./button.tsx";
@@ -10,8 +11,10 @@ export * from "./dropdown-menu.tsx";
 export * from "./form.tsx";
 export * from "./hex-color-field.tsx";
 export * from "./human-select.tsx";
+export * from "./icon-asset-field.tsx";
 export * from "./input.tsx";
 export * from "./item-layout-nav.tsx";
+export * from "./multi-property-select.tsx";
 export * from "./native-select.tsx";
 export * from "./number-stepper.tsx";
 export * from "./page-layout-nav.tsx";

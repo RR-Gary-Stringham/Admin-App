@@ -1,11 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Pencil } from "lucide-react";
+import { Globe, Lock, LockOpen, Pencil, Plus } from "lucide-react";
 import {
   ActionsButtonGroup,
   ActionsRowButtonGroup,
 } from "@components/ui/actions-button-group.tsx";
+import {
+  AttachedItemsLayout,
+  type AttachedItem,
+} from "@components/ui/attached-items-layout.tsx";
 import { Button } from "@components/ui/button.tsx";
 import { ButtonGroup, ButtonGroupItem } from "@components/ui/button-group.tsx";
 import {
@@ -15,9 +19,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@components/ui/card.tsx";
+import { IconAssetField } from "@components/ui/icon-asset-field.tsx";
 import { Input } from "@components/ui/input.tsx";
 import { ItemLayoutNav } from "@components/ui/item-layout-nav.tsx";
 import { ItemViewLayout, type ItemViewListItem } from "@components/ui/item_view_layout.tsx";
+import {
+  MultiPropertySelect,
+  type MultiPropertyOption,
+} from "@components/ui/multi-property-select.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
 import { NumberStepper } from "@components/ui/number-stepper.tsx";
 import { PageLayoutNav } from "@components/ui/page-layout-nav.tsx";
@@ -40,6 +49,39 @@ const WEEK_DAYS = [
   { key: "fri", label: "F", name: "Friday" },
   { key: "sat", label: "S", name: "Saturday" },
 ] as const;
+
+const SAMPLE_PROPERTIES_4: readonly MultiPropertyOption[] = [
+  { id: "prop-1", label: "Property 1" },
+  { id: "prop-2", label: "Property 2" },
+  { id: "prop-3", label: "Property 3" },
+  { id: "prop-4", label: "Property 4" },
+];
+
+const SAMPLE_PROPERTIES_15: readonly MultiPropertyOption[] = Array.from(
+  { length: 15 },
+  (_, index) => ({
+    id: `prop-${index + 1}`,
+    label: `Property ${index + 1}`,
+  }),
+);
+
+const SAMPLE_ATTACHED_ITEMS: AttachedItem[] = [
+  { id: "att-1", title: "King Bed", subtitle: "Sleeping", isGlobal: true },
+  { id: "att-2", title: "Soaking Tub", subtitle: "Bath" },
+  { id: "att-3", title: "Wood Stove", subtitle: "Comfort" },
+  { id: "att-4", title: "Private Deck", subtitle: "Outdoor" },
+  { id: "att-5", title: "Wi-Fi Access", subtitle: "Tech", isGlobal: true },
+  { id: "att-6", title: "Vinyl Player", subtitle: "Audio" },
+];
+
+const SAMPLE_AVAILABLE_ITEMS: AttachedItem[] = [
+  { id: "avail-1", title: "Espresso Machine", subtitle: "Kitchen" },
+  { id: "avail-2", title: "Mini Bar", subtitle: "Dining" },
+  { id: "avail-3", title: "Outdoor Shower", subtitle: "Bath" },
+  { id: "avail-4", title: "Fire Pit", subtitle: "Outdoor" },
+  { id: "avail-5", title: "Robes & Slippers", subtitle: "Comfort", isGlobal: true },
+  { id: "avail-6", title: "Writing Desk", subtitle: "Workspace" },
+];
 
 const ACTION_ROW_PRESETS = [
   {
@@ -153,11 +195,14 @@ const REGISTRY_ROWS = [
   ["page-layout-nav", "PageLayoutNav", "Top-level menu page layout: single | breadcrumb trail (2–3+ levels), full-size heading & description, opt-in tabs/search/filters/Cards-List/primary action", "--ap-font-eyebrow, --ap-font-headline, --ap-font-body, --ap-font-button"],
   ["item-layout-nav", "ItemLayoutNav", "Item / nested-collection layout: NO breadcrumbs, reduced heading & description, opt-in inline Active toggle (distinct from Published), tabs/search/filters/Cards-List/primary action", "--ap-font-headline, --ap-font-body, --ap-font-label, --ap-font-button"],
   ["item-view-layout", "ItemViewLayout", "Master-detail item view layout (e.g. room menu item): Row 1 intrinsic-width NativeSelect + far-right hugging Tabs; Col 1 25% (260px floor) pinned rail with [00] count, + New Item, search & mobile dropdown collapse; Col 2 starts with ItemLayoutNav (heading + Active toggle only) above the form slot", "--ap-control-height, --ap-card-radius, --ap-card-padding, --ap-card-padding-compact, --ap-form-column-gap, --border, --primary, --secondary"],
+  ["attached-items-layout", "AttachedItemsLayout", "Reusable assignment layout mirroring the blueprint Room assignments tab: sortable tile grid (drag-and-drop and arrow controls) with remove action, searchable Available items list below to attach additional items, optional rules aside, and footer action bar slot", "--ap-card-radius, --border, --card, --muted, --primary, --accent"],
   ["actions-button-group", "ActionsButtonGroup", "Card-level action pair: [ X ] [ Save ]", "--border, --primary, --primary-foreground"],
   ["actions-row-button-group", "ActionsRowButtonGroup", "Dynamic 5-state item lifecycle action row (new, existing, dirty, saved draft)", "--primary, --secondary, --destructive, --border"],
   ["status-badge", "StatusBadge", "Halo-dot lamp indicator + label only (published, draft, unpublished, inactive)", "--lake-forest-*, --copper-*, --bandana-red-*, --smoke-*"],
   ["number-stepper", "NumberStepper (Input + Button)", "Shared composite; circular increment/decrement; leading zeros; independent hover", "--primary, --border, --ap-font-number"],
   ["button-group", "ButtonGroup + ButtonGroupItem", "Connected single or multi-select segmented group; shared single borders; Photo/Card layout, Repeat on", "--primary, --border, --ap-font-button"],
+  ["multi-property-select", "MultiPropertySelect", "Global switch + connected multi-select ButtonGroup that automatically reverts to a multi-select dropdown on width overflow or >10 properties (with top search filter)", "--primary, --border, --popover, --ap-button-radius, --ap-control-height"],
+  ["icon-asset-field", "IconAssetField + IconAssetPreview", "Label + InfoTooltip above a square icon preview, paired beside Upload, Select existing, and Remove icon buttons (vertical or horizontal)", "--border, --muted, --card, --primary, --ap-button-radius"],
   ["button", "Button", "default, secondary, outline (no fill), ghost, destructive, link (no underline); small, medium, large; icon sizes; states (default, active, disabled, loading)", "--primary, --primary-foreground, --secondary, --radius"],
   ["card", "Card", "CardHeader, CardTitle, CardDescription, CardContent, CardFooter", "--card, --card-foreground, --border, --radius"],
   ["input", "Input", "text, email, password, search; disabled; invalid", "--input, --ring, --radius"],
@@ -232,6 +277,17 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
   const [stepperValue, setStepperValue] = useState(1);
   const [layoutMode, setLayoutMode] = useState<"photo" | "card">("photo");
   const [repeatDays, setRepeatDays] = useState<string[]>([]);
+  const [mpsGlobal, setMpsGlobal] = useState(true);
+  const [mpsSelectedIds, setMpsSelectedIds] = useState<string[]>(["prop-1"]);
+  const [mpsCompactPreview, setMpsCompactPreview] = useState(false);
+  const [mpsManyGlobal, setMpsManyGlobal] = useState(false);
+  const [mpsManySelectedIds, setMpsManySelectedIds] = useState<string[]>([
+    "prop-1",
+    "prop-3",
+    "prop-7",
+  ]);
+  const [demoIconSrc, setDemoIconSrc] = useState<string | null>(null);
+  const [demoIconNotice, setDemoIconNotice] = useState<string>("");
   const [itemNavTab, setItemNavTab] = useState("tab1");
   const [itemNavSearch, setItemNavSearch] = useState("");
   const [itemNavFilter1, setItemNavFilter1] = useState("all");
@@ -265,6 +321,9 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
   );
   const [selectedItemId, setselectedItemId] = useState<string | null>("ben-1");
   const [activeByItem, setActiveByItem] = useState<Record<string, boolean>>({});
+  const [attachedItems, setAttachedItems] = useState<AttachedItem[]>(SAMPLE_ATTACHED_ITEMS);
+  const [availableItems, setAvailableItems] = useState<AttachedItem[]>(SAMPLE_AVAILABLE_ITEMS);
+  const [restrictedItemIds, setRestrictedItemIds] = useState<string[]>(["att-2"]);
   const [actionPresetKey, setActionPresetKey] = useState<(typeof ACTION_ROW_PRESETS)[number]["key"]>("existing-clean");
   const [actionNotice, setActionNotice] = useState<string>("");
   const [feedback, setFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -676,6 +735,136 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
                 </ButtonGroupItem>
               </ButtonGroup>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-1.5">
+              <CardTitle>MultiPropertySelect</CardTitle>
+              <InfoTooltip
+                label="MultiPropertySelect"
+                content="Global toggle paired with a connected multi-select ButtonGroup. Mutes properties when Global is on, falls back to a multi-select dropdown when properties exceed row width, and adds a search filter when more than 10 properties are present."
+              />
+            </div>
+            <CardDescription>
+              Toggle Global off to select one or more properties. Switch the container width or test the 15-property dataset to inspect automatic dropdown fallback.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-6">
+            <div className="grid gap-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium text-foreground">
+                  4 properties (auto-switches on overflow)
+                </span>
+                <ButtonGroup aria-label="Container width preview">
+                  <ButtonGroupItem
+                    active={!mpsCompactPreview}
+                    onClick={() => setMpsCompactPreview(false)}
+                  >
+                    Full width
+                  </ButtonGroupItem>
+                  <ButtonGroupItem
+                    active={mpsCompactPreview}
+                    onClick={() => setMpsCompactPreview(true)}
+                  >
+                    Narrow (320px)
+                  </ButtonGroupItem>
+                </ButtonGroup>
+              </div>
+              <div
+                className={
+                  mpsCompactPreview
+                    ? "w-full max-w-[320px] rounded-md border border-dashed border-border p-3"
+                    : "w-full rounded-md border border-dashed border-border p-3"
+                }
+              >
+                <MultiPropertySelect
+                  options={SAMPLE_PROPERTIES_4}
+                  isGlobal={mpsGlobal}
+                  onGlobalChange={setMpsGlobal}
+                  selectedIds={mpsSelectedIds}
+                  onSelectedIdsChange={setMpsSelectedIds}
+                  aria-label="4 properties selector"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                State:{" "}
+                {mpsGlobal
+                  ? "Global (all properties muted)"
+                  : mpsSelectedIds.length > 0
+                    ? `Selected: ${mpsSelectedIds
+                        .map(
+                          (id) =>
+                            SAMPLE_PROPERTIES_4.find((p) => p.id === id)?.label ?? id,
+                        )
+                        .join(", ")}`
+                    : "None selected"}
+              </p>
+            </div>
+
+            <div className="grid gap-3 border-t border-border/40 pt-5 text-sm">
+              <span className="font-medium text-foreground">
+                15 properties (dropdown with search filter)
+              </span>
+              <div className="w-full rounded-md border border-dashed border-border p-3">
+                <MultiPropertySelect
+                  options={SAMPLE_PROPERTIES_15}
+                  isGlobal={mpsManyGlobal}
+                  onGlobalChange={setMpsManyGlobal}
+                  selectedIds={mpsManySelectedIds}
+                  onSelectedIdsChange={setMpsManySelectedIds}
+                  aria-label="15 properties selector"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                State:{" "}
+                {mpsManyGlobal
+                  ? "Global (dropdown disabled)"
+                  : `${mpsManySelectedIds.length} of ${SAMPLE_PROPERTIES_15.length} selected`}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-1.5">
+              <CardTitle>IconAssetField</CardTitle>
+              <InfoTooltip
+                label="IconAssetField"
+                content="Global icon preview and action control: label + tooltip above a square preview box, paired beside vertically (or horizontally) stacked Upload, Select existing, and Remove icon buttons."
+              />
+            </div>
+            <CardDescription>
+              Reusable across Highlights, Amenities, Socials, and Buildings. Click the action buttons below to preview placeholder states.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center gap-4">
+            <IconAssetField
+              label="Icon asset"
+              src={demoIconSrc}
+              name="Sample icon"
+              onUpload={() => {
+                setDemoIconSrc(
+                  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e4a38' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 8v8M8 12h8'/></svg>",
+                );
+                setDemoIconNotice("Uploaded sample SVG preview.");
+              }}
+              onSelectExisting={() => {
+                setDemoIconSrc(
+                  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c5a3c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z'/></svg>",
+                );
+                setDemoIconNotice("Selected existing sample icon.");
+              }}
+              onRemove={() => {
+                setDemoIconSrc(null);
+                setDemoIconNotice("Icon removed.");
+              }}
+            />
+            <p className="text-xs text-muted-foreground" role="status">
+              {demoIconNotice || "No icon selected."}
+            </p>
           </CardContent>
         </Card>
 
@@ -1169,7 +1358,187 @@ export function ComponentLibraryPanel({ tokenMap = null }: ComponentLibraryPanel
           </CardContent>
         </Card>
 
-        {/* 4. Canonical Nested Example A: Stay | Rooms | Alpine Bathing Suite */}
+        {/* 4. Attached Items Layout (Assignments View) */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-1.5">
+              <CardTitle>Attached Items Layout</CardTitle>
+              <InfoTooltip
+                label="Attached Items Layout"
+                content="AttachedItemsLayout · Reusable blueprint assignment layout. Shows currently attached items in a sortable tile grid (drag-and-drop or ← → arrows) with remove controls, plus a searchable Available list below to attach additional items, an optional aside card for rules/summary, and a footer action slot."
+              />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-md border border-border/60 p-5">
+              <AttachedItemsLayout
+                title="Selected amenity highlights"
+                description="Reorder attached items, toggle optional visibility rules, and remove items that don't belong."
+                items={attachedItems}
+                availableItems={availableItems}
+                onReorder={(nextItems) => {
+                  setAttachedItems(nextItems);
+                  setActionNotice("Updated attached item display order");
+                }}
+                onAttach={(id) => {
+                  const target = availableItems.find((item) => item.id === id);
+                  if (!target) return;
+                  setAvailableItems((prev) => prev.filter((item) => item.id !== id));
+                  setAttachedItems((prev) => [...prev, target]);
+                  setActionNotice(`Attached ${target.title}`);
+                }}
+                onRemove={(id) => {
+                  const target = attachedItems.find((item) => item.id === id);
+                  if (!target) return;
+                  setAttachedItems((prev) => prev.filter((item) => item.id !== id));
+                  setAvailableItems((prev) => [target, ...prev]);
+                  setRestrictedItemIds((prev) => prev.filter((itemId) => itemId !== id));
+                  setActionNotice(`Removed ${target.title}`);
+                }}
+                headerActions={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const nextId = `custom-${Date.now()}`;
+                      const created: AttachedItem = {
+                        id: nextId,
+                        title: `Custom Item ${attachedItems.length + 1}`,
+                        subtitle: "Custom",
+                        meta: "Draft",
+                      };
+                      setAttachedItems((prev) => [...prev, created]);
+                      setActionNotice(`Created and attached ${created.title}`);
+                    }}
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Create item
+                  </Button>
+                }
+                renderItemBadge={(item) =>
+                  restrictedItemIds.includes(item.id) ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                      <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                      Photo-only
+                    </span>
+                  ) : null
+                }
+                renderItemExtra={(item) => {
+                  const isRestricted = restrictedItemIds.includes(item.id);
+                  return (
+                    <Button
+                      type="button"
+                      variant={isRestricted ? "secondary" : "ghost"}
+                      size="icon-sm"
+                      aria-label={
+                        isRestricted
+                          ? `Allow ${item.title} in default list`
+                          : `Restrict ${item.title} to photo hotspots`
+                      }
+                      title={
+                        isRestricted
+                          ? "Photo-only (click to show in list)"
+                          : "Restrict to photo hotspots"
+                      }
+                      onClick={() => {
+                        setRestrictedItemIds((prev) =>
+                          isRestricted
+                            ? prev.filter((itemId) => itemId !== item.id)
+                            : [...prev, item.id],
+                        );
+                        setActionNotice(
+                          `${item.title}: ${isRestricted ? "Visible by default" : "Photo-only"}`,
+                        );
+                      }}
+                    >
+                      {isRestricted ? (
+                        <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <LockOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </Button>
+                  );
+                }}
+                availableTitle="Available items"
+                availableDescription="Attach an item from the catalog to make it eligible for this record. New selections append to the end of the display order."
+                searchPlaceholder="Search items by name…"
+                auxHint={
+                  <>
+                    <span>↕ Drag cards to reorder</span>
+                    <span aria-hidden="true">·</span>
+                    <span>← → Adjust order</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Globe className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
+                      Global item
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      Restrict to photo hotspots
+                    </span>
+                  </>
+                }
+                aside={
+                  <Card className="h-full">
+                    <CardHeader className="gap-1">
+                      <CardTitle className="text-base">Visibility rules</CardTitle>
+                      <CardDescription>
+                        Optional side panel slot for contextual rules or live summary counts.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3 text-sm">
+                      <div className="flex items-start gap-3 rounded-md border border-border/60 bg-muted/20 p-3">
+                        <LockOpen className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-2 font-medium text-foreground">
+                            <span>Visible by default</span>
+                            <span className="rounded-full border border-border bg-card px-2 py-0.5 text-xs tabular-nums">
+                              {attachedItems.length - restrictedItemIds.filter((id) => attachedItems.some((i) => i.id === id)).length}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Shown in the primary list and eligible for photo hotspots.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3 rounded-md border border-border/60 bg-muted/20 p-3">
+                        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-2 font-medium text-foreground">
+                            <span>Photo-only</span>
+                            <span className="rounded-full border border-border bg-card px-2 py-0.5 text-xs tabular-nums">
+                              {restrictedItemIds.filter((id) => attachedItems.some((i) => i.id === id)).length}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Hidden from the general list unless tagged on a photo.
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                }
+                footer={
+                  <>
+                    <StatusBadge label="Draft pending" />
+                    <ActionsRowButtonGroup
+                      isNew={false}
+                      hasDraft
+                      isDirty
+                      onPreview={() => setActionNotice("Attached items: Guest preview")}
+                      onSaveDraft={() => setActionNotice("Attached items: Draft saved")}
+                      onPublish={() => setActionNotice("Attached items: Published")}
+                    />
+                  </>
+                }
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 5. Canonical Nested Example A: Stay | Rooms | Alpine Bathing Suite */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-1.5">

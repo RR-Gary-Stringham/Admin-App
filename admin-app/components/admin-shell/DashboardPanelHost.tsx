@@ -128,7 +128,7 @@ export function DashboardPanelHost({
 
   return (
     <div className="flex flex-col gap-4">
-      {(collectionScope || !currentProperty.isPortfolio) && (
+      {(collectionScope || (!currentProperty.isPortfolio && route !== "rooms")) && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/25 bg-card px-4 py-2.5 text-xs">
           {collectionScope ? (
             <div className="flex items-center gap-2 text-foreground">

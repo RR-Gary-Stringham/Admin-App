@@ -5,13 +5,10 @@ import { Button } from "@components/ui/button";
 import { Card, CardContent, CardHeader } from "@components/ui/card.tsx";
 import { HumanSelect } from "@components/ui/human-select.tsx";
 import { Input } from "@components/ui/input.tsx";
+import { ItemLayoutNav } from "@components/ui/item-layout-nav.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@components/ui/tabs.tsx";
+import { PageLayoutNav } from "@components/ui/page-layout-nav.tsx";
+import { Tabs, TabsContent } from "@components/ui/tabs.tsx";
 import { Textarea } from "@components/ui/textarea.tsx";
 import {
   Tooltip,
@@ -1115,8 +1112,34 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
 
   const selectedRoom = rooms.find((r) => r.id === selectedRoomId);
 
+  function handleBackToRoomsList() {
+    if (saving) return;
+    detailRequest.current++;
+    setSelectedRoomId(null);
+    setRoomDetail(null);
+  }
+
   return (
     <PageStack>
+      <PageLayoutNav
+        breadcrumb={
+          selectedRoomId
+            ? [
+                { label: "Stay" },
+                { label: "Rooms", onClick: handleBackToRoomsList },
+                { label: selectedRoom?.name || "Room" },
+              ]
+            : [{ label: "Stay" }, { label: "Rooms" }]
+        }
+        title="Rooms"
+        description="Room inventory, visual galleries, max occupancy, bed configs, and room type specifications."
+        showTabs={false}
+        showSearch={false}
+        showFilters={false}
+        showViewToggle={false}
+        showPrimaryAction={false}
+      />
+
       {/* Top Banner / Feedback */}
       {feedback && (
         <div
@@ -1286,59 +1309,50 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
               </div>
             </div>
           ) : (
-            <>
-              <header className="space-y-2">
-                <p className="text-xs text-muted-foreground">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => {
-                      detailRequest.current++;
-                      setSelectedRoomId(null);
-                      setRoomDetail(null);
-                    }}
-                    className="underline underline-offset-4 hover:text-foreground"
-                  >
-                    Rooms
-                  </button>{" "}
-                  / {selectedRoom?.name}
-                </p>
-                <h2 className="font-heading text-3xl text-foreground break-words">
-                  {selectedRoom?.name}
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Configure room content, inventory, amenities and guest-facing
-                  behavior.
-                </p>
-              </header>
+            <div className="flex min-w-0 flex-col gap-5 border-t border-border/40 pt-5">
+              <ItemLayoutNav
+                title={selectedRoom?.name || "Room"}
+                description="Configure room content, inventory, amenities and guest-facing behavior."
+                showActiveToggle
+                isActive={detailsForm.active === 1}
+                onActiveChange={(checked) =>
+                  setDetailsForm((prev) => ({
+                    ...prev,
+                    active: checked ? 1 : 0,
+                  }))
+                }
+                activeLabel="Active"
+                tabs={[
+                  { value: "details", label: "Details" },
+                  { value: "photos", label: `Photos (${photosList.length})` },
+                  {
+                    value: "amenities",
+                    label: `Amenities (${amenitiesList.length})`,
+                  },
+                  {
+                    value: "policies",
+                    label: `Policies (${policiesList.length})`,
+                  },
+                  {
+                    value: "reviews",
+                    label: `Reviews (${reviewsList.length})`,
+                  },
+                  { value: "matching", label: "Matching" },
+                ]}
+                activeTab={activeTab}
+                onTabChange={(val) => setActiveTab(val as typeof activeTab)}
+                showSearch={false}
+                showFilters={false}
+                showViewToggle={false}
+                showPrimaryAction={false}
+              />
 
-              {/* Tabs Navigation */}
+              {/* Tab Content Panels */}
               <Tabs
                 value={activeTab}
                 onValueChange={(val: any) => setActiveTab(val)}
               >
-                <TabsList className="mt-5 inline-flex h-auto w-auto max-w-full flex-wrap justify-start gap-1 rounded-md border border-border bg-muted/20 p-1">
-                  <TabsTrigger value="details" className="text-xs sm:text-sm">
-                    Details
-                  </TabsTrigger>
-                  <TabsTrigger value="photos" className="text-xs sm:text-sm">
-                    Photos ({photosList.length})
-                  </TabsTrigger>
-                  <TabsTrigger value="amenities" className="text-xs sm:text-sm">
-                    Amenities ({amenitiesList.length})
-                  </TabsTrigger>
-                  <TabsTrigger value="policies" className="text-xs sm:text-sm">
-                    Policies ({policiesList.length})
-                  </TabsTrigger>
-                  <TabsTrigger value="reviews" className="text-xs sm:text-sm">
-                    Reviews ({reviewsList.length})
-                  </TabsTrigger>
-                  <TabsTrigger value="matching" className="text-xs sm:text-sm">
-                    Matching
-                  </TabsTrigger>
-                </TabsList>
-
-                <RecordLayout className="mt-4" split={activeTab === "details"}>
+                <RecordLayout className="mt-0" split={activeTab === "details"}>
                   <div className="min-w-0">
                     {/* 1. DETAILS TAB */}
                     <TabsContent value="details" className="mt-0 space-y-4">
@@ -3028,7 +3042,7 @@ export function RoomsEditorPanel({ api }: RoomsEditorPanelProps) {
                   </RecordContext>
                 </RecordLayout>
               </Tabs>
-            </>
+            </div>
           )}
         </div>
       )}

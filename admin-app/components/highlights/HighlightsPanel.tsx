@@ -1,5 +1,6 @@
 "use client";
 
+import { IconUploadControl } from "@components/content/IconRegistryPanel.tsx";
 import { ActionsRowButtonGroup } from "@components/ui/actions-button-group.tsx";
 import { Button } from "@components/ui/button";
 import {
@@ -17,22 +18,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@components/ui/dialog.tsx";
+import { IconAssetField } from "@components/ui/icon-asset-field.tsx";
 import { Input } from "@components/ui/input.tsx";
 import { ItemLayoutNav } from "@components/ui/item-layout-nav.tsx";
+import { MultiPropertySelect } from "@components/ui/multi-property-select.tsx";
 import { NativeSelect } from "@components/ui/native-select.tsx";
+import { NumberStepper } from "@components/ui/number-stepper.tsx";
 import { PageLayoutNav } from "@components/ui/page-layout-nav.tsx";
 import { StatusBadge } from "@components/ui/status-badge.tsx";
-import { Switch } from "@components/ui/switch.tsx";
 import { Textarea } from "@components/ui/textarea.tsx";
 import { ImageIcon, Search } from "lucide-react";
 import * as React from "react";
 import { createAdminDashboardApi } from "../../lib/dashboard-api.ts";
 import { useAdminProperty } from "../../lib/property-context.tsx";
-import {
-  PageStack,
-  RecordContext,
-  RecordLayout,
-} from "../admin-shell/page-layout.tsx";
+import { PageStack } from "../admin-shell/page-layout.tsx";
 
 const HIGHLIGHT_CATEGORIES = [
   "Property",
@@ -303,6 +302,7 @@ export function HighlightsPanel() {
   const [discardOpen, setDiscardOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [iconPickerOpen, setIconPickerOpen] = React.useState(false);
+  const [iconUploadOpen, setIconUploadOpen] = React.useState(false);
   const [iconSearch, setIconSearch] = React.useState("");
   const [iconCategoryFilter, setIconCategoryFilter] = React.useState("all");
 
@@ -499,17 +499,6 @@ export function HighlightsPanel() {
     value: HighlightFormState[K],
   ) => {
     setForm((current) => (current ? { ...current, [key]: value } : current));
-  };
-
-  const toggleLocation = (locId: string) => {
-    setForm((current) => {
-      if (!current) return current;
-      const exists = current.locationIds.includes(locId);
-      const next = exists
-        ? current.locationIds.filter((id) => id !== locId)
-        : [...current.locationIds, locId];
-      return { ...current, locationIds: next };
-    });
   };
 
   const buildApiPayload = (
@@ -946,30 +935,31 @@ export function HighlightsPanel() {
             </div>
           ) : null}
 
-          <RecordLayout>
-            <div className="flex min-w-0 flex-col gap-5">
-              {/* Group 1: Identity & Icon Row (replicates blueprint .highlight-identity-row) */}
-              <Card>
-                <CardContent className="pt-(--ap-card-padding,1.5rem)">
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    <div className="flex min-w-0 flex-col gap-5">
-                      <label className="grid gap-1.5 text-sm">
-                        <span className="font-medium text-foreground">
-                          Internal name
-                        </span>
-                        <Input
-                          value={form.name}
-                          onChange={(e) => updateField("name", e.target.value)}
-                          placeholder="e.g., Wood-Fired Sauna"
-                          required
-                        />
-                      </label>
+          <div className="flex min-w-0 flex-col gap-5">
+            {/* Group 1: Identity & Icon Row (mirrors blueprint .highlight-identity-row) */}
+            <Card>
+              <CardContent className="pt-(--ap-card-padding,1.5rem)">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-end">
+                  <div className="flex min-w-0 flex-col gap-5">
+                    <label className="grid gap-1.5 text-sm">
+                      <span className="font-medium text-foreground">
+                        Internal name
+                      </span>
+                      <Input
+                        value={form.name}
+                        onChange={(e) => updateField("name", e.target.value)}
+                        placeholder="e.g., Wood-Fired Sauna"
+                        required
+                      />
+                    </label>
 
-                      <label className="grid gap-1.5 text-sm">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <label className="grid min-w-0 gap-1.5 text-sm">
                         <span className="font-medium text-foreground">
                           Category
                         </span>
                         <NativeSelect
+                          className="w-full"
                           value={form.categoryId}
                           onChange={(e) =>
                             updateField("categoryId", e.target.value)
@@ -982,312 +972,189 @@ export function HighlightsPanel() {
                           ))}
                         </NativeSelect>
                       </label>
-                    </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
-                      <div className="flex flex-col gap-1.5">
-                        <span className="text-sm font-medium text-foreground">
-                          Icon asset
-                        </span>
-                        <HighlightIconThumb
-                          iconId={form.iconId || null}
-                          name={form.name || "Highlight"}
-                          className="h-28 w-28"
-                        />
-                      </div>
-                      <div className="flex flex-col items-start gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setIconPickerOpen(true)}
-                        >
-                          Select existing icon
-                        </Button>
-                        {form.iconId ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              updateField("iconId", "");
-                              updateField("imageName", "");
-                              updateField("imagePath", "");
-                            }}
-                          >
-                            Clear icon
-                          </Button>
-                        ) : null}
-                        <p className="text-xs text-muted-foreground">
-                          {form.iconId
-                            ? `Linked icon: ${icons.find((i) => i.id === form.iconId)?.name ?? form.iconId}`
-                            : "Choose an SVG from the D1 icon registry."}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Group 2: Display Names & Descriptions (replicates blueprint second .form-grid) */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">
-                    Display names &amp; descriptions
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">
-                        Short name
-                      </span>
-                      <Input
-                        value={form.shortName}
-                        onChange={(e) =>
-                          updateField("shortName", e.target.value)
-                        }
-                        placeholder="Compact guest-facing label"
-                      />
-                    </label>
-                    <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">
-                        Full name
-                      </span>
-                      <Input
-                        value={form.fullName}
-                        onChange={(e) =>
-                          updateField("fullName", e.target.value)
-                        }
-                        placeholder="Full display title"
-                      />
-                    </label>
-                  </div>
-
-                  <label className="grid gap-1.5 text-sm">
-                    <span className="font-medium text-foreground">
-                      Short description · Guest feature panel
-                    </span>
-                    <Textarea
-                      rows={2}
-                      value={form.shortDescription}
-                      onChange={(e) =>
-                        updateField("shortDescription", e.target.value)
-                      }
-                      placeholder="Brief highlight description shown in cards and quick panels."
-                    />
-                  </label>
-
-                  <label className="grid gap-1.5 text-sm">
-                    <span className="font-medium text-foreground">
-                      Long description · Detailed highlight content
-                    </span>
-                    <Textarea
-                      rows={4}
-                      value={form.longDescription}
-                      onChange={(e) =>
-                        updateField("longDescription", e.target.value)
-                      }
-                      placeholder="Detailed guest-facing editorial copy."
-                    />
-                  </label>
-                </CardContent>
-              </Card>
-
-              {/* Group 3: Headlines & Benefit Copy (replicates blueprint .highlight-headlines) */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">
-                    Headlines &amp; benefit copy
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid gap-4">
-                  <label className="grid gap-1.5 text-sm">
-                    <span className="font-medium text-foreground">
-                      Benefit headline
-                    </span>
-                    <Input
-                      value={form.benefitHeadline}
-                      onChange={(e) =>
-                        updateField("benefitHeadline", e.target.value)
-                      }
-                      placeholder="Short editorial headline for the benefit block"
-                    />
-                  </label>
-
-                  <label className="grid gap-1.5 text-sm">
-                    <span className="font-medium text-foreground">
-                      Benefit body
-                    </span>
-                    <Textarea
-                      rows={3}
-                      value={form.benefitBody}
-                      onChange={(e) =>
-                        updateField("benefitBody", e.target.value)
-                      }
-                      placeholder="Supporting narrative copy for the benefit block."
-                    />
-                  </label>
-
-                  <div className="grid grid-cols-1 gap-4 border-t border-border/40 pt-4 sm:grid-cols-2">
-                    <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-muted-foreground">
-                        Marketing headline (optional)
-                      </span>
-                      <Input
-                        value={form.marketingHeadline}
-                        onChange={(e) =>
-                          updateField("marketingHeadline", e.target.value)
-                        }
-                      />
-                    </label>
-                    <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-muted-foreground">
-                        Marketing subheadline (optional)
-                      </span>
-                      <Input
-                        value={form.marketingSubheadline}
-                        onChange={(e) =>
-                          updateField("marketingSubheadline", e.target.value)
-                        }
-                      />
-                    </label>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Context Sidebar: Scope, Locations, Metadata */}
-            <RecordContext label="Highlight scope and metadata">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">
-                    Scope &amp; properties
-                  </CardTitle>
-                  <CardDescription>
-                    Choose where this highlight is available across properties.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium text-foreground">
-                      Global highlight
-                    </span>
-                    <Switch
-                      checked={form.isGlobal}
-                      onCheckedChange={(checked) =>
-                        updateField("isGlobal", checked)
-                      }
-                      aria-label="Global highlight"
-                    />
-                  </div>
-
-                  {!form.isGlobal ? (
-                    <div className="space-y-2 border-t border-border/40 pt-3">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Assigned locations
-                      </p>
-                      {locations.length === 0 ? (
-                        <p className="text-xs text-muted-foreground">
-                          No locations loaded.
-                        </p>
-                      ) : (
-                        <div className="space-y-2">
-                          {locations.map((loc) => {
-                            const checked = form.locationIds.includes(loc.id);
-                            return (
-                              <label
-                                key={loc.id}
-                                className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={() => toggleLocation(loc.id)}
-                                  className="h-4 w-4 rounded border-border accent-foreground"
-                                />
-                                <span>{loc.name}</span>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  ) : null}
-
-                  <div className="grid gap-3 border-t border-border/40 pt-3">
-                    <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">Slug</span>
-                      <Input
-                        value={form.slug}
-                        onChange={(e) => updateField("slug", e.target.value)}
-                        placeholder="auto-generated-from-name"
-                      />
-                    </label>
-
-                    {types.length > 0 ? (
-                      <label className="grid gap-1.5 text-sm">
+                      <label className="grid min-w-0 gap-1.5 text-sm">
                         <span className="font-medium text-foreground">
                           Feature type
                         </span>
                         <NativeSelect
+                          className="w-full"
                           value={form.typeId}
                           onChange={(e) =>
                             updateField("typeId", e.target.value)
                           }
                         >
-                          {types.map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.name}
+                          {types.length > 0 ? (
+                            types.map((t) => (
+                              <option key={t.id} value={t.id}>
+                                {t.name}
+                              </option>
+                            ))
+                          ) : (
+                            <option value={form.typeId || "feature"}>
+                              {form.typeId || "Feature"}
                             </option>
-                          ))}
+                          )}
                         </NativeSelect>
                       </label>
-                    ) : null}
-
-                    <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-foreground">
-                        Display order
-                      </span>
-                      <Input
-                        type="number"
-                        value={String(form.sortOrder)}
-                        onChange={(e) =>
-                          updateField("sortOrder", Number(e.target.value) || 0)
-                        }
-                      />
-                    </label>
-
-                    <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-muted-foreground">
-                        Legacy icon name
-                      </span>
-                      <Input
-                        value={form.imageName}
-                        onChange={(e) =>
-                          updateField("imageName", e.target.value)
-                        }
-                        placeholder="highlight-name.svg"
-                      />
-                    </label>
-
-                    <label className="grid gap-1.5 text-sm">
-                      <span className="font-medium text-muted-foreground">
-                        Legacy icon path
-                      </span>
-                      <Input
-                        value={form.imagePath}
-                        onChange={(e) =>
-                          updateField("imagePath", e.target.value)
-                        }
-                        placeholder="assets/icons/icons-simple/..."
-                      />
-                    </label>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            </RecordContext>
-          </RecordLayout>
+
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:items-end">
+                    <div className="flex flex-col items-center justify-center gap-1.5 text-center sm:self-center">
+                      <span
+                        id="highlight-display-order-label"
+                        className="text-sm font-medium text-foreground"
+                      >
+                        Display Order
+                      </span>
+                      <NumberStepper
+                        value={form.sortOrder}
+                        onChange={(next) => updateField("sortOrder", next)}
+                        min={0}
+                        aria-labelledby="highlight-display-order-label"
+                      />
+                    </div>
+
+                    <IconAssetField
+                      className="sm:self-center"
+                      label="Icon asset"
+                      tooltip={
+                        form.iconId
+                          ? `Linked icon: ${icons.find((i) => i.id === form.iconId)?.name ?? form.iconId}. Upload an SVG or choose an existing icon from the registry.`
+                          : "Upload an SVG or choose an existing icon from the registry."
+                      }
+                      iconId={form.iconId || null}
+                      name={form.name || "Highlight"}
+                      onUpload={() => setIconUploadOpen(true)}
+                      onSelectExisting={() => setIconPickerOpen(true)}
+                      onRemove={() => {
+                        updateField("iconId", "");
+                        updateField("imageName", "");
+                        updateField("imagePath", "");
+                      }}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Group 2: Global / property scope */}
+            <Card>
+              <CardContent className="pt-(--ap-card-padding,1.5rem)">
+                <MultiPropertySelect
+                  options={locations.map((loc) => ({
+                    id: loc.id,
+                    label: loc.name,
+                  }))}
+                  isGlobal={form.isGlobal}
+                  onGlobalChange={(checked) => updateField("isGlobal", checked)}
+                  selectedIds={form.locationIds}
+                  onSelectedIdsChange={(ids) => updateField("locationIds", ids)}
+                  globalLabel="Global"
+                  aria-label="Highlight properties"
+                />
+              </CardContent>
+            </Card>
+
+            {/* Group 3: Display names, descriptions & display order */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  Display names &amp; descriptions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="grid gap-1.5 text-sm">
+                    <span className="font-medium text-foreground">
+                      Short name
+                    </span>
+                    <Input
+                      value={form.shortName}
+                      onChange={(e) =>
+                        updateField("shortName", e.target.value)
+                      }
+                      placeholder="Compact guest-facing label"
+                    />
+                  </label>
+                  <label className="grid gap-1.5 text-sm">
+                    <span className="font-medium text-foreground">
+                      Full name
+                    </span>
+                    <Input
+                      value={form.fullName}
+                      onChange={(e) => updateField("fullName", e.target.value)}
+                      placeholder="Full display title"
+                    />
+                  </label>
+                </div>
+
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium text-foreground">
+                    Short description · Guest feature panel
+                  </span>
+                  <Textarea
+                    rows={2}
+                    value={form.shortDescription}
+                    onChange={(e) =>
+                      updateField("shortDescription", e.target.value)
+                    }
+                    placeholder="Brief highlight description shown in cards and quick panels."
+                  />
+                </label>
+
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium text-foreground">
+                    Long description · Detailed highlight content
+                  </span>
+                  <Textarea
+                    rows={4}
+                    value={form.longDescription}
+                    onChange={(e) =>
+                      updateField("longDescription", e.target.value)
+                    }
+                    placeholder="Detailed guest-facing editorial copy."
+                  />
+                </label>
+              </CardContent>
+            </Card>
+
+            {/* Group 4: Headlines & benefit copy (mirrors blueprint .highlight-headlines) */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  Headlines &amp; benefit copy
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium text-foreground">
+                    Benefit headline
+                  </span>
+                  <Input
+                    value={form.benefitHeadline}
+                    onChange={(e) =>
+                      updateField("benefitHeadline", e.target.value)
+                    }
+                    placeholder="Short editorial headline for the benefit block"
+                  />
+                </label>
+
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium text-foreground">
+                    Benefit body
+                  </span>
+                  <Textarea
+                    rows={3}
+                    value={form.benefitBody}
+                    onChange={(e) => updateField("benefitBody", e.target.value)}
+                    placeholder="Supporting narrative copy for the benefit block."
+                  />
+                </label>
+              </CardContent>
+            </Card>
+          </div>
 
           {/* Footer Bar matching Component Library */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-4">
@@ -1397,6 +1264,36 @@ export function HighlightsPanel() {
               type="button"
               variant="outline"
               onClick={() => setIconPickerOpen(false)}
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Icon Upload Dialog */}
+      <Dialog open={iconUploadOpen} onOpenChange={setIconUploadOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Upload icon</DialogTitle>
+            <DialogDescription>
+              Upload a validated SVG to the icon registry, then select it for
+              this highlight.
+            </DialogDescription>
+          </DialogHeader>
+          <IconUploadControl
+            api={api}
+            onSaved={() => {
+              void loadData();
+              setIconUploadOpen(false);
+              setIconPickerOpen(true);
+            }}
+          />
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIconUploadOpen(false)}
             >
               Close
             </Button>

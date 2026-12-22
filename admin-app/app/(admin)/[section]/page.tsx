@@ -100,6 +100,24 @@ export default async function SectionPage({
   if (route) {
     const item = DASHBOARD_NAV.find((entry) => entry.id === route);
     if (!item) notFound();
+
+    // Rooms owns its top PageLayoutNav (for the clickable 3-level breadcrumb)
+    // and ItemLayoutNav below it, matching Highlights and Locations.
+    if (route === "rooms") {
+      if (!can(session, ROUTE_CAPABILITY[route])) {
+        return (
+          <div role="alert" className="rounded-md border border-border p-4">
+            <h2 className="text-lg font-semibold">Insufficient role</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your Access session does not include the admin role required for
+              this section. No content was loaded.
+            </p>
+          </div>
+        );
+      }
+      return <DashboardPanelHost route={route} />;
+    }
+
     const bp = getBlueprintPageBySlug(route);
     const title =
       route === "settings"
